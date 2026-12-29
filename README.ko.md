@@ -14,7 +14,7 @@ PhoneBox, Anthropic과 관련 없는 개인 프로젝트입니다.
 
 ## 필요한 것
 
-- 사용할 언어의 기기 내 음성 인식을 지원하는 Mac (이전 macOS와 Intel Mac은 확인하지 않음)
+- 사용할 언어의 기기 내 음성 인식이 되는 Mac (이전 macOS와 Intel Mac은 확인하지 않음). 준비되지 않았다면 **시스템 설정 > 키보드 > 받아쓰기**에서 언어를 추가하고 다운로드를 기다립니다.
 - 기본 터미널 앱에서 실행한 Claude Code. iTerm2와 tmux 안의 세션은 지원하지 않습니다.
 - 맥과 폰에 설치해 연결한 [PhoneBox](https://github.com/ersinkoc/phonebox)
 - Xcode Command Line Tools (`xcode-select --install`)
@@ -31,7 +31,7 @@ PhoneBox를 켠 상태에서 이 폴더로 이동해 실행합니다.
 2. 듣기 버튼을 누릅니다.
 3. 맥에 마이크, 음성 인식, 터미널 제어 권한 창이 뜨면 허용합니다.
 
-`--lang`에는 `en`, `ko`, `ja`를 쓸 수 있습니다. 생략하면 설치된 언어를 유지하고, 처음이면 맥의 언어를 따릅니다. 업데이트하거나 언어를 바꿀 때도 다시 실행합니다. 폰 화면 배치와 호출어 설정은 유지됩니다.
+`--lang`에는 `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja`, `ko`를 쓸 수 있습니다. 생략하면 설치된 언어를 유지하고, 처음이면 맥의 언어를 따릅니다. 업데이트하거나 언어를 바꿀 때도 다시 실행합니다. 폰 화면 배치와 호출어 설정은 유지됩니다.
 
 이전 PhoneBox 설정은 `~/Library/Application Support/PhoneBox/settings-backup-*.json`에 백업합니다. 개인 설정이 들어 있으니 공유하지 마세요.
 
@@ -51,7 +51,13 @@ PhoneBox를 켠 상태에서 이 폴더로 이동해 실행합니다.
 | "클로드 백엔드 세션으로 오버" | 제목이나 프로젝트 이름이 비슷한 세션으로 전환하고 그 탭을 앞으로 가져옴 |
 | "클로드 다음 세션으로 오버" | 다음 세션으로 전환 |
 
-호출어와 끝말은 `~/Library/Application Support/PhoneBox/scripts/claude-voice-words.json`에서 바꾼 뒤 듣기를 껐다 켭니다.
+**내 말로 바꾸기.** 음성 화면에서 ⚙️를 누르면 맥에 창이 떠서 시작말, 끝말, 취소말을 바꿀 수 있습니다. 터미널에서도 됩니다.
+
+```sh
+~/Library/Application\ Support/PhoneBox/scripts/claude-words.py --wake "컴퓨터야" --end "오버" --cancel "음성취소"
+```
+
+평소에 잘 안 쓰는 말로 고르세요. 약 10초 안에 적용됩니다. 전체 설정은 `~/Library/Application Support/PhoneBox/scripts/claude-voice-words.json`에 있습니다.
 
 인식률을 높이려면 같은 파일에서 두 목록을 고칩니다.
 
@@ -85,9 +91,9 @@ PhoneBox를 켠 상태에서 이 폴더로 이동해 실행합니다.
 
 ## 언어 추가
 
-1. `lang/en.json`을 `lang/de.json`처럼 언어 코드 이름으로 복사합니다.
-2. 문구를 번역하고 `lang`, `locale`, 호출어, `switch` 패턴을 바꿉니다. `switch`의 첫 번째 그룹은 세션 이름이어야 합니다.
-3. `tests/test_languages.py`에 예문을 추가하고 `sh tests/run.sh`를 실행합니다.
+1. `lang/en.json`을 `lang/it.json`처럼 언어 코드 이름으로 복사합니다.
+2. 문구를 번역하고 `lang`, `locale`, 호출어, `switch` 패턴을 바꿉니다. 띄어쓰기가 없는 언어는 `spaces`를 false로 둡니다. `switch`에서 일치하는 그룹이 세션 이름이어야 합니다.
+3. `tests/speech/it.json`에 예문을 추가하고 `sh tests/run.sh`를 실행합니다.
 
 ## 기여
 

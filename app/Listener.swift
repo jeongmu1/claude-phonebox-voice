@@ -194,9 +194,26 @@ final class Listener: NSObject, NSApplicationDelegate {
     var learning = true
     func push() {
         beat += 1
-        let on = loadJSON(wordsFile)["learn"] as? Bool ?? true
+        let now = loadJSON(wordsFile), on = now["learn"] as? Bool ?? true
+        if !now.isEmpty, !said.capturing, !sending, !sameWords(now, words) { return restart() }
         if on != learning { learning = on; learnWords() }  // switched on the phone or in the file
         api("/push/claude-voice", ["ttl": "25"], json: ["state": state, "text": text, "n": beat, "pick": picked ?? NSNull(), "learn": on])
+    }
+
+    // The user changed the words, on the phone or in the file. They are read once, at start
+    func sameWords(_ a: [String: Any], _ b: [String: Any]) -> Bool {
+        var a = a, b = b
+        a["learn"] = nil; b["learn"] = nil
+        return NSDictionary(dictionary: a).isEqual(to: b)
+    }
+    func restart() {
+        note("words changed, restarting")
+        unduck()
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/bin/sh")
+        p.arguments = ["-c", "sleep 1; exec /usr/bin/open -g \"$0\"", Bundle.main.bundlePath]
+        try? p.run()
+        exit(0)
     }
 
     // Unusual words found in recent sessions. The script decides what is safe to learn

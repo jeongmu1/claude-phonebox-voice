@@ -27,7 +27,7 @@ BASE = os.path.expanduser("~/Library/Application Support/PhoneBox")
 DEST = os.path.join(BASE, "scripts")
 WORDS, LANG = "claude-voice-words.json", "claude-lang.json"
 BUILT = ".claude-listen-build"  # fingerprint of the sources the installed app was built from
-SCRIPTS = ["claude-chat-sync.py", "claude-front.sh", "claude-target.sh", "claude-send.sh", "claude-listen.sh", "claude-learn.py"]
+SCRIPTS = ["claude-chat-sync.py", "claude-front.sh", "claude-target.sh", "claude-send.sh", "claude-listen.sh", "claude-learn.py", "claude-words.py"]
 STATE = [".claude-voice-target", ".claude-voice-text", ".claude-voice-on", ".claude-voice-log", "claude-voice-learned.json", ".claude-chat-sync.lock", BUILT]
 
 
@@ -94,6 +94,7 @@ def shortcuts(lang):
         shortcut("claude-target", n["claude-target"], "🎯", "claude-target.sh", " {value}", True),
         shortcut("claude-send", n["claude-send"], "💬", "claude-send.sh", " {value}", True),
         shortcut("claude-learn-toggle", n["claude-learn-toggle"], "📖", "claude-learn.py", " --toggle"),
+        shortcut("claude-words", n["claude-words"], "⚙️", "claude-words.py"),
         shortcut("claude-listen", n["claude-listen"], "🎙️", "claude-listen.sh"),
     ]
 
@@ -104,6 +105,8 @@ def widget(wid, kind, x, y, w, h, options):
 
 def html(name, lang, voice=False):
     values = dict(lang["page"], voice="true" if voice else "false")
+    # Shown until the sync script reports the user's own words
+    values.update({k: lang["words"][w][0] for k, w in (("wake", "wake"), ("end", "send_after_pause"), ("cancel", "cancel"))})
     return {"html": fill(read(HERE, "pages", name), values), "url": "", "transparent": False, "swipe": True}
 
 

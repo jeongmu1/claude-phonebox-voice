@@ -15,20 +15,26 @@ spec.loader.exec_module(learn)
 
 
 class Learn(unittest.TestCase):
-    def choose(self, user, claude, words=None, times=3, answers=3):
+    def choose(self, user, claude, words=None, times=3, answers=3, language="en"):
         lines = [{"type": "user", "message": {"content": user}}] * times
         lines += [{"type": "assistant", "message": {"content": [{"type": "text", "text": claude}]}}] * answers
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "log.jsonl")
             with open(path, "w", encoding="utf-8") as f:
                 f.write("\n".join(json.dumps(x) for x in lines))
-            return learn.choose([path], words or {})
+            return learn.choose([path], words or {}, language)
 
     def test_learns_unusual_words_with_claudes_spelling(self):
         self.assertEqual(self.choose("restart zorbix in the window", "Zorbix is running in the window"), ["Zorbix"])
 
     def test_finds_words_without_korean_particles_and_verbs(self):  # not through the dictionary, which differs between Macs
         self.assertEqual(learn.words_in("커밋에서 빌드를 확인하고 배포까지 했다"), {"커밋", "빌드", "배포"})
+
+    def test_skips_everyday_words_of_other_languages(self):
+        for language, text in (("es", "cambia la configuración de la sesión con zorbix"), ("de", "ändere die Einstellungen der Sitzung mit zorbix"),
+                               ("fr", "change la configuration de la session avec zorbix"), ("pt", "mude a configuração da sessão com zorbix")):
+            with self.subTest(language):
+                self.assertEqual(self.choose(text, text, language=language), ["zorbix"])
 
     def test_needs_repeats_from_both(self):
         self.assertEqual(self.choose("zorbix", "Zorbix", times=2), [])

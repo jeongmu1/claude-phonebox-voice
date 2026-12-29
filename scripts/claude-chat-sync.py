@@ -42,7 +42,7 @@ SECRETS = [
     (re.compile(r"\b(sk-[\w-]{16,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|xox[abposr]-[\w-]{10,}|AKIA[0-9A-Z]{16}|AIza[\w-]{30,}|ntn_\w{20,}|glpat-[\w-]{16,}|eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]*)"), HIDDEN),
     (re.compile(r"(?i)\b(authorization\s*:\s*)?(bearer|basic)\s+[\w.~+/=-]{12,}"), HIDDEN),
     (re.compile(r"(?i)(://[^/\s:@]+:)[^@\s/]+(@)"), r"\1" + HIDDEN + r"\2"),
-    (re.compile(r"(?i)((?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|비밀번호|비번|암호|토큰|인증번호|パスワード|暗証番号|トークン|認証コード)[\"'`]?\s*(?:=|:|：|은|는|は|\bis\b)\s*[\"'`]?)(?=[^\s\"'`]*[\d!@#$%^&*])[^\s\"'`,]{4,}"), r"\1" + HIDDEN),
+    (re.compile(r"(?i)((?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|비밀번호|비번|암호|토큰|인증번호|パスワード|暗証番号|トークン|認証コード|contraseña|mot de passe|passwort|senha|密码|令牌|验证码)[\"'`]?\s*(?:=|:|：|은|는|は|是|\b(?:is|es|est|ist|é)\b)\s*[\"'`]?)(?=[^\s\"'`]*[\d!@#$%^&*])[^\s\"'`,]{4,}"), r"\1" + HIDDEN),
 ]
 
 
@@ -175,6 +175,16 @@ class Transcript:
         return {"items": out, "queue": [mask(q)[:300] for q in self.queue if q and not q.startswith("<")]}
 
 
+def main_words():
+    """The words the user has to say, for the guide on the phone."""
+    try:
+        with open(os.path.join(BASE, "scripts", "claude-voice-words.json"), encoding="utf-8") as f:
+            mine = json.load(f)
+    except (OSError, ValueError):
+        mine = {}
+    return {name: (mine.get(key) or LANG["words"][key])[0] for name, key in (("wake", "wake"), ("end", "send_after_pause"), ("cancel", "cancel"))}
+
+
 def listening():
     """Whether the voice app is taking dictation or sending."""
     item = ((call("/push") or {}).get("items") or {}).get("claude-voice") or {}
@@ -239,7 +249,7 @@ def main():
                 del logs[sid]
             if now - beat_at >= BEAT or voice != voice_sent:
                 beat, beat_at, voice_sent = beat + 1, now, voice
-                call("/push/claude-chat?ttl=60", {"n": beat, "voice": voice})
+                call("/push/claude-chat?ttl=60", {"n": beat, "voice": voice, "words": main_words()})
             if now - phone_check >= 15:
                 phone_check = now
                 seen = max([p.get("lastSeen") or 0 for p in call("/phones")] or [0]) / 1000

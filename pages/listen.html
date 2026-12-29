@@ -2,7 +2,7 @@
   *{box-sizing:border-box}
   body{display:flex;flex-direction:column;gap:7px;padding:9px 11px;font:13px/1.35 system-ui,sans-serif}
   #top{flex:none;display:flex;gap:7px}
-  #learn{flex:none;width:40px;border:1px solid #555;border-radius:12px;background:none;font-size:17px;opacity:.45}
+  #learn,#words{flex:none;width:40px;border:1px solid #555;border-radius:12px;background:none;font-size:17px;opacity:.45}
   #learn.on{border-color:#d97757;background:#d9775733;opacity:1}#learn[hidden]{display:none}
   #mic{flex:1;min-width:0;min-height:46px;padding:4px 8px;overflow-wrap:anywhere;border:1px solid #555;border-radius:12px;background:#ffffff10;color:#ddd;font:600 15px system-ui,sans-serif}
   #mic.listen{border-color:#4ade80;background:#4ade8022;color:#fff}
@@ -14,30 +14,32 @@
   #guide{flex:1;min-height:0;overflow:hidden auto;scrollbar-width:none;display:grid;grid-template-columns:fit-content(60%) minmax(0,1fr);gap:1px 9px;align-content:start;align-content:safe center;overflow-wrap:anywhere;color:#aab3bf}
   #guide[hidden]{display:none}
   #guide b{color:#d97757}
-  @media (max-width:210px){#guide{grid-template-columns:minmax(0,1fr)}#guide span{margin-bottom:4px}#mic{font-size:13px}#learn{width:32px}}
+  @media (max-width:210px){#guide{grid-template-columns:minmax(0,1fr)}#guide span{margin-bottom:4px}#mic{font-size:12px}#learn,#words{display:none}}
   @media (max-height:130px){body{gap:4px;padding:5px 8px}#mic{min-height:32px;padding:2px 8px;font-size:13px}}
 </style>
-<div id="top"><button id="mic"></button><button id="learn" hidden>📖</button></div>
+<div id="top"><button id="mic"></button><button id="learn" hidden>📖</button><button id="words">⚙️</button></div>
 <div id="said" hidden></div>
 <div id="guide">
-  <b>{{g1}}</b><span>{{g1d}}</span>
+  <b id="wake"></b><span>{{g1d}}</span>
   <b>{{g2}}</b><span>{{g2d}}</span>
-  <b>{{g3}}</b><span>{{g3d}}</span>
-  <b>{{g4}}</b><span>{{g4d}}</span>
+  <b id="end"></b><span>{{g3d}}</span>
+  <b id="cancel"></b><span>{{g4d}}</span>
   <b>{{g5}}</b><span>{{g5d}}</span>
 </div>
 <script>
   var mic = document.getElementById('mic'), said = document.getElementById('said'), guide = document.getElementById('guide'), learn = document.getElementById('learn');
   var state = null, text = '', beat = null, at = 0, tapped = 0;
-  var learning = true, learnTapped = 0;
+  var learning = true, learnTapped = 0, wordsTapped = 0;
+  var words = { wake: '{{wake}}', end: '{{end}}', cancel: '{{cancel}}' };
   var NAMES = { start: ['busy', '{{m_start}}'], listen: ['listen', '{{m_listen}}'], capture: ['capture', '{{m_capture}}'],
     sending: ['busy', '{{m_sending}}'], sent: ['listen', '{{m_sent}}'], cancel: ['listen', '{{m_cancel}}'], error: ['error', '{{m_error}}'] };
   function draw() {
     var on = state && Date.now() - at < 24000;
     var n = on ? NAMES[state] || NAMES.listen : Date.now() - tapped < 6000 ? NAMES.start : ['', '{{m_off}}'];
-    mic.className = n[0]; mic.textContent = n[1];
+    mic.className = n[0]; mic.textContent = n[1].replace(/\{(\w+)\}/g, function (_, k) { return words[k]; });
+    for (var k in words) document.getElementById(k).textContent = '{{quote}}'.split('{0}').join(words[k]);
     learn.hidden = !on; learn.className = learning ? 'on' : '';
-    var told = on && state === 'listen' && Date.now() - learnTapped < 4000 ? (learning ? '{{learn_on}}' : '{{learn_off}}') : '';
+    var told = Date.now() - wordsTapped < 6000 ? '{{words_open}}' : on && state === 'listen' && Date.now() - learnTapped < 4000 ? (learning ? '{{learn_on}}' : '{{learn_off}}') : '';
     var show = !!told || on && state !== 'listen' && !!text, line = told || text;
     said.hidden = !show; guide.hidden = show;
     if (show && said.textContent !== line) { said.textContent = line; said.scrollTop = said.scrollHeight; }
@@ -53,9 +55,15 @@
     learning = !learning; learnTapped = Date.now();
     phonebox.run('claude-learn-toggle'); draw();
   };
+  document.getElementById('words').onclick = function () {
+    if (Date.now() - wordsTapped < 2000) return;
+    wordsTapped = Date.now(); phonebox.run('claude-words'); draw();
+  };
   phonebox.on('push', function (p) {
     var all = (p && p.items) || p || {}, d = all['claude-voice'] && (all['claude-voice'].data || all['claude-voice']);
     if (d && Date.now() - learnTapped > 12000) learning = d.learn !== false; // the app reports every 10 seconds
+    var chat = all['claude-chat'] && (all['claude-chat'].data || all['claude-chat']);
+    if (chat && chat.words) words = chat.words;
     if (!d) state = null;
     else if (d.n + d.state !== beat) { beat = d.n + d.state; at = Date.now(); state = d.state; text = d.text || ''; }
     draw();

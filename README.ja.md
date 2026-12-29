@@ -14,7 +14,7 @@ PhoneBox、Anthropicとは関係のない個人プロジェクトです。
 
 ## 必要なもの
 
-- 使用する言語のデバイス上の音声認識に対応したMac (以前のmacOSとIntel Macでは未確認)
+- 使用する言語のデバイス上の音声認識が使えるMac (以前のmacOSとIntel Macでは未確認)。準備できていない場合は、**システム設定 > キーボード > 音声入力**で言語を追加し、ダウンロードが終わるまで待ちます。
 - 標準のターミナルアプリで実行しているClaude Code。iTerm2とtmux内のセッションには対応していません。
 - Macとスマホの両方にインストールして接続した[PhoneBox](https://github.com/ersinkoc/phonebox)
 - Xcode Command Line Tools (`xcode-select --install`)
@@ -31,7 +31,7 @@ PhoneBoxを起動した状態で、このフォルダに移動して実行しま
 2. 音声待機ボタンを押します。
 3. Macにマイク、音声認識、ターミナル制御の確認が出たら許可します。
 
-`--lang`には`en`、`ko`、`ja`を指定できます。省略すると、インストール済みの言語を維持し、初回はMacの言語に従います。更新や言語の変更も、もう一度実行するだけです。画面の配置と呼びかけの設定は維持されます。
+`--lang`には`en`、`zh`、`es`、`fr`、`de`、`pt`、`ja`、`ko`を指定できます。省略すると、インストール済みの言語を維持し、初回はMacの言語に従います。更新や言語の変更も、もう一度実行するだけです。画面の配置と呼びかけの設定は維持されます。
 
 以前のPhoneBoxの設定は`~/Library/Application Support/PhoneBox/settings-backup-*.json`に保存されます。個人の設定が含まれるため、共有しないでください。
 
@@ -46,12 +46,18 @@ PhoneBoxを起動した状態で、このフォルダに移動して実行しま
 | 言葉 | 動作 |
 |---|---|
 | 「クロード …」 | 聞き取りを開始 |
-| 「… オーバー」または「… 以上です」 | 0.8秒間発話がなければ送信 |
+| 「… オーバー」または「… 以上」 | 0.8秒間発話がなければ送信 |
 | 「音声キャンセル」 | 破棄 |
 | 「クロード、バックエンドのセッションに切り替えて、オーバー」 | タイトルやプロジェクト名が近いセッションに切り替え、そのタブを前面に表示 |
 | 「クロード、次のセッションに、オーバー」 | 次のセッションに切り替え |
 
-言葉は`~/Library/Application Support/PhoneBox/scripts/claude-voice-words.json`で変更し、音声待機を一度オフにしてからオンにします。
+**自分の言葉に変更する。** 音声ページの⚙️を押すとMacにウインドウが開き、開始、送信、破棄の言葉を変更できます。ターミナルからも変更できます。
+
+```sh
+~/Library/Application\ Support/PhoneBox/scripts/claude-words.py --wake "コンピューター" --end "オーバー" --cancel "音声キャンセル"
+```
+
+普段は使わない言葉を選んでください。約10秒以内に反映されます。すべての設定は`~/Library/Application Support/PhoneBox/scripts/claude-voice-words.json`にあります。
 
 認識率を上げるには、同じファイルの2つのリストを編集します。
 
@@ -85,9 +91,9 @@ PhoneBoxを起動した状態で、このフォルダに移動して実行しま
 
 ## 言語の追加
 
-1. `lang/en.json`を`lang/de.json`のように言語コードの名前でコピーします。
-2. 文言を翻訳し、`lang`、`locale`、呼びかけの言葉、`switch`パターンを変更します。`switch`の最初のグループがセッション名になるようにします。
-3. `tests/test_languages.py`に例文を追加し、`sh tests/run.sh`を実行します。
+1. `lang/en.json`を`lang/it.json`のように言語コードの名前でコピーします。
+2. 文言を翻訳し、`lang`、`locale`、呼びかけの言葉、`switch`パターンを変更します。単語の間に空白を入れない言語では`spaces`をfalseにします。`switch`で一致したグループがセッション名になるようにします。
+3. `tests/speech/it.json`に例文を追加し、`sh tests/run.sh`を実行します。
 
 ## コントリビューション
 

@@ -14,7 +14,7 @@ This is a personal project, not affiliated with PhoneBox or Anthropic.
 
 ## Requirements
 
-- A Mac that supports on-device speech recognition for your language (older macOS versions and Intel Macs are untested)
+- A Mac with on-device speech recognition for your language (older macOS versions and Intel Macs are untested). If your language is not ready, add it in **System Settings > Keyboard > Dictation** and wait for the download.
 - Claude Code running in the built-in Terminal app. iTerm2 and sessions inside tmux are not supported.
 - [PhoneBox](https://github.com/ersinkoc/phonebox) installed and connected on both the Mac and the phone
 - Xcode Command Line Tools (`xcode-select --install`)
@@ -31,7 +31,7 @@ With PhoneBox running, run this in the project folder:
 2. Tap the listening button.
 3. Allow microphone, speech recognition and Terminal control if your Mac asks.
 
-`--lang` accepts `en`, `ko` or `ja`. Without it, the installer keeps the installed language, or uses your Mac's language the first time. Run it again to update or to change the language. Your page layout and wake words are kept.
+`--lang` accepts `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja` or `ko`. Without it, the installer keeps the installed language, or uses your Mac's language the first time. Run it again to update or to change the language. Your page layout and wake words are kept.
 
 Your previous PhoneBox settings are saved to `~/Library/Application Support/PhoneBox/settings-backup-*.json`. They contain personal settings, so do not share them.
 
@@ -51,7 +51,28 @@ To uninstall:
 | "Hey Claude, switch to the backend session, over and out" | Switches to the session with the closest title or project name, and brings its tab to the front |
 | "Hey Claude, switch to the next session, over and out" | Switches to the next session |
 
-Change the words in `~/Library/Application Support/PhoneBox/scripts/claude-voice-words.json`, then turn listening off and on. To improve recognition, edit two more lists in the same file:
+Default words in each language:
+
+| Language | Start | Send | Discard |
+|---|---|---|---|
+| English | hey Claude | over and out | cancel message |
+| Chinese (Simplified) | 克劳德 | 说完了 | 取消语音输入 |
+| Spanish | oye Claude | cambio y fuera | cancelar mensaje |
+| French | dis Claude | fin de transmission | annule ce message |
+| German | hey Claude | Ende der Durchsage | Nachricht verwerfen |
+| Portuguese (Brazil) | ei Claude | câmbio desligo | cancelar mensagem |
+| Japanese | クロード | オーバー | 音声キャンセル |
+| Korean | 클로드 | 오버 | 음성취소 |
+
+Most languages have only been checked with written samples, not with real speech. If a phrase in your language is misheard or sounds odd, please open an issue.
+
+**Use your own words.** Tap ⚙️ on the voice page and a window opens on your Mac to change the words that start, send and discard a message. You can also do it in Terminal:
+
+```sh
+~/Library/Application\ Support/PhoneBox/scripts/claude-words.py --wake "hey computer" --end "over and out" --cancel "cancel message"
+```
+
+Pick phrases you would not say otherwise. The change takes effect within about 10 seconds. All settings are in `~/Library/Application Support/PhoneBox/scripts/claude-voice-words.json`. To improve recognition, edit two more lists in the same file:
 
 - `vocabulary`: words you use often, such as product and library names. The names of your open sessions are added automatically. About 100 phrases are used in total, the first ones first.
 - `corrections`: words that keep coming out wrong, as `"what it writes": "what you mean"`.
@@ -83,9 +104,9 @@ Set `"lower_music": false` to keep the volume unchanged while you speak.
 
 ## Add a language
 
-1. Copy `lang/en.json` to a new file named with the language code, such as `lang/de.json`.
-2. Translate the text, and set `lang`, `locale`, the wake words and the `switch` pattern. The first group in `switch` must capture the session name.
-3. Add sample phrases to `tests/test_languages.py` and run `sh tests/run.sh`.
+1. Copy `lang/en.json` to a new file named with the language code, such as `lang/it.json`.
+2. Translate the text, and set `lang`, `locale`, the wake words and the `switch` pattern. Set `spaces` to false if the language has no spaces between words. The group that matches in `switch` must capture the session name.
+3. Add sample phrases to `tests/speech/it.json` and run `sh tests/run.sh`.
 
 ## Contributing
 
