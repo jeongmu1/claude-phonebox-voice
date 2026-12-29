@@ -14,7 +14,8 @@ final class Listener: NSObject, NSApplicationDelegate {
     private var said = Dictation()
     private var sending = false
     private var lastHeard = Date()
-    private var lastChanged = Date()
+    /// Goes up whenever the words change
+    private var changes = 0
     private var ticks = 0
 
     private let lowerVolumeDelay = 0.25  // let the start sound play first
@@ -116,7 +117,7 @@ final class Listener: NSObject, NSApplicationDelegate {
             let before = said.all
             said.hear(text)
             lastHeard = Date()
-            if !same(said.all, before) { lastChanged = Date() }
+            if !same(said.all, before) { changes += 1 }
         }
         actOnWhatWasSaid()
         if ended { said.end() }
@@ -133,8 +134,7 @@ final class Listener: NSObject, NSApplicationDelegate {
 
     private func actOnWhatWasSaid() {
         guard !sending else { return }
-        let all = said.all
-        let meaning = meaning(of: all)
+        let meaning = meaning(of: said.all)
         if meaning == .nothing { return stopCapturing() }
         if !said.capturing { startCapturing() }
 
@@ -143,12 +143,12 @@ final class Listener: NSObject, NSApplicationDelegate {
             break
         case .canceling(let body):
             phone.show(.capture, body)
-            actAfterSilence(whole: all)
+            actAfterSilence()
         case .dictating(let body):
             phone.show(.capture, body)
         case .ending(let body):
             phone.show(.capture, body)
-            actAfterSilence(whole: all)
+            actAfterSilence()
         case .finished(let body):
             sendOrDrop(body)
         }
@@ -171,11 +171,11 @@ final class Listener: NSObject, NSApplicationDelegate {
     }
 
     /// The end and cancel words may also be part of the message, so act only if nothing follows them
-    private func actAfterSilence(whole: String) {
+    private func actAfterSilence() {
+        let changesBefore = changes
         after(silenceAfterCommand) {
-            // The text may have changed and changed back meanwhile. Then a later call decides
-            let isQuiet = seconds(since: self.lastChanged) > self.silenceAfterCommand * 0.9
-            guard self.said.capturing, !self.sending, isQuiet, same(self.said.all, whole) else { return }
+            // After a change, also one that was undone, a later call decides
+            guard self.said.capturing, !self.sending, self.changes == changesBefore else { return }
 
             // Look again, because new punctuation alone can change the meaning: "8080、以上" ends the message,
             // "8080 以上" means "8080 or more"
