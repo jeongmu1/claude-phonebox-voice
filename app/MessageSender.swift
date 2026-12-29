@@ -43,7 +43,13 @@ final class MessageSender {
     private func sendUnlessWaiting(_ body: String, to pid: String) {
         phone.show(.sending, body)
         api("/work", method: "GET") { _, data in
-            let target = sessions(data).first { String($0.pid) == pid }
+            let open = sessions(data)
+            if let title = switchTitle(body, among: open.map { $0.title }),
+                let session = open.first(where: { $0.title == title })
+            {
+                return self.bringToFront(session)
+            }
+            let target = open.first { String($0.pid) == pid }
             if target?.isWaiting == true {
                 return self.onDone(tr("waiting"), false)
             }

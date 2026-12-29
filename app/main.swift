@@ -7,7 +7,7 @@ import AppKit
 
 /// For tests: print what the speech means.
 /// Speech is split by "|" into recognizer results. A result ending in "#" is the last one before a pause
-func printMeaning(of speech: String) {
+func printMeaning(of speech: String, titles: [String]) {
     var heard = Dictation()
     for part in speech.split(separator: "|") {
         let isLast = part.hasSuffix("#")
@@ -24,7 +24,7 @@ func printMeaning(of speech: String) {
         print("capture|" + body)
     case .ending(let body), .finished(let body):
         let text = correct(body)
-        if let name = switchName(text) {
+        if let name = switchName(text) ?? switchTitle(text, among: titles) {
             print("switch|" + name)
         } else {
             print("send|" + text)
@@ -33,7 +33,7 @@ func printMeaning(of speech: String) {
 }
 
 if parsing {
-    printMeaning(of: CommandLine.arguments[4])
+    printMeaning(of: CommandLine.arguments[4], titles: Array(CommandLine.arguments.dropFirst(5)))
     exit(0)
 }
 

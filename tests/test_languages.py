@@ -57,16 +57,17 @@ class Languages(unittest.TestCase):
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
-    def parse(self, code, words, said):
-        """What the voice app understands: "send|the message", "none" and so on."""
+    def parse(self, code, words, said, *titles):
+        """What the voice app understands: "send|the message", "none" and so on. titles: the open sessions"""
         path = os.path.join(self.tmp.name, "words.json")
         with open(path, "w", encoding="utf-8") as f:
             json.dump(words, f)
         return subprocess.run(
-            [self.app, "--parse", os.path.join(ROOT, "lang", code + ".json"), path, said],
+            [self.app, "--parse", os.path.join(ROOT, "lang", code + ".json"), path, said, *titles],
             capture_output=True,
             text=True,
             check=True,
+            timeout=20,
         ).stdout.strip()
 
     def test_same_keys(self):
@@ -136,6 +137,22 @@ class Languages(unittest.TestCase):
         self.assertEqual(self.parse("ko", load("ko")["words"], "|".join(korean)), "send|테스트 결과를 보여 줘")
         # A new word begins like the finished part
         check(["hey claude#", "add#", "address the bug over and out"], "send|add address the bug")
+
+    def test_titles_of_open_sessions(self):
+        for code, said, title in (
+            ("es", "Oye Claude ve a la sesión API para leer logs cambio y fuera", "API para leer logs"),
+            ("ja", "クロード エラーの場合のセッションに切り替えて以上", "エラーの場合"),
+        ):
+            words = load(code)["words"]
+            with self.subTest(said):
+                self.assertEqual(self.parse(code, words, said, "other", title), "switch|" + title)
+                self.assertTrue(self.parse(code, words, said, "other").startswith("send|"))
+
+    def test_a_pause_before_the_end_word(self):
+        japanese = load("ja")["words"]
+        self.assertEqual(self.parse("ja", japanese, "クロード ポートは8080#|以上"), "send|ポートは8080")
+        said = "クロード ログを確認して#|テストを実行して以上"
+        self.assertEqual(self.parse("ja", japanese, said), "send|ログを確認して テストを実行して")
 
     def test_own_words(self):
         english = dict(load("en")["words"], send_after_pause=["send"], cancel=["never send"])

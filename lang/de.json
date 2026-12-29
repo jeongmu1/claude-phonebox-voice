@@ -81,7 +81,8 @@
     "never_learn": []
   },
   "wake_suffix": "",
-  "switch": "^(?!.*\\bund\\s+\\S+\\s+(?:die|der|das|den|dem|dich|mich|dir|mir|es|sie|ihn|alle|eine?|einen|dann|dort)\\b)(?:(?:bitte|mal|jetzt|zurück)\\s+)*(?:(?:wechs(?:le|el|ele|eln)|gehe?|springe?)\\s+(?:(?:bitte|mal|jetzt|zurück)\\s+)*(?:zur|zu\\s+(?:der|einer|meiner)|zu(?!\\s+(?:der|einer|meiner)\\s)|in\\s+(?:die|eine|meine)|auf\\s+(?:die|eine|meine))\\s+(?:(?:session|sitzung)\\s+(\\S+(?:\\s+\\S+){0,3}?)|(\\S+?(?:\\s+\\S+?){0,3}?)[\\s-]*(?:session|sitzung))|(?:zur|zu\\s+(?:der|einer|meiner)|zu(?!\\s+(?:der|einer|meiner)\\s)|in\\s+(?:die|eine|meine)|auf\\s+(?:die|eine|meine))\\s+(?:(?:session|sitzung)\\s+(\\S+(?:\\s+\\S+){0,3}?)|(\\S+?(?:\\s+\\S+?){0,3}?)[\\s-]*(?:session|sitzung))\\s+(?:(?:bitte|mal|jetzt|zurück)\\s+)*(?:zurück)?(?:wechseln|gehen|springen))$",
+  "switch": "^(?:(?:bitte|mal|jetzt|zurück)\\s+)*(?:(?:wechs(?:le|el|ele|eln)|gehe?|springe?)\\s+(?:(?:bitte|mal|jetzt|zurück)\\s+)*(?:zur|zu\\s+(?:der|einer|meiner)|zu(?!\\s+(?:der|einer|meiner)\\s)|in\\s+(?:die|eine|meine)|auf\\s+(?:die|eine|meine))\\s+(?:(?:session|sitzung)\\s+(\\S+(?:\\s+\\S+){0,3}?)|(\\S+?(?:\\s+\\S+?){0,3}?)[\\s-]*(?:session|sitzung))|(?:zur|zu\\s+(?:der|einer|meiner)|zu(?!\\s+(?:der|einer|meiner)\\s)|in\\s+(?:die|eine|meine)|auf\\s+(?:die|eine|meine))\\s+(?:(?:session|sitzung)\\s+(\\S+(?:\\s+\\S+){0,3}?)|(\\S+?(?:\\s+\\S+?){0,3}?)[\\s-]*(?:session|sitzung))\\s+(?:(?:bitte|mal|jetzt|zurück)\\s+)*(?:zurück)?(?:wechseln|gehen|springen))$",
+  "switch_not": "\\bund\\s+\\S+\\s+(?:die|der|das|den|dem|dich|mich|dir|mir|es|sie|ihn|alle|eine?|einen|dann|dort)\\b|\\b(?:session|sitzung)\\s+und\\b",
   "switch_max": 60,
   "next": [
     "nächste",

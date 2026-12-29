@@ -80,6 +80,7 @@
   },
   "wake_suffix": "",
   "switch": "^(?:(?:please|can you|could you),?\\s+)*(?:(?:switch|go|change|move)\\s+(?:back\\s+|over\\s+)?to\\s+(?:the\\s+|my\\s+|(?!an?\\s))(.+?)(?<!\\s(?:the|a|my|this))|(?:the\\s+)?(next))\\s+session(?:,?\\s+please)?$",
+  "switch_not": "",
   "switch_max": 60,
   "next": [
     "next",

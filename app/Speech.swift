@@ -97,6 +97,9 @@ func correct(_ text: String) -> String {
 
 // MARK: - Joining results
 
+/// Marks a pause in the text. Not a space, because the recognizer writes spaces without a pause too
+private let pause = "\n"
+
 /// Joins the recognizer's partial results into one text
 struct Dictation {
     /// Parts that are finished
@@ -115,7 +118,7 @@ struct Dictation {
     /// After a pause the recognizer drops earlier text and starts over, so keep finished parts separately
     mutating func commit() {
         if hasStarted {
-            committed += current + " "
+            committed += current + pause
         } else {
             committed = ""
         }
@@ -132,7 +135,7 @@ struct Dictation {
                 text = String(text.dropFirst(finished.count)).trimmingCharacters(in: marks)
             } else if isMoreThanOneWord(finished) {
                 // "run the test" became "run the tests", so the new text replaces the finished part
-                if committed.hasSuffix(finished + " ") { committed.removeLast(finished.count + 1) }
+                if committed.hasSuffix(finished + pause) { committed.removeLast(finished.count + 1) }
                 finished = ""
             }
             // Otherwise it is a new word that begins like the finished one: "add" is not repeated in "address"
@@ -206,17 +209,21 @@ func meaning(of all: String) -> Meaning {
     let body = rest.trimmingCharacters(in: marks)
     // Before the end words, because the cancel word may end with one of them
     if isCanceled(body) {
-        return .canceling(body)
+        return .canceling(message(body))
     }
     if let end = find(finish, in: body) {
-        let message = body[..<end.lowerBound].trimmingCharacters(in: marks)
+        let message = message(body[..<end.lowerBound])
         return isCanceled(message) ? .canceling(message) : .finished(message)
     }
     if let end = find(last, in: body) {
-        let message = body[..<end.lowerBound].trimmingCharacters(in: marks)
+        let message = message(body[..<end.lowerBound])
         return isCanceled(message) ? .canceling(message) : .ending(message)
     }
-    return .dictating(body)
+    return .dictating(message(body))
+}
+
+private func message<Text: StringProtocol>(_ text: Text) -> String {
+    text.trimmingCharacters(in: marks).replacingOccurrences(of: pause, with: " ")
 }
 
 /// The cancel word may also be part of the message ("add a cancel message button"), so it counts only at the end
@@ -226,6 +233,19 @@ private func isCanceled(_ message: String) -> Bool {
 
 /// Returns "backend" for "switch to the backend session", or nil if it is not a switch command
 func switchName(_ body: String) -> String? {
+    let exclusion = lang["switch_not"] as? String ?? ""
+    let isMore = !exclusion.isEmpty && find(exclusion, in: body) != nil
+    return isMore ? nil : nameAfterSwitch(body)
+}
+
+/// A title may contain words that usually start another instruction, as in "switch to the X and Y session".
+/// So if a session has exactly this title, it is a switch command after all
+func switchTitle(_ body: String, among titles: [String]) -> String? {
+    guard let name = nameAfterSwitch(body), !plain(name).isEmpty else { return nil }
+    return titles.first { same($0, name) }
+}
+
+private func nameAfterSwitch(_ body: String) -> String? {
     let said = body.trimmingCharacters(in: marks)
     let maxLength = lang["switch_max"] as? Int ?? 30
     guard said.count <= maxLength,

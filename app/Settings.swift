@@ -9,8 +9,9 @@ let base = home.appendingPathComponent("Library/Application Support/PhoneBox")
 let wordsFile = script("claude-voice-words.json")
 let logFile = script(".claude-voice-log")
 
-/// For tests: --parse <language file> <words file> <speech>, see main.swift
-let parsing = CommandLine.arguments.count == 5 && CommandLine.arguments[1] == "--parse"
+/// For tests: --parse <language file> <words file> <speech> [titles of open sessions], see main.swift.
+/// Anything after --parse counts, so that a wrong call never starts listening
+let parsing = CommandLine.arguments.dropFirst().first == "--parse"
 
 let lang = loadJSON(parsing ? argument(2) : script("claude-lang.json"))
 let words = loadJSON(parsing ? argument(3) : wordsFile)
