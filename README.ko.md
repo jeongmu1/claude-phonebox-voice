@@ -1,0 +1,72 @@
+# claude-phonebox-voice
+
+[English](README.md) | **한국어** | [日本語](README.ja.md)
+
+안 쓰는 폰을 Claude Code 전용 화면으로 만들고, 말로 지시하는 PhoneBox 확장입니다.
+
+> "클로드, 테스트 돌리고 실패한 것만 고쳐 줘, 오버"
+
+- **대화 화면**: 실행 중인 Claude Code 세션의 대화를 폰에서 실시간으로 봅니다.
+- **음성 입력**: 고른 세션에 말을 전송합니다. 보고 있던 터미널 탭은 바뀌지 않습니다.
+- **읽어주기**: 답변이 끝나면 폰이 소리 내어 읽습니다.
+
+PhoneBox, Anthropic과 관련 없는 개인 프로젝트입니다.
+
+## 필요한 것
+
+- 사용할 언어의 기기 내 음성 인식을 지원하는 Mac (이전 macOS와 Intel Mac은 확인하지 않음)
+- 기본 터미널 앱에서 실행한 Claude Code. iTerm2와 tmux 안의 세션은 지원하지 않습니다.
+- 맥과 폰에 설치해 연결한 PhoneBox
+- Xcode Command Line Tools (`xcode-select --install`)
+
+## 설치
+
+PhoneBox를 켠 상태에서 이 폴더로 이동해 실행합니다.
+
+```sh
+/usr/bin/python3 install.py --lang ko
+```
+
+1. 폰에서 `Claude 음성` 페이지를 엽니다.
+2. 듣기 버튼을 누릅니다.
+3. 맥에 마이크, 음성 인식, 터미널 제어 권한 창이 뜨면 허용합니다.
+
+`--lang`에는 `en`, `ko`, `ja`를 쓸 수 있습니다. 생략하면 설치된 언어를 유지하고, 처음이면 맥의 언어를 따릅니다. 업데이트하거나 언어를 바꿀 때도 다시 실행합니다. 폰 화면 배치와 호출어 설정은 유지됩니다.
+
+이전 PhoneBox 설정은 `~/Library/Application Support/PhoneBox/settings-backup-*.json`에 백업합니다. 개인 설정이 들어 있으니 공유하지 마세요.
+
+제거:
+
+```sh
+/usr/bin/python3 install.py --uninstall
+```
+
+## 말하는 법
+
+| 말 | 동작 |
+|---|---|
+| "클로드 …" | 받아쓰기 시작 |
+| "… 오버" 또는 "… 전송" | 0.8초 조용하면 전송 |
+| "음성취소" | 버리기 |
+| "클로드 백엔드 세션으로 오버" | 제목이나 프로젝트 이름이 비슷한 세션으로 전환하고 그 탭을 앞으로 가져옴 |
+| "클로드 다음 세션으로 오버" | 다음 세션으로 전환 |
+
+호출어와 끝말은 `~/Library/Application Support/PhoneBox/scripts/claude-voice-words.json`에서 바꾼 뒤 듣기를 껐다 켭니다. 말하는 동안 음량을 줄이지 않으려면 `"lower_music": false`로 둡니다.
+
+## 보안
+
+- 음성 인식은 맥 안에서만 합니다. 호출어 이전의 말은 저장하거나 보내지 않습니다.
+- **목소리를 구분하지 않습니다.** 듣기가 켜져 있으면 근처의 누구든 Claude에 지시할 수 있습니다. 권한 확인을 끈 세션에서는 특히 주의하세요.
+- 대화 내용이 폰 화면에 보입니다. 비밀번호와 토큰처럼 보이는 글자는 가리지만 완벽하지 않습니다.
+- 맥 화면이 잠기거나 폰이 5분 동안 연결되지 않으면 듣기를 끝냅니다.
+- 세션 입력창에 쓰다 만 글이 있으면 그 뒤에 붙어 함께 전송됩니다.
+
+## 언어 추가
+
+1. `lang/en.json`을 `lang/de.json`처럼 언어 코드 이름으로 복사합니다.
+2. 문구를 번역하고 `lang`, `locale`, 호출어, `switch` 패턴을 바꿉니다. `switch`의 첫 번째 그룹은 세션 이름이어야 합니다.
+3. `tests/test_languages.py`에 예문을 추가하고 `/usr/bin/python3 tests/test_languages.py`를 실행합니다.
+
+## 라이선스
+
+[MIT](LICENSE)
