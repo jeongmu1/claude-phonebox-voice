@@ -1,0 +1,132 @@
+{
+  "lang": "en",
+  "locale": "en-US",
+  "words": {
+    "wake": [
+      "hey Claude",
+      "hey Claud",
+      "hey Clod",
+      "hey Cloud",
+      "okay Claude",
+      "ok Claude"
+    ],
+    "send_after_pause": [
+      "over and out",
+      "end message"
+    ],
+    "send_now": [
+      "send message now"
+    ],
+    "cancel": [
+      "cancel message"
+    ],
+    "chime": true,
+    "lower_music": true
+  },
+  "wake_suffix": "",
+  "switch": "^(?:please\\s+)?(?:switch|go|change|move)\\s+to\\s+(?:the\\s+|my\\s+)?(.+?)\\s+session$",
+  "switch_max": 60,
+  "next": [
+    "next",
+    "other",
+    "another"
+  ],
+  "speak_replace": [
+    [
+      "\\b(hey|okay|ok)\\s+(claude|claud|clod|cloud)\\b",
+      "the assistant"
+    ],
+    [
+      "\\b(cancel|end)\\s+message\\b",
+      "that message"
+    ],
+    [
+      "\\bsend message now\\b",
+      "send it"
+    ],
+    [
+      "\\bover and out\\b",
+      "done"
+    ]
+  ],
+  "app": {
+    "perm_check": "Checking permissions",
+    "perm_need": "Allow microphone and speech recognition on your Mac",
+    "no_ondevice": "This Mac does not support on-device English recognition",
+    "no_mic": "No microphone found",
+    "mic_fail": "Could not open the microphone",
+    "canceled": "Canceled",
+    "pick_session": "Pick a session on your phone first",
+    "too_long": "Too long. The limit is 1,000 characters",
+    "save_fail": "Could not save your message",
+    "send_fail": "Could not send to the session. Pick it again on your phone",
+    "searching": "Looking for the “{0}” session",
+    "not_found": "No “{0}” session. Available: {1}",
+    "open_fail": "Could not open the session window",
+    "switched": "Switched to “{0}”",
+    "idle_cancel": "Canceled after one minute of silence"
+  },
+  "sync": {
+    "code": " See the screen for the code. ",
+    "link": "link",
+    "more": ". See the screen for the rest.",
+    "cut": "…(truncated)",
+    "hidden": "[hidden]",
+    "paused": "Reading paused while you speak",
+    "voice_off": "Read aloud off"
+  },
+  "page": {
+    "latest": "↓ Latest",
+    "waiting": "● Waiting for your approval or answer",
+    "working": "✻ Working…",
+    "no_session": "No Claude session running",
+    "no_chat": "No messages yet",
+    "loading": "Loading messages…",
+    "running": "Running…",
+    "error": "Error",
+    "done": "Done",
+    "queued": "Queued",
+    "g1": "“Hey Claude”",
+    "g1d": "Start talking",
+    "g2": "Your message",
+    "g2d": "Pauses are fine",
+    "g3": "“Over and out”",
+    "g3d": "Send",
+    "g4": "“Cancel message”",
+    "g4d": "Discard",
+    "g5": "“Switch to … session”",
+    "g5d": "Change session",
+    "m_start": "Starting…",
+    "m_listen": "🎙 Listening · say “Hey Claude”",
+    "m_capture": "● Go ahead · end with “over and out”",
+    "m_sending": "Sending…",
+    "m_sent": "✓ Sent",
+    "m_cancel": "Canceled",
+    "m_error": "Problem",
+    "m_off": "🎙 Tap to start listening"
+  },
+  "names": {
+    "claude": "Claude",
+    "voice": "Claude Voice",
+    "claude-chat-sync": "Claude chat sync",
+    "claude-voice-toggle": "Claude read aloud",
+    "claude-front": "Claude terminal to front",
+    "claude-target": "Claude target session",
+    "claude-send": "Send speech to Claude",
+    "claude-listen": "Claude listening"
+  },
+  "plist": {
+    "NSMicrophoneUsageDescription": "Listens for \"Hey Claude\" while the PhoneBox voice button is on.",
+    "NSSpeechRecognitionUsageDescription": "Turns your speech into text on this Mac and sends it to your Claude session."
+  },
+  "install": {
+    "mac_only": "This only works on macOS.",
+    "no_phonebox": "Cannot connect to PhoneBox. Install and start PhoneBox, then try again.",
+    "page_taken": "PhoneBox already has another page with the id '{0}'. Change that id, then try again.",
+    "save_fail": "Could not save PhoneBox settings ({0}). Close the settings screen and try again.",
+    "backup": "Previous settings saved to: {0}",
+    "removed": "Removed. If listening was on, stop it with `pkill -x ClaudeListen`.",
+    "installed": "Installed. Open the '{0}' page on your phone and tap the listening button.",
+    "rebuilt": "The voice app was rebuilt. If listening was on, turn it off and on again, and allow any permission prompts."
+  }
+}

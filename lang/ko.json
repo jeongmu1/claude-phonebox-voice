@@ -1,0 +1,129 @@
+{
+  "lang": "ko",
+  "locale": "ko-KR",
+  "words": {
+    "wake": [
+      "클로드",
+      "끌로드",
+      "크로드",
+      "클라우드",
+      "Claude"
+    ],
+    "send_after_pause": [
+      "오버",
+      "전송"
+    ],
+    "send_now": [
+      "음성종료",
+      "음성종류",
+      "음성종요"
+    ],
+    "cancel": [
+      "음성취소"
+    ],
+    "chime": true,
+    "lower_music": true
+  },
+  "wake_suffix": "[야아]?",
+  "switch": "^(.+?)\\s*세션\\s*(?:으로|로)\\s*(?:가|가자|가\\s*줘|바꿔|바꿔\\s*줘|전환|전환해|전환해\\s*줘|이동|이동해|이동해\\s*줘)?$",
+  "switch_max": 30,
+  "next": [
+    "다음",
+    "다른",
+    "옆"
+  ],
+  "speak_replace": [
+    [
+      "클로드|끌로드|크로드|claude",
+      "씨엘"
+    ],
+    [
+      "클라우드",
+      "구름"
+    ],
+    [
+      "음성\\s*(종료|종류|종요|취소)",
+      "음성 마침"
+    ]
+  ],
+  "app": {
+    "perm_check": "권한 확인 중",
+    "perm_need": "맥에서 마이크와 음성 인식을 허용해 주세요",
+    "no_ondevice": "이 맥은 기기 내 한국어 인식을 지원하지 않습니다",
+    "no_mic": "마이크를 찾을 수 없습니다",
+    "mic_fail": "마이크를 열 수 없습니다",
+    "canceled": "취소함",
+    "pick_session": "보낼 세션을 폰에서 골라 주세요",
+    "too_long": "너무 깁니다. 1,000자까지 보낼 수 있습니다",
+    "save_fail": "보낼 말을 저장하지 못했습니다",
+    "send_fail": "세션에 보내지 못했습니다. 폰에서 세션을 다시 골라 주세요",
+    "searching": "“{0}” 세션 찾는 중",
+    "not_found": "“{0}” 세션을 못 찾음. 있는 세션: {1}",
+    "open_fail": "세션 창을 열 수 없습니다",
+    "switched": "“{0}” 세션으로 바꿈",
+    "idle_cancel": "1분간 말이 없어 취소함"
+  },
+  "sync": {
+    "code": " 코드는 화면을 봐 주세요. ",
+    "link": "링크",
+    "more": ". 나머지는 화면을 봐 주세요.",
+    "cut": "…(생략)",
+    "hidden": "[가림]",
+    "paused": "말하는 동안 읽기 멈춤",
+    "voice_off": "읽어주기 꺼짐"
+  },
+  "page": {
+    "latest": "↓ 최신",
+    "waiting": "● 승인/답변 기다리는 중",
+    "working": "✻ 작업 중…",
+    "no_session": "실행 중인 Claude 세션 없음",
+    "no_chat": "아직 대화 없음",
+    "loading": "대화 불러오는 중…",
+    "running": "실행 중…",
+    "error": "오류",
+    "done": "완료",
+    "queued": "대기 중",
+    "g1": "“클로드”",
+    "g1d": "말 시작",
+    "g2": "할 말",
+    "g2d": "쉬었다 말해도 됨",
+    "g3": "“오버”",
+    "g3d": "보내기 (“전송”도 됨)",
+    "g4": "“음성취소”",
+    "g4d": "버리기",
+    "g5": "“○○ 세션으로”",
+    "g5d": "세션 바꾸기",
+    "m_start": "켜는 중…",
+    "m_listen": "🎙 듣는 중 · “클로드”라고 부르기",
+    "m_capture": "● 받아쓰는 중 · 끝나면 “오버”",
+    "m_sending": "보내는 중…",
+    "m_sent": "✓ 보냄",
+    "m_cancel": "취소함",
+    "m_error": "문제 있음",
+    "m_off": "🎙 눌러서 계속 듣기 켜기"
+  },
+  "names": {
+    "claude": "Claude",
+    "voice": "Claude 음성",
+    "claude-chat-sync": "Claude 대화 동기화",
+    "claude-voice-toggle": "Claude 읽어주기",
+    "claude-front": "Claude 터미널 앞으로",
+    "claude-target": "Claude 보낼 세션 고르기",
+    "claude-send": "Claude에 말 보내기",
+    "claude-listen": "Claude 계속 듣기"
+  },
+  "plist": {
+    "NSMicrophoneUsageDescription": "폰박스 음성 버튼이 켜져 있는 동안 \"클로드\"라고 부르는 말을 듣습니다.",
+    "NSSpeechRecognitionUsageDescription": "말한 내용을 이 맥 안에서 글자로 바꿔 Claude 세션에 보냅니다."
+  },
+  "install": {
+    "mac_only": "macOS에서만 쓸 수 있습니다.",
+    "no_phonebox": "PhoneBox에 연결할 수 없습니다. PhoneBox를 설치하고 켠 뒤 다시 실행하세요.",
+    "page_taken": "PhoneBox에 id가 '{0}'인 다른 페이지가 있습니다. 그 페이지의 id를 바꾼 뒤 다시 실행하세요.",
+    "save_fail": "PhoneBox 설정을 저장하지 못했습니다 ({0}). 설정 화면을 닫고 다시 실행하세요.",
+    "backup": "이전 설정 백업: {0}",
+    "removed": "제거했습니다. 듣기가 켜져 있었다면 `pkill -x ClaudeListen`으로 끄세요.",
+    "installed": "설치했습니다. 폰의 '{0}' 페이지에서 듣기 버튼을 누르세요.",
+    "rebuilt": "음성 앱을 새로 빌드했습니다. 듣기가 켜져 있었다면 껐다 켜고, 권한 창이 뜨면 허용하세요."
+  }
+}

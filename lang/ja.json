@@ -1,0 +1,124 @@
+{
+  "lang": "ja",
+  "locale": "ja-JP",
+  "words": {
+    "wake": [
+      "クロード",
+      "クロウド",
+      "Claude"
+    ],
+    "send_after_pause": [
+      "オーバー",
+      "以上です"
+    ],
+    "send_now": [
+      "音声終了"
+    ],
+    "cancel": [
+      "音声キャンセル",
+      "音声取り消し"
+    ],
+    "chime": true,
+    "lower_music": true
+  },
+  "wake_suffix": "",
+  "switch": "^(.+?)\\s*の?\\s*セッション\\s*(?:に|へ)\\s*(?:切り替えて|切り替え|切替|移動して|移動|変えて|変更して|変更|行って)?\\s*(?:ください|下さい)?$",
+  "switch_max": 40,
+  "next": [
+    "次",
+    "他",
+    "ほか",
+    "別",
+    "隣"
+  ],
+  "speak_replace": [
+    [
+      "クロード|クロウド|claude",
+      "シーエル"
+    ],
+    [
+      "音声\\s*(終了|キャンセル|取り消し)",
+      "音声操作"
+    ]
+  ],
+  "app": {
+    "perm_check": "権限を確認中",
+    "perm_need": "Macでマイクと音声認識を許可してください",
+    "no_ondevice": "このMacはデバイス上の日本語認識に対応していません",
+    "no_mic": "マイクが見つかりません",
+    "mic_fail": "マイクを開けません",
+    "canceled": "キャンセルしました",
+    "pick_session": "送信先のセッションをスマホで選んでください",
+    "too_long": "長すぎます。送信できるのは1,000文字までです",
+    "save_fail": "メッセージを保存できませんでした",
+    "send_fail": "セッションに送信できませんでした。スマホで選び直してください",
+    "searching": "「{0}」セッションを検索中",
+    "not_found": "「{0}」セッションが見つかりません。現在のセッション: {1}",
+    "open_fail": "セッションのウインドウを開けません",
+    "switched": "「{0}」に切り替えました",
+    "idle_cancel": "1分間発話がなかったためキャンセルしました"
+  },
+  "sync": {
+    "code": " コードは画面を見てください。 ",
+    "link": "リンク",
+    "more": "。続きは画面を見てください。",
+    "cut": "…(省略)",
+    "hidden": "[非表示]",
+    "paused": "発話中は読み上げを停止",
+    "voice_off": "読み上げオフ"
+  },
+  "page": {
+    "latest": "↓ 最新",
+    "waiting": "● 承認/回答待ち",
+    "working": "✻ 作業中…",
+    "no_session": "実行中のClaudeセッションなし",
+    "no_chat": "まだ会話がありません",
+    "loading": "会話を読み込み中…",
+    "running": "実行中…",
+    "error": "エラー",
+    "done": "完了",
+    "queued": "待機中",
+    "g1": "「クロード」",
+    "g1d": "話し始める",
+    "g2": "話す内容",
+    "g2d": "途中で間が空いてもOK",
+    "g3": "「オーバー」",
+    "g3d": "送信 (「以上です」も可)",
+    "g4": "「音声キャンセル」",
+    "g4d": "破棄",
+    "g5": "「○○セッションに」",
+    "g5d": "セッション切り替え",
+    "m_start": "起動中…",
+    "m_listen": "🎙 待機中 ·「クロード」と呼ぶ",
+    "m_capture": "● 聞き取り中 · 最後に「オーバー」",
+    "m_sending": "送信中…",
+    "m_sent": "✓ 送信済み",
+    "m_cancel": "キャンセル",
+    "m_error": "問題あり",
+    "m_off": "🎙 タップして音声待機をオン"
+  },
+  "names": {
+    "claude": "Claude",
+    "voice": "Claude 音声",
+    "claude-chat-sync": "Claude 会話の同期",
+    "claude-voice-toggle": "Claude 読み上げ",
+    "claude-front": "Claude ターミナルを前面へ",
+    "claude-target": "Claude 送信先の選択",
+    "claude-send": "Claudeに音声を送信",
+    "claude-listen": "Claude 音声待機"
+  },
+  "plist": {
+    "NSMicrophoneUsageDescription": "PhoneBoxの音声ボタンがオンの間、「クロード」という呼びかけを聞き取ります。",
+    "NSSpeechRecognitionUsageDescription": "話した内容をこのMac上で文字に変換し、Claudeセッションに送信します。"
+  },
+  "install": {
+    "mac_only": "macOS専用です。",
+    "no_phonebox": "PhoneBoxに接続できません。PhoneBoxをインストールして起動し、もう一度実行してください。",
+    "page_taken": "PhoneBoxにidが'{0}'の別のページがあります。そのidを変更してから、もう一度実行してください。",
+    "save_fail": "PhoneBoxの設定を保存できませんでした ({0})。設定画面を閉じて、もう一度実行してください。",
+    "backup": "以前の設定のバックアップ: {0}",
+    "removed": "削除しました。音声待機がオンだった場合は`pkill -x ClaudeListen`で終了してください。",
+    "installed": "インストールしました。スマホの「{0}」ページで音声待機ボタンを押してください。",
+    "rebuilt": "音声アプリを再ビルドしました。音声待機がオンだった場合は一度オフにしてからオンにし、権限の確認が出たら許可してください。"
+  }
+}
