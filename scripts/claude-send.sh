@@ -10,7 +10,8 @@ case "$1" in ''|*[!0-9]*) exit 2 ;; esac
 case "$(ps -o stat= -p "$1")" in *+*) ;; *) exit 6 ;; esac
 tty=$(ps -o tty= -p "$1" | tr -d ' ')
 case "$tty" in ttys[0-9]*) ;; *) exit 4 ;; esac
-/usr/bin/osascript - "/dev/$tty" "$text" <<'APPLESCRIPT'
+type_text() {
+/usr/bin/osascript - "/dev/$tty" "$1" <<'APPLESCRIPT'
 on run argv
   tell application "Terminal"
     repeat with w in windows
@@ -25,5 +26,30 @@ on run argv
   error "tab not found"
 end run
 APPLESCRIPT
-[ $? -eq 0 ] || exit 7
+}
+# Claude treats long text as a paste and does not submit it. True if the text is still in the input box,
+# which is what follows the last prompt mark on the screen.
+unsent() {
+  /usr/bin/osascript - "/dev/$tty" <<'APPLESCRIPT' | /usr/bin/python3 -c '
+import sys
+box = "".join(sys.stdin.buffer.read().decode("utf-8", "replace").rsplit("\u276f", 1)[-1].split())
+end = "".join(sys.argv[1].split())[-8:]
+sys.exit(0 if end in box or "[Pastedtext" in box else 1)' "$text"
+on run argv
+  tell application "Terminal"
+    repeat with w in windows
+      repeat with t in tabs of w
+        if tty of t is (item 1 of argv) then return history of t
+      end repeat
+    end repeat
+  end tell
+end run
+APPLESCRIPT
+}
+type_text "$text" || exit 7
+for _ in 1 2 3; do
+  sleep 0.5
+  unsent || break
+  type_text "" || exit 7
+done
 rm -f "$file"
