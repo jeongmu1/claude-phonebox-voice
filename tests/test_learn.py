@@ -1,0 +1,71 @@
+#!/usr/bin/python3
+"""Check which words are learned from made-up session logs. Run: /usr/bin/python3 tests/test_learn.py"""
+import importlib.util
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+spec = importlib.util.spec_from_file_location("learn", os.path.join(ROOT, "scripts", "claude-learn.py"))
+learn = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(learn)
+
+
+class Learn(unittest.TestCase):
+    def choose(self, user, claude, words=None, times=3, answers=3):
+        lines = [{"type": "user", "message": {"content": user}}] * times
+        lines += [{"type": "assistant", "message": {"content": [{"type": "text", "text": claude}]}}] * answers
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "log.jsonl")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("\n".join(json.dumps(x) for x in lines))
+            return learn.choose([path], words or {})
+
+    def test_learns_unusual_words_with_claudes_spelling(self):
+        self.assertEqual(self.choose("restart zorbix in the window", "Zorbix is running in the window"), ["Zorbix"])
+        self.assertEqual(self.choose("커밋에서 화면 문제", "커밋은 화면 문제"), ["커밋"])
+
+    def test_needs_repeats_from_both(self):
+        self.assertEqual(self.choose("zorbix", "Zorbix", times=2), [])
+        self.assertEqual(self.choose("zorbix", "Zorbix", answers=2), [])
+        self.assertEqual(self.choose("zorbicks", "Zorbix"), [])  # misheard, Claude never wrote it
+
+    def test_never_learns_private_or_blocked_text(self):
+        for text in ("my password is zorbix", "토큰은 zorbix", "mail zorbix@example.com", "see https://zorbix.example", "/Users/zorbix/file", "zorbix42", "```zorbix```"):
+            with self.subTest(text):
+                self.assertEqual(self.choose(text, text), [])
+        self.assertEqual(self.choose("zorbix", "Zorbix", {"never_learn": ["zorbix"]}), [])
+        self.assertEqual(self.choose("zorbix", "Zorbix", {"wake": ["Zorbix"]}), [])
+
+    def test_toggle(self):
+        with tempfile.TemporaryDirectory() as home:
+            shutil.copy(os.path.join(ROOT, "scripts", "claude-learn.py"), home)
+            words, learned = os.path.join(home, "claude-voice-words.json"), os.path.join(home, "claude-voice-learned.json")
+
+            def toggle():
+                return subprocess.run(["/usr/bin/python3", os.path.join(home, "claude-learn.py"), "--toggle"], env=dict(os.environ, HOME=home), capture_output=True).returncode
+
+            def state():
+                with open(words, encoding="utf-8") as f:
+                    return json.load(f)
+
+            with open(words, "w", encoding="utf-8") as f:
+                json.dump({"wake": ["클로드"], "learn": True}, f)
+            open(learned, "w").close()
+            self.assertEqual(toggle(), 0)
+            self.assertEqual(state(), {"wake": ["클로드"], "learn": False})
+            self.assertFalse(os.path.exists(learned))
+            self.assertEqual(toggle(), 0)
+            self.assertTrue(state()["learn"])
+            self.assertTrue(os.path.exists(learned))
+            with open(words, "w") as f:
+                f.write("{ broken")
+            self.assertNotEqual(toggle(), 0)
+            with open(words) as f:
+                self.assertEqual(f.read(), "{ broken")
+
+
+unittest.main()

@@ -19,7 +19,36 @@
       "音声取り消し"
     ],
     "chime": true,
-    "lower_music": true
+    "lower_music": true,
+    "vocabulary": [
+      "クロードコード",
+      "フォンボックス",
+      "ギットハブ",
+      "コミット",
+      "プッシュ",
+      "プルリクエスト",
+      "ブランチ",
+      "マージ",
+      "リベース",
+      "デプロイ",
+      "ロールバック",
+      "リファクタリング",
+      "テスト",
+      "ビルド",
+      "デバッグ",
+      "ログ",
+      "バックエンド",
+      "フロントエンド",
+      "データベース",
+      "クエリ"
+    ],
+    "corrections": {
+      "クラウドコード": "クロードコード",
+      "ギット ハブ": "GitHub",
+      "プル リクエスト": "プルリクエスト"
+    },
+    "learn": true,
+    "never_learn": []
   },
   "wake_suffix": "",
   "switch": "^(.+?)\\s*の?\\s*セッション\\s*(?:に|へ)\\s*(?:切り替えて|切り替え|切替|移動して|移動|変えて|変更して|変更|行って)?\\s*(?:ください|下さい)?$",
@@ -95,7 +124,9 @@
     "m_sent": "✓ 送信済み",
     "m_cancel": "キャンセル",
     "m_error": "問題あり",
-    "m_off": "🎙 タップして音声待機をオン"
+    "m_off": "🎙 タップして音声待機をオン",
+    "learn_on": "単語の自動学習: オン",
+    "learn_off": "単語の自動学習: オフ (学習した言葉は削除しました)"
   },
   "names": {
     "claude": "Claude",
@@ -105,7 +136,8 @@
     "claude-front": "Claude ターミナルを前面へ",
     "claude-target": "Claude 送信先の選択",
     "claude-send": "Claudeに音声を送信",
-    "claude-listen": "Claude 音声待機"
+    "claude-listen": "Claude 音声待機",
+    "claude-learn-toggle": "Claude 単語の自動学習 オン/オフ"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "PhoneBoxの音声ボタンがオンの間、「クロード」という呼びかけを聞き取ります。",

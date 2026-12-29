@@ -30,7 +30,7 @@ def load(code):
 
 
 def shape(v):
-    return {k: shape(x) for k, x in v.items()} if isinstance(v, dict) else type(v).__name__
+    return {k: "dict" if k == "corrections" else shape(x) for k, x in v.items()} if isinstance(v, dict) else type(v).__name__
 
 
 class Languages(unittest.TestCase):
@@ -83,6 +83,12 @@ class Languages(unittest.TestCase):
         ]:
             with self.subTest(said):
                 self.assertEqual(self.parse("en", load("en")["words"], said), want)
+
+    def test_corrections(self):
+        words = dict(load("en")["words"], corrections={"cube control": "kubectl", "a": "b$1"})
+        self.assertEqual(self.parse("en", words, "hey claude run Cube Control again over and out"), "send|run kubectl again")
+        self.assertEqual(self.parse("en", words, "hey claude a over and out"), "send|b$1")
+        self.assertEqual(self.parse("ko", load("ko")["words"], "클로드 폰 박스 고쳐 줘 오버"), "send|폰박스 고쳐 줘")
 
     def test_read_aloud_does_not_wake(self):
         for code in CASES:

@@ -15,6 +15,7 @@ You need a Mac with the Xcode Command Line Tools. There are no other dependencie
 
 ```sh
 /usr/bin/python3 tests/test_languages.py
+/usr/bin/python3 tests/test_learn.py
 /usr/bin/python3 tests/test_install.py
 ```
 

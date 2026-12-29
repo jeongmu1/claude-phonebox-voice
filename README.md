@@ -51,14 +51,26 @@ To uninstall:
 | "Hey Claude, switch to the backend session, over and out" | Switches to the session with the closest title or project name, and brings its tab to the front |
 | "Hey Claude, switch to the next session, over and out" | Switches to the next session |
 
-Change the words in `~/Library/Application Support/PhoneBox/scripts/claude-voice-words.json`, then turn listening off and on. Set `"lower_music": false` to keep the volume unchanged while you speak.
+Change the words in `~/Library/Application Support/PhoneBox/scripts/claude-voice-words.json`, then turn listening off and on. To improve recognition, edit two more lists in the same file:
+
+- `vocabulary`: words you use often, such as product and library names. The names of your open sessions are added automatically. About 100 phrases are used in total, the first ones first.
+- `corrections`: words that keep coming out wrong, as `"what it writes": "what you mean"`.
+
+```json
+"vocabulary": ["Kubernetes", "Terraform"],
+"corrections": { "cube control": "kubectl" }
+```
+
+Unusual words you use often are also learned automatically, up to 30. A word is learned only if both you and Claude used it in at least three messages in recent sessions. Everyday words, addresses, paths, code, numbers and messages that mention passwords or tokens are skipped. Learned words only help recognition and never change what you said. See them in `claude-voice-learned.json` next to the words file, block one with `never_learn`, or turn learning on and off with the 📖 button next to the listening button. Turning it off deletes the learned words.
+
+Set `"lower_music": false` to keep the volume unchanged while you speak.
 
 ## What it reads, stores and sends
 
 | | |
 |---|---|
 | Reads | Claude Code session logs in `~/.claude/projects`, PhoneBox's session list and settings, and the microphone while listening is on |
-| Stores | Its scripts, your wake words, the chosen session and, for a moment, the message being sent, plus a short log of when listening was interrupted (never what was said), all in PhoneBox's `scripts` folder. Settings backups go in the PhoneBox folder. |
+| Stores | Its scripts, your wake words, learned words, the chosen session and, for a moment, the message being sent, plus a short log of when listening was interrupted (never what was said), all in PhoneBox's `scripts` folder. Settings backups go in the PhoneBox folder. |
 | Sends | Nothing outside your Mac, except chat text and status to your paired phone through PhoneBox. What you say goes to Claude Code, which works as usual. |
 
 ## Security

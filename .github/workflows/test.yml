@@ -15,4 +15,5 @@ jobs:
           persist-credentials: false
       - run: for f in scripts/*.sh; do sh -n "$f"; done
       - run: /usr/bin/python3 tests/test_languages.py
+      - run: /usr/bin/python3 tests/test_learn.py
       - run: /usr/bin/python3 tests/test_install.py

@@ -23,7 +23,38 @@
       "음성취소"
     ],
     "chime": true,
-    "lower_music": true
+    "lower_music": true,
+    "vocabulary": [
+      "클로드 코드",
+      "폰박스",
+      "깃허브",
+      "커밋",
+      "푸시",
+      "풀리퀘스트",
+      "브랜치",
+      "머지",
+      "리베이스",
+      "배포",
+      "롤백",
+      "리팩터링",
+      "테스트",
+      "빌드",
+      "디버그",
+      "로그",
+      "백엔드",
+      "프론트엔드",
+      "데이터베이스",
+      "쿼리"
+    ],
+    "corrections": {
+      "폰 박스": "폰박스",
+      "깃 헙": "깃헙",
+      "깃 허브": "깃허브",
+      "클라우드 코드": "클로드 코드",
+      "풀 리퀘스트": "풀리퀘스트"
+    },
+    "learn": true,
+    "never_learn": []
   },
   "wake_suffix": "[야아]?",
   "switch": "^(.+?)\\s*세션\\s*(?:으로|로)\\s*(?:가|가자|가\\s*줘|바꿔|바꿔\\s*줘|전환|전환해|전환해\\s*줘|이동|이동해|이동해\\s*줘)?$",
@@ -101,7 +132,9 @@
     "m_sent": "✓ 보냄",
     "m_cancel": "취소함",
     "m_error": "문제 있음",
-    "m_off": "🎙 눌러서 계속 듣기 켜기"
+    "m_off": "🎙 눌러서 계속 듣기 켜기",
+    "learn_on": "단어 자동 학습 켜짐",
+    "learn_off": "단어 자동 학습 꺼짐. 배운 단어를 지웠음"
   },
   "names": {
     "claude": "Claude",
@@ -111,7 +144,8 @@
     "claude-front": "Claude 터미널 앞으로",
     "claude-target": "Claude 보낼 세션 고르기",
     "claude-send": "Claude에 말 보내기",
-    "claude-listen": "Claude 계속 듣기"
+    "claude-listen": "Claude 계속 듣기",
+    "claude-learn-toggle": "Claude 단어 자동 학습 켜기/끄기"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "폰박스 음성 버튼이 켜져 있는 동안 \"클로드\"라고 부르는 말을 듣습니다.",

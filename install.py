@@ -24,8 +24,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.expanduser("~/Library/Application Support/PhoneBox")
 DEST = os.path.join(BASE, "scripts")
 WORDS, LANG = "claude-voice-words.json", "claude-lang.json"
-SCRIPTS = ["claude-chat-sync.py", "claude-front.sh", "claude-target.sh", "claude-send.sh", "claude-listen.sh"]
-STATE = [".claude-voice-target", ".claude-voice-text", ".claude-voice-on", ".claude-voice-log", ".claude-chat-sync.lock"]
+SCRIPTS = ["claude-chat-sync.py", "claude-front.sh", "claude-target.sh", "claude-send.sh", "claude-listen.sh", "claude-learn.py"]
+STATE = [".claude-voice-target", ".claude-voice-text", ".claude-voice-on", ".claude-voice-log", "claude-voice-learned.json", ".claude-chat-sync.lock"]
 
 
 def read(*path):
@@ -90,6 +90,7 @@ def shortcuts(lang):
         shortcut("claude-front", n["claude-front"], "🖥️", "claude-front.sh", " {value}", True),
         shortcut("claude-target", n["claude-target"], "🎯", "claude-target.sh", " {value}", True),
         shortcut("claude-send", n["claude-send"], "💬", "claude-send.sh", " {value}", True),
+        shortcut("claude-learn-toggle", n["claude-learn-toggle"], "📖", "claude-learn.py", " --toggle"),
         shortcut("claude-listen", n["claude-listen"], "🎙️", "claude-listen.sh"),
     ]
 
@@ -156,6 +157,11 @@ def remove(settings, lang):
     settings["pages"] = [p for p in settings["pages"] if not (p["id"] in ("claude", "voice") and ours(p))]
 
 
+def write_json(path, value):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
+
+
 def save_language(lang, before):
     """Write the language and wake word files. Switching languages stores the current words and restores them on return."""
     words = os.path.join(DEST, WORDS)
@@ -166,8 +172,10 @@ def save_language(lang, before):
         if os.path.exists(kept):
             os.replace(kept, words)
         else:
-            with open(words, "w", encoding="utf-8") as f:
-                f.write(json.dumps(lang["words"], ensure_ascii=False, indent=2) + "\n")
+            write_json(words, lang["words"])
+    mine = json.loads(read(words))
+    if set(lang["words"]) - set(mine):  # settings added in a newer version
+        write_json(words, dict(lang["words"], **mine))
     shutil.copy(os.path.join(HERE, "lang", lang["lang"] + ".json"), os.path.join(DEST, LANG))
 
 

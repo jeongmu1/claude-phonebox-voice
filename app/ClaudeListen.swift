@@ -9,9 +9,9 @@ let base = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponen
 // For tests: --parse <language file> <words file> <speech>
 // Speech is split by "|" into recognizer results. A result ending in "#" is the last one before a pause
 let parsing = CommandLine.arguments.count == 5 && CommandLine.arguments[1] == "--parse"
-func load(_ url: URL) -> [String: Any] { ((try? JSONSerialization.jsonObject(with: Data(contentsOf: url))) as? [String: Any]) ?? [:] }
-let lang = load(parsing ? URL(fileURLWithPath: CommandLine.arguments[2]) : base.appendingPathComponent("scripts/claude-lang.json"))
-let words = load(parsing ? URL(fileURLWithPath: CommandLine.arguments[3]) : base.appendingPathComponent("scripts/claude-voice-words.json"))
+func loadJSON(_ url: URL) -> [String: Any] { ((try? JSONSerialization.jsonObject(with: Data(contentsOf: url))) as? [String: Any]) ?? [:] }
+let lang = loadJSON(parsing ? URL(fileURLWithPath: CommandLine.arguments[2]) : base.appendingPathComponent("scripts/claude-lang.json"))
+let words = loadJSON(parsing ? URL(fileURLWithPath: CommandLine.arguments[3]) : base.appendingPathComponent("scripts/claude-voice-words.json"))
 func tr(_ key: String, _ args: String...) -> String {
     var s = (lang["app"] as? [String: String])?[key] ?? key
     for (i, a) in args.enumerated() { s = s.replacingOccurrences(of: "{\(i)}", with: a) }
@@ -39,6 +39,14 @@ let finishWords = list("send_now"), cancelWords = list("cancel")
 let wake = pattern(wakeWords) + (lang["wake_suffix"] as? String ?? ""), finish = pattern(finishWords), cancel = pattern(cancelWords)
 // Japanese has no spaces between words, so the end word may follow directly
 let last = (lang["lang"] as? String == "ja" ? "" : "(?:^|[\\s.,!?])") + pattern(lastWords) + "[\\s.,!?。、！？]*$"
+
+// Words the recognizer should expect, and fixes for words it keeps getting wrong
+let vocabulary = list("vocabulary")
+let corrections = ((words["corrections"] ?? (lang["words"] as? [String: Any])?["corrections"]) as? [String: String] ?? [:])
+    .filter { $0.key.contains { !$0.isWhitespace } }.sorted { ($0.key.count, $0.key) > ($1.key.count, $1.key) }
+func correct(_ s: String) -> String {
+    corrections.reduce(s) { $0.replacingOccurrences(of: pattern([$1.key]), with: NSRegularExpression.escapedTemplate(for: $1.value), options: [.regularExpression, .caseInsensitive]) }
+}
 
 func api(_ path: String, _ query: [String: String] = [:], method: String = "POST", json: [String: Any]? = nil, done: ((Int, Data) -> Void)? = nil) {
     let port = (try? String(contentsOf: base.appendingPathComponent("running-port"), encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "8765"
@@ -166,6 +174,8 @@ final class Listener: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ n: Notification) {
         show("start", tr("perm_check"))
+        learnSessions()
+        learnWords()
         SFSpeechRecognizer.requestAuthorization { s in
             AVCaptureDevice.requestAccess(for: .audio) { mic in
                 DispatchQueue.main.async {
@@ -209,7 +219,8 @@ final class Listener: NSObject, NSApplicationDelegate {
         r.shouldReportPartialResults = true
         r.requiresOnDeviceRecognition = true
         r.taskHint = .dictation
-        r.contextualStrings = wakeWords + lastWords + finishWords + cancelWords
+        // Apple advises keeping this list to about 100 phrases
+        r.contextualStrings = Array((wakeWords + lastWords + finishWords + cancelWords + sessionNames + vocabulary + corrections.map { $0.value } + learned).prefix(100))
         feed.set(r)
         started = Date()
         task = recognizer?.recognitionTask(with: r) { result, error in
@@ -263,7 +274,8 @@ final class Listener: NSObject, NSApplicationDelegate {
         }
     }
 
-    func send(_ body: String) {
+    func send(_ spoken: String) {
+        let body = correct(spoken)
         sending = true
         reset()
         let raw = (try? String(contentsOf: base.appendingPathComponent("scripts/.claude-voice-target"), encoding: .utf8)) ?? ""
@@ -326,9 +338,32 @@ final class Listener: NSObject, NSApplicationDelegate {
         state = s; text = t; push()
     }
 
+    var learning = true
     func push() {
         beat += 1
-        api("/push/claude-voice", ["ttl": "25"], json: ["state": state, "text": text, "n": beat, "pick": picked ?? NSNull()])
+        let on = loadJSON(base.appendingPathComponent("scripts/claude-voice-words.json"))["learn"] as? Bool ?? true
+        if on != learning { learning = on; learnWords() }  // switched on the phone or in the file
+        api("/push/claude-voice", ["ttl": "25"], json: ["state": state, "text": text, "n": beat, "pick": picked ?? NSNull(), "learn": on])
+    }
+
+    // Unusual words found in recent sessions. The script decides what is safe to learn
+    var learned: [String] = []
+    func learnWords() {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
+        p.arguments = [base.appendingPathComponent("scripts/claude-learn.py").path]
+        p.qualityOfService = .background
+        p.terminationHandler = { _ in
+            let found = loadJSON(base.appendingPathComponent("scripts/claude-voice-learned.json"))["words"] as? [String] ?? []
+            DispatchQueue.main.async { self.learned = found }
+        }
+        try? p.run()
+    }
+
+    // Names of open sessions are worth expecting too
+    var sessionNames: [String] = []
+    func learnSessions() {
+        api("/work", method: "GET") { _, data in self.sessionNames = Array(Set(sessions(data).flatMap { [$0.project, $0.title] }.filter { !$0.isEmpty && $0.count <= 40 })).sorted() }
     }
 
     var ticks = 0
@@ -339,6 +374,7 @@ final class Listener: NSObject, NSApplicationDelegate {
         if said.capturing, Date().timeIntervalSince(heard) > 60 { show("cancel", tr("idle_cancel")); reset() }
         if !said.capturing, !sending, Date().timeIntervalSince(started) > 50, Date().timeIntervalSince(heard) > 2, task != nil { reset() }
         if ticks % 30 == 0 {
+            learnSessions()
             api("/phones", method: "GET") { code, data in
                 let list = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] ?? []
                 if let last = list.compactMap({ $0["lastSeen"] as? Double }).max() { self.phoneSeen = max(self.phoneSeen, Date(timeIntervalSince1970: last / 1000)) }
@@ -362,7 +398,7 @@ if parsing {
     let now = find(finish, in: rest), body = rest.trimmingCharacters(in: marks)
     guard let end = now ?? find(last, in: body) else { print("capture|" + body); exit(0) }
     let text = String((now != nil ? rest : body)[..<end.lowerBound]).trimmingCharacters(in: marks)
-    print(switchName(text).map { "switch|" + $0 } ?? "send|" + text); exit(0)
+    print(switchName(correct(text)).map { "switch|" + $0 } ?? "send|" + correct(text)); exit(0)
 }
 unduck()  // restore the volume if the last run ended abnormally
 signal(SIGTERM, SIG_IGN)

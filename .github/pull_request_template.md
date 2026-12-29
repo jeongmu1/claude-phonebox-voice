@@ -3,6 +3,7 @@
 ## How you tested it
 
 - [ ] `/usr/bin/python3 tests/test_languages.py`
+- [ ] `/usr/bin/python3 tests/test_learn.py`
 - [ ] `/usr/bin/python3 tests/test_install.py`
 - [ ] On a real phone and Mac (say which), or explain why not
 

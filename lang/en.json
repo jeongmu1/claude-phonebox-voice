@@ -21,7 +21,37 @@
       "cancel message"
     ],
     "chime": true,
-    "lower_music": true
+    "lower_music": true,
+    "vocabulary": [
+      "Claude Code",
+      "PhoneBox",
+      "GitHub",
+      "commit",
+      "push",
+      "pull request",
+      "branch",
+      "merge",
+      "rebase",
+      "deploy",
+      "rollback",
+      "refactor",
+      "unit test",
+      "build",
+      "debug",
+      "log",
+      "backend",
+      "frontend",
+      "database",
+      "query"
+    ],
+    "corrections": {
+      "phone box": "PhoneBox",
+      "cloud code": "Claude Code",
+      "clod code": "Claude Code",
+      "get hub": "GitHub"
+    },
+    "learn": true,
+    "never_learn": []
   },
   "wake_suffix": "",
   "switch": "^(?:please\\s+)?(?:switch|go|change|move)\\s+to\\s+(?:the\\s+|my\\s+)?(.+?)\\s+session$",
@@ -103,7 +133,9 @@
     "m_sent": "✓ Sent",
     "m_cancel": "Canceled",
     "m_error": "Problem",
-    "m_off": "🎙 Tap to start listening"
+    "m_off": "🎙 Tap to start listening",
+    "learn_on": "Word learning is on",
+    "learn_off": "Word learning is off. Learned words were deleted"
   },
   "names": {
     "claude": "Claude",
@@ -113,7 +145,8 @@
     "claude-front": "Claude terminal to front",
     "claude-target": "Claude target session",
     "claude-send": "Send speech to Claude",
-    "claude-listen": "Claude listening"
+    "claude-listen": "Claude listening",
+    "claude-learn-toggle": "Claude word learning on/off"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "Listens for \"Hey Claude\" while the PhoneBox voice button is on.",

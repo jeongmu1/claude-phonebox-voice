@@ -88,7 +88,9 @@ class Install(unittest.TestCase):
         self.assertEqual(self.page("claude")["title"], "My page")
         self.install("--lang", "en")
         with open(self.words()) as f:
-            self.assertEqual(json.load(f), {"wake": ["computer"]})
+            words = json.load(f)
+        self.assertEqual(words["wake"], ["computer"])
+        self.assertIn("corrections", words)  # settings missing from an older file are filled in
 
         self.install("--uninstall")
         self.assertEqual(FakePhoneBox.settings, EMPTY)
