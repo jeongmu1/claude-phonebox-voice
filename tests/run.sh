@@ -3,7 +3,7 @@
 cd "$(dirname "$0")/.." || exit 1
 failed=0
 
-for script in scripts/*.sh; do
+for script in setup.sh scripts/*.sh; do
   sh -n "$script" || failed=1
 done
 
