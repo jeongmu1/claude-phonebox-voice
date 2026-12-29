@@ -143,12 +143,12 @@ final class Listener: NSObject, NSApplicationDelegate {
             break
         case .canceling(let body):
             phone.show(.capture, body)
-            afterSilence(whole: all) { self.discard() }
+            actAfterSilence(whole: all)
         case .dictating(let body):
             phone.show(.capture, body)
         case .ending(let body):
             phone.show(.capture, body)
-            afterSilence(whole: all) { self.sendOrDrop(body) }
+            actAfterSilence(whole: all)
         case .finished(let body):
             sendOrDrop(body)
         }
@@ -171,12 +171,21 @@ final class Listener: NSObject, NSApplicationDelegate {
     }
 
     /// The end and cancel words may also be part of the message, so act only if nothing follows them
-    private func afterSilence(whole: String, _ action: @escaping () -> Void) {
+    private func actAfterSilence(whole: String) {
         after(silenceAfterCommand) {
             // The text may have changed and changed back meanwhile. Then a later call decides
             let isQuiet = seconds(since: self.lastChanged) > self.silenceAfterCommand * 0.9
-            if self.said.capturing, !self.sending, isQuiet, same(self.said.all, whole) {
-                action()
+            guard self.said.capturing, !self.sending, isQuiet, same(self.said.all, whole) else { return }
+
+            // Look again, because new punctuation alone can change the meaning: "8080、以上" ends the message,
+            // "8080 以上" means "8080 or more"
+            switch meaning(of: self.said.all) {
+            case .canceling:
+                self.discard()
+            case .ending(let body):
+                self.sendOrDrop(body)
+            case .nothing, .dictating, .finished:
+                break
             }
         }
     }
