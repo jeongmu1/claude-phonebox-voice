@@ -21,18 +21,30 @@ PhoneBox、Anthropicとは関係のない個人プロジェクトです。
 
 ## インストール
 
-[最新リリース](https://github.com/jeongmu1/claude-phonebox-voice/releases/latest)からソースコードをダウンロードして展開します。PhoneBoxを起動した状態で、そのフォルダに移動して実行します。
+PhoneBoxを起動した状態で、ターミナルに貼り付けます。
 
 ```sh
-/usr/bin/python3 install.py --lang ja
+git clone https://github.com/jeongmu1/claude-phonebox-voice && cd claude-phonebox-voice && /usr/bin/python3 install.py
 ```
+
+Claude Codeに任せることもできます。
+
+> https://github.com/jeongmu1/claude-phonebox-voice をこのMacにインストールして。先にREADMEを読んで、スマホで自分がやることを教えて。
+
+インストール後:
 
 1. スマホで`Claude 音声`ページを開きます。
 2. 音声待機ボタンを押します。
 3. Macにマイク、音声認識、ターミナル制御の確認が出たら許可します。
 4. 回答を音声で聞くには、PhoneBoxの**Settings > General > Display > Let notifications speak**をオンにします。
 
-`--lang`には`en`、`zh`、`es`、`fr`、`de`、`pt`、`ja`、`ko`を指定できます。省略すると、インストール済みの言語を維持し、初回はMacの言語に従います。更新や言語の変更も、もう一度実行するだけです。画面の配置と呼びかけの設定は維持されます。未確認のPhoneBoxのバージョンではインストールを中止します。そのまま続ける場合は`--any-version`を付けてください。
+更新するときは、同じフォルダで実行します。
+
+```sh
+git pull && /usr/bin/python3 install.py
+```
+
+インストール中に質問されることはありません。`--lang`には`en`、`zh`、`es`、`fr`、`de`、`pt`、`ja`、`ko`を指定できます。省略すると、インストール済みの言語を維持し、初回はMacの言語に従います。画面の配置と呼びかけの設定は維持されます。未確認のPhoneBoxのバージョンではインストールを中止します。そのまま続ける場合は`--any-version`を付けてください。
 
 以前のPhoneBoxの設定は`~/Library/Application Support/PhoneBox/settings-backup-*.json`に保存されます。個人の設定が含まれるため、共有しないでください。
 

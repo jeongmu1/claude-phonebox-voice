@@ -21,18 +21,30 @@ This is a personal project, not affiliated with PhoneBox or Anthropic.
 
 ## Install
 
-Download the source code from the [latest release](https://github.com/jeongmu1/claude-phonebox-voice/releases/latest) and unpack it. With PhoneBox running, run this in that folder:
+With PhoneBox running, paste this into Terminal:
 
 ```sh
-/usr/bin/python3 install.py --lang en
+git clone https://github.com/jeongmu1/claude-phonebox-voice && cd claude-phonebox-voice && /usr/bin/python3 install.py
 ```
+
+Or ask Claude Code to do it:
+
+> Install https://github.com/jeongmu1/claude-phonebox-voice on this Mac. Read its README first, and tell me what I need to do on the phone.
+
+Then:
 
 1. Open the `Claude Voice` page on the phone.
 2. Tap the listening button.
 3. Allow microphone, speech recognition and Terminal control if your Mac asks.
 4. To hear answers read aloud, turn on **Settings > General > Display > Let notifications speak** in PhoneBox.
 
-`--lang` accepts `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja` or `ko`. Without it, the installer keeps the installed language, or uses your Mac's language the first time. Run it again to update or to change the language. Your page layout and wake words are kept. The installer stops on PhoneBox versions it has not been tested with; add `--any-version` to try anyway.
+To update, run this in the same folder:
+
+```sh
+git pull && /usr/bin/python3 install.py
+```
+
+The installer asks no questions. It uses your Mac's language the first time and keeps it afterwards; add `--lang` to choose another: `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja` or `ko`. Your page layout and wake words are kept. The installer stops on PhoneBox versions it has not been tested with; add `--any-version` to try anyway.
 
 Your previous PhoneBox settings are saved to `~/Library/Application Support/PhoneBox/settings-backup-*.json`. They contain personal settings, so do not share them.
 

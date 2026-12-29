@@ -21,18 +21,30 @@ PhoneBox, Anthropic과 관련 없는 개인 프로젝트입니다.
 
 ## 설치
 
-[최신 릴리스](https://github.com/jeongmu1/claude-phonebox-voice/releases/latest)에서 소스 코드를 받아 압축을 풉니다. PhoneBox를 켠 상태에서 그 폴더로 이동해 실행합니다.
+PhoneBox를 켠 상태에서 터미널에 붙여 넣습니다.
 
 ```sh
-/usr/bin/python3 install.py --lang ko
+git clone https://github.com/jeongmu1/claude-phonebox-voice && cd claude-phonebox-voice && /usr/bin/python3 install.py
 ```
+
+Claude Code에 맡겨도 됩니다.
+
+> https://github.com/jeongmu1/claude-phonebox-voice 를 이 맥에 설치해 줘. README부터 읽고, 폰에서 내가 할 일을 알려 줘.
+
+설치한 뒤:
 
 1. 폰에서 `Claude 음성` 페이지를 엽니다.
 2. 듣기 버튼을 누릅니다.
 3. 맥에 마이크, 음성 인식, 터미널 제어 권한 창이 뜨면 허용합니다.
 4. 답변을 소리로 들으려면 PhoneBox의 **Settings > General > Display > Let notifications speak**를 켭니다.
 
-`--lang`에는 `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja`, `ko`를 쓸 수 있습니다. 생략하면 설치된 언어를 유지하고, 처음이면 맥의 언어를 따릅니다. 업데이트하거나 언어를 바꿀 때도 다시 실행합니다. 폰 화면 배치와 호출어 설정은 유지됩니다. 확인하지 않은 PhoneBox 버전에서는 설치를 멈춥니다. 그래도 설치하려면 `--any-version`을 붙입니다.
+업데이트할 때는 같은 폴더에서 실행합니다.
+
+```sh
+git pull && /usr/bin/python3 install.py
+```
+
+설치 중에 묻는 것은 없습니다. `--lang`에는 `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja`, `ko`를 쓸 수 있습니다. 생략하면 설치된 언어를 유지하고, 처음이면 맥의 언어를 따릅니다. 폰 화면 배치와 호출어 설정은 유지됩니다. 확인하지 않은 PhoneBox 버전에서는 설치를 멈춥니다. 그래도 설치하려면 `--any-version`을 붙입니다.
 
 이전 PhoneBox 설정은 `~/Library/Application Support/PhoneBox/settings-backup-*.json`에 백업합니다. 개인 설정이 들어 있으니 공유하지 마세요.
 
