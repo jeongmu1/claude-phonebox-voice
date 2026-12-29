@@ -39,8 +39,10 @@ PhoneBox, Anthropic과 관련 없는 개인 프로젝트입니다.
 PhoneBox를 켠 상태에서 터미널에 붙여 넣습니다.
 
 ```sh
-git clone https://github.com/jeongmu1/claude-phonebox-voice && cd claude-phonebox-voice && ./install-claude-phonebox-voice
+curl -fsSL https://raw.githubusercontent.com/jeongmu1/claude-phonebox-voice/main/setup.sh | bash
 ```
+
+최신 릴리스를 받아 맥에서 음성 앱을 빌드하고, 다른 파일은 남기지 않습니다. 먼저 [setup.sh](setup.sh)를 읽어 봐도 됩니다.
 
 Claude Code에 맡겨도 됩니다.
 
@@ -56,20 +58,16 @@ Claude Code에 맡겨도 됩니다.
 
 ### 업데이트와 제거
 
-업데이트할 때는 같은 폴더에서 실행합니다.
+업데이트할 때는 설치 명령을 다시 붙여 넣습니다.
 
-```sh
-git pull && ./install-claude-phonebox-voice
-```
-
-설치 중에 따로 묻지 않습니다. `--lang`에는 `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja`, `ko`를 쓸 수 있습니다. 생략하면 설치된 언어를 유지하고, 처음이면 맥의 언어를 따릅니다. 폰 화면 배치와 호출어 설정은 유지됩니다. 확인하지 않은 PhoneBox 버전에서는 설치를 멈춥니다. 그래도 설치하려면 `--any-version`을 붙입니다.
+설치 중에 따로 묻지 않습니다. 언어를 고르려면 `bash` 뒤에 `-s -- --lang ko`를 붙입니다. `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja`, `ko`를 쓸 수 있습니다. 생략하면 설치된 언어를 유지하고, 처음이면 맥의 언어를 따릅니다. 폰 화면 배치와 호출어 설정은 유지됩니다. 확인하지 않은 PhoneBox 버전에서는 설치를 멈춥니다. 그래도 설치하려면 같은 방법으로 `--any-version`을 붙입니다.
 
 이전 PhoneBox 설정은 `~/Library/Application Support/PhoneBox/settings-backup-*.json`에 백업합니다. 개인 설정이 들어 있으니 공유하지 마세요.
 
-이 애드온을 제거할 때는 같은 폴더에서 실행합니다. 먼저 듣기를 끄세요. 애드온이 만든 페이지, 버튼, 음성 앱, 저장한 단어를 지웁니다. PhoneBox와 다른 페이지는 그대로 남습니다.
+이 애드온을 제거할 때는 먼저 듣기를 끄고 아래 명령을 실행합니다. 애드온이 만든 페이지, 버튼, 음성 앱, 저장한 단어를 지웁니다. PhoneBox와 다른 페이지는 그대로 남습니다.
 
 ```sh
-./uninstall-claude-phonebox-voice
+curl -fsSL https://raw.githubusercontent.com/jeongmu1/claude-phonebox-voice/main/setup.sh | bash -s -- --uninstall
 ```
 
 ## 말하는 법

@@ -39,8 +39,10 @@ PhoneBox、Anthropicとは関係のない個人プロジェクトです。
 PhoneBoxを起動した状態で、ターミナルに貼り付けます。
 
 ```sh
-git clone https://github.com/jeongmu1/claude-phonebox-voice && cd claude-phonebox-voice && ./install-claude-phonebox-voice
+curl -fsSL https://raw.githubusercontent.com/jeongmu1/claude-phonebox-voice/main/setup.sh | bash
 ```
+
+最新リリースをダウンロードしてMac上で音声アプリをビルドし、ほかのファイルは残しません。先に[setup.sh](setup.sh)を読んで確認することもできます。
 
 Claude Codeに任せることもできます。
 
@@ -56,20 +58,16 @@ Claude Codeに任せることもできます。
 
 ### 更新と削除
 
-更新するときは、同じフォルダで実行します。
+更新するときは、インストールのコマンドをもう一度貼り付けます。
 
-```sh
-git pull && ./install-claude-phonebox-voice
-```
-
-インストール中に質問されることはありません。`--lang`には`en`、`zh`、`es`、`fr`、`de`、`pt`、`ja`、`ko`を指定できます。省略すると、インストール済みの言語を維持し、初回はMacの言語に従います。画面の配置と呼びかけの設定は維持されます。未確認のPhoneBoxのバージョンではインストールを中止します。そのまま続ける場合は`--any-version`を付けてください。
+インストール中に質問されることはありません。言語を選ぶには、`bash`の後に`-s -- --lang ja`を付けます。`en`、`zh`、`es`、`fr`、`de`、`pt`、`ja`、`ko`を指定できます。省略すると、インストール済みの言語を維持し、初回はMacの言語に従います。画面の配置と呼びかけの設定は維持されます。未確認のPhoneBoxのバージョンではインストールを中止します。そのまま続ける場合は、同じように`--any-version`を付けてください。
 
 以前のPhoneBoxの設定は`~/Library/Application Support/PhoneBox/settings-backup-*.json`に保存されます。個人の設定が含まれるため、共有しないでください。
 
-このアドオンを削除するときは、同じフォルダで実行します。先に音声待機をオフにしてください。アドオンのページ、ボタン、音声アプリ、保存した言葉を削除します。PhoneBoxとほかのページはそのまま残ります。
+このアドオンを削除するときは、先に音声待機をオフにしてから次のコマンドを実行します。アドオンのページ、ボタン、音声アプリ、保存した言葉を削除します。PhoneBoxとほかのページはそのまま残ります。
 
 ```sh
-./uninstall-claude-phonebox-voice
+curl -fsSL https://raw.githubusercontent.com/jeongmu1/claude-phonebox-voice/main/setup.sh | bash -s -- --uninstall
 ```
 
 ## 話し方

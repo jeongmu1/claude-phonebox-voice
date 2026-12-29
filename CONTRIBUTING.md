@@ -41,6 +41,7 @@ Claude session logs -> claude-chat-sync.py -> PhoneBox -> pages/ on the phone
 | `scripts/claude-learn.py` | Picks unusual words to help recognition |
 | `pages/chat.html`, `pages/listen.html` | Phone pages. `chat.html` serves both pages; the voice parts are in `startVoice()` |
 | `lang/*.json` | All text, wake words and speech patterns |
+| `setup.sh` | Downloads the latest release and runs its installer. This is the one-line install in the README |
 | `install-claude-phonebox-voice` | Puts everything in place. Also holds the removal code |
 | `uninstall-claude-phonebox-voice` | Removes the add-on by calling `install-claude-phonebox-voice` |
 

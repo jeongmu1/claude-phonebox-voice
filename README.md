@@ -39,8 +39,10 @@ This is a personal project, not affiliated with PhoneBox or Anthropic.
 With PhoneBox running, paste this into Terminal:
 
 ```sh
-git clone https://github.com/jeongmu1/claude-phonebox-voice && cd claude-phonebox-voice && ./install-claude-phonebox-voice
+curl -fsSL https://raw.githubusercontent.com/jeongmu1/claude-phonebox-voice/main/setup.sh | bash
 ```
+
+It downloads the latest release, builds the voice app on your Mac and leaves no other files behind. You can read [setup.sh](setup.sh) first.
 
 Or ask Claude Code to do it:
 
@@ -56,20 +58,16 @@ Or ask Claude Code to do it:
 
 ### Update or remove
 
-To update, run this in the same folder:
+To update, paste the install line again.
 
-```sh
-git pull && ./install-claude-phonebox-voice
-```
-
-The installer asks no questions. It uses your Mac's language the first time and keeps it afterward; add `--lang` to choose another: `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja` or `ko`. Your page layout and wake words are kept. The installer stops on PhoneBox versions it has not been tested with; add `--any-version` to try anyway.
+The installer asks no questions. It uses your Mac's language the first time and keeps it afterward; to choose another, put `-s -- --lang ja` after `bash`. The languages are `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja` and `ko`. Your page layout and wake words are kept. The installer stops on PhoneBox versions it has not been tested with; add `--any-version` in the same way to try anyway.
 
 Your previous PhoneBox settings are saved to `~/Library/Application Support/PhoneBox/settings-backup-*.json`. They contain personal settings, so do not share them.
 
-To remove this add-on, turn listening off first, then run this in the same folder. It deletes the add-on's pages, buttons, voice app and saved words. PhoneBox and your other pages stay.
+To remove this add-on, turn listening off first, then run this. It deletes the add-on's pages, buttons, voice app and saved words. PhoneBox and your other pages stay.
 
 ```sh
-./uninstall-claude-phonebox-voice
+curl -fsSL https://raw.githubusercontent.com/jeongmu1/claude-phonebox-voice/main/setup.sh | bash -s -- --uninstall
 ```
 
 ## What to say
