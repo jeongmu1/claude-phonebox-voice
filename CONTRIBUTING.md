@@ -14,12 +14,32 @@ Issues and pull requests are welcome in English. For anything bigger than a smal
 You need a Mac with the Xcode Command Line Tools. There are no other dependencies, and it should stay that way.
 
 ```sh
-/usr/bin/python3 tests/test_languages.py
-/usr/bin/python3 tests/test_learn.py
-/usr/bin/python3 tests/test_install.py
+sh tests/run.sh
 ```
 
 The tests use a temporary home folder and a fake PhoneBox. They do not touch your own setup. `install.py` does change your PhoneBox, and saves a backup first.
+
+## How it fits together
+
+```
+microphone -> app/ -> claude-send.sh -> Terminal tab of the chosen Claude session
+Claude session logs -> claude-chat-sync.py -> PhoneBox -> pages/ on the phone
+```
+
+| Path | What it does |
+|---|---|
+| `app/Speech.swift` | Decides what was said: wake word, end word, cancel, switch. Start here for recognition bugs |
+| `app/Listener.swift` | Microphone loop, sending, and status for the phone |
+| `app/Settings.swift`, `Sessions.swift`, `PhoneBox.swift`, `Sound.swift` | Language and words files, session names, local API calls, sounds and volume |
+| `scripts/claude-send.sh` | Types a message into a session without showing its tab |
+| `scripts/claude-target.sh`, `claude-front.sh` | Choose the session that gets speech, or also bring its tab to the front |
+| `scripts/claude-chat-sync.py` | Sends chats to the phone, hides secrets, reads answers aloud |
+| `scripts/claude-learn.py` | Picks unusual words to help recognition |
+| `pages/chat.html`, `pages/listen.html` | Phone pages. `chat.html` serves both pages; the voice parts are in `startVoice()` |
+| `lang/*.json` | All text, wake words and speech patterns |
+| `install.py` | Puts everything in place, and removes it |
+
+The app, scripts and pages talk through small files in PhoneBox's `scripts` folder and through PhoneBox's push keys `claude-voice`, `claude-chat` and `claude-chat-<session>`.
 
 ## Rules
 

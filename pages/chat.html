@@ -1,7 +1,7 @@
 <style>
   *{box-sizing:border-box}
   body{display:flex;flex-direction:column;padding:7px 10px;background:#0c0c0c;color:#d6d6d6;font:12.5px/1.45 ui-monospace,Menlo,'Roboto Mono',monospace}
-  #tabs{display:flex;gap:6px;overflow-x:auto;flex:none;padding-bottom:7px;scrollbar-width:none}
+  #tabs{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;padding-bottom:7px;scrollbar-width:none}
   #tabs::-webkit-scrollbar{display:none}
   .tab{flex:0 1 auto;min-width:96px;max-width:210px;height:28px;display:flex;align-items:center;gap:7px;padding:0 9px;border:1px solid #333;border-radius:5px;background:none;color:#9aa4b2;font:inherit;font-weight:600}
   .tab b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
@@ -33,10 +33,13 @@
   #box{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
   #down{position:absolute;right:4px;bottom:4px;height:32px;padding:0 13px;border:0;border-radius:16px;background:#d97757;color:#fff;font:inherit;font-weight:600}
   #down[hidden]{display:none}
+  #head{display:flex;gap:8px;flex:none}
+  #speak{flex:none;width:44px;height:28px;border:1px solid #444;border-radius:5px;background:none;font-size:15px}
+  #speak[hidden]{display:none}#speak.on{border-color:#d97757;background:#d9775733}
   #step{flex:none;color:#d97757;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .empty{color:#8a94a3;text-align:center;margin-top:20%}
 </style>
-<div id="tabs"></div><div id="box"><div id="log"></div><button id="down" hidden>{{latest}}</button></div><div id="step"></div>
+<div id="head"><div id="tabs"></div><button id="speak" hidden>🔇</button></div><div id="box"><div id="log"></div><button id="down" hidden>{{latest}}</button></div><div id="step"></div>
 <script>
   var tabs = document.getElementById('tabs'), log = document.getElementById('log'), step = document.getElementById('step');
   var sessions = [], chats = {}, picked = null, shown = null, tabKey = '', logKey = '', touched = 0, drag = null, glide = 0;
@@ -180,7 +183,7 @@
   }
   // Wake the sync script if nothing arrived for 45 seconds (harmless if it is already running)
   var tapped = 0, speakBtn = document.getElementById('speak');
-  function paintVoice() { if (speakBtn) { speakBtn.textContent = voice ? '🔊' : '🔇'; speakBtn.className = voice ? 'on' : ''; } }
+  function paintVoice() { speakBtn.textContent = voice ? '🔊' : '🔇'; speakBtn.className = voice ? 'on' : ''; }
   var pickAt = 0;
   var voice = false, beat = null, beatAt = Date.now() - 40000, woke = 0;
   setInterval(function () {
@@ -202,5 +205,26 @@
     if (pick && pick.at !== pickAt) { pickAt = pick.at; if (Date.now() - pick.at * 1000 < 60000) picked = pick.id; }
     draw();
   });
+  // The voice page can also read aloud and choose the session that receives speech
+  function startVoice() {
+    speakBtn.hidden = false;
+    speakBtn.onclick = function () { voice = !voice; tapped = Date.now(); paintVoice(); phonebox.run('claude-voice-toggle'); };
+    // While this page is visible, make the shown session the speech target. Only a tap brings its Terminal tab to the front
+    var seen = false, aimed = null;
+    function shownSession() { return sessions.find(function (x) { return x.id === shown; }); }
+    function aim() {
+      var s = shownSession();
+      if (!seen || !s || !s.pid || aimed === s.pid) return;
+      aimed = s.pid;
+      phonebox.run('claude-target', s.pid);
+    }
+    new IntersectionObserver(function (e) { seen = e[e.length - 1].intersectionRatio > 0.9; if (!seen) aimed = null; aim(); }, { threshold: [0, 0.95] }).observe(log);
+    tabs.addEventListener('click', function (e) {
+      var s = e.target.closest('.tab') || !e.target.isConnected ? shownSession() : null;
+      if (s && s.pid) { aimed = s.pid; phonebox.run('claude-front', s.pid); }
+    });
+    setInterval(aim, 1000);
+  }
+  if ({{voice}}) startVoice();
   draw();
 </script>

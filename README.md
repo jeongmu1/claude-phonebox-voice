@@ -85,7 +85,7 @@ Set `"lower_music": false` to keep the volume unchanged while you speak.
 
 1. Copy `lang/en.json` to a new file named with the language code, such as `lang/de.json`.
 2. Translate the text, and set `lang`, `locale`, the wake words and the `switch` pattern. The first group in `switch` must capture the session name.
-3. Add sample phrases to `tests/test_languages.py` and run `/usr/bin/python3 tests/test_languages.py`.
+3. Add sample phrases to `tests/test_languages.py` and run `sh tests/run.sh`.
 
 ## Contributing
 

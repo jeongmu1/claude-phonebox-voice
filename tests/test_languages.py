@@ -1,5 +1,6 @@
 #!/usr/bin/python3
 """Check the language files and speech parsing. Needs no microphone or PhoneBox. Run: /usr/bin/python3 tests/test_languages.py"""
+import glob
 import json
 import os
 import re
@@ -38,7 +39,7 @@ class Languages(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.app = os.path.join(cls.tmp.name, "listen")
-        subprocess.run(["/usr/bin/swiftc", os.path.join(ROOT, "app", "ClaudeListen.swift"), "-o", cls.app], check=True)
+        subprocess.run(["/usr/bin/swiftc", *glob.glob(os.path.join(ROOT, "app", "*.swift")), "-o", cls.app], check=True)
 
     @classmethod
     def tearDownClass(cls):
@@ -64,7 +65,7 @@ class Languages(unittest.TestCase):
                 used |= set(re.findall(r"\{\{(\w+)\}\}", f.read()))
         for name in os.listdir(os.path.join(ROOT, "lang")):
             page = load(name[:-5])["page"]
-            self.assertEqual(set(page), used)
+            self.assertEqual(set(page) | {"voice"}, used)  # voice is set by the installer
             for k, v in page.items():
                 self.assertNotRegex(v, r"['\\<&\n]", (name, k))
 

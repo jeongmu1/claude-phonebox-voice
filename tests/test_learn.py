@@ -26,7 +26,9 @@ class Learn(unittest.TestCase):
 
     def test_learns_unusual_words_with_claudes_spelling(self):
         self.assertEqual(self.choose("restart zorbix in the window", "Zorbix is running in the window"), ["Zorbix"])
-        self.assertEqual(self.choose("커밋에서 화면 문제", "커밋은 화면 문제"), ["커밋"])
+
+    def test_finds_words_without_korean_particles_and_verbs(self):  # not through the dictionary, which differs between Macs
+        self.assertEqual(learn.words_in("커밋에서 빌드를 확인하고 배포까지 했다"), {"커밋", "빌드", "배포"})
 
     def test_needs_repeats_from_both(self):
         self.assertEqual(self.choose("zorbix", "Zorbix", times=2), [])

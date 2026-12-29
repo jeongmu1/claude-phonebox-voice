@@ -87,7 +87,7 @@ PhoneBox를 켠 상태에서 이 폴더로 이동해 실행합니다.
 
 1. `lang/en.json`을 `lang/de.json`처럼 언어 코드 이름으로 복사합니다.
 2. 문구를 번역하고 `lang`, `locale`, 호출어, `switch` 패턴을 바꿉니다. `switch`의 첫 번째 그룹은 세션 이름이어야 합니다.
-3. `tests/test_languages.py`에 예문을 추가하고 `/usr/bin/python3 tests/test_languages.py`를 실행합니다.
+3. `tests/test_languages.py`에 예문을 추가하고 `sh tests/run.sh`를 실행합니다.
 
 ## 기여
 

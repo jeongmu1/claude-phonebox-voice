@@ -8,6 +8,8 @@ Run it again to update. Page layout and wake words are kept.
 Without --lang it uses the installed language, then the Mac language, then English.
 """
 import argparse
+import glob
+import hashlib
 import json
 import os
 import plistlib
@@ -24,8 +26,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.expanduser("~/Library/Application Support/PhoneBox")
 DEST = os.path.join(BASE, "scripts")
 WORDS, LANG = "claude-voice-words.json", "claude-lang.json"
+BUILT = ".claude-listen-build"  # fingerprint of the sources the installed app was built from
 SCRIPTS = ["claude-chat-sync.py", "claude-front.sh", "claude-target.sh", "claude-send.sh", "claude-listen.sh", "claude-learn.py"]
-STATE = [".claude-voice-target", ".claude-voice-text", ".claude-voice-on", ".claude-voice-log", "claude-voice-learned.json", ".claude-chat-sync.lock"]
+STATE = [".claude-voice-target", ".claude-voice-text", ".claude-voice-on", ".claude-voice-log", "claude-voice-learned.json", ".claude-chat-sync.lock", BUILT]
 
 
 def read(*path):
@@ -99,8 +102,9 @@ def widget(wid, kind, x, y, w, h, options):
     return {"id": wid, "type": kind, "x": x, "y": y, "w": w, "h": h, "options": options}
 
 
-def html(name, lang):
-    return {"html": fill(read(HERE, "pages", name), lang["page"]), "url": "", "transparent": False, "swipe": True}
+def html(name, lang, voice=False):
+    values = dict(lang["page"], voice="true" if voice else "false")
+    return {"html": fill(read(HERE, "pages", name), values), "url": "", "transparent": False, "swipe": True}
 
 
 def pages(lang):
@@ -113,7 +117,7 @@ def pages(lang):
             widget("quotas", "quotas", 8, 0, 4, 3, quotas),
             widget("media", "media", 8, 3, 4, 3, media)]},
         {"id": "voice", "title": lang["names"]["voice"], "icon": "🎙️", "enabled": True, "widgets": [
-            widget("chat", "html", 0, 0, 8, 6, html("voice-chat.html", lang)),
+            widget("chat", "html", 0, 0, 8, 6, html("chat.html", lang, voice=True)),
             widget("quotas", "quotas", 8, 0, 4, 3, quotas),
             widget("listen", "html", 8, 3, 4, 3, html("listen.html", lang))]},
     ]
@@ -181,25 +185,24 @@ def save_language(lang, before):
 
 def build(lang):
     """Build the voice app on this Mac. macOS asks for permissions again after a rebuild, so skip it if nothing changed."""
-    source, app = os.path.join(DEST, "ClaudeListen.swift"), os.path.join(DEST, "ClaudeListen.app")
-    plist = os.path.join("Contents", "Info.plist")
+    app, stamp = os.path.join(DEST, "ClaudeListen.app"), os.path.join(DEST, BUILT)
+    sources = sorted(glob.glob(os.path.join(HERE, "app", "*.swift")))
     with open(os.path.join(HERE, "app", "Info.plist"), "rb") as f:
-        info = dict(plistlib.load(f), **lang["plist"])
-    if os.path.exists(os.path.join(app, plist)) and os.path.exists(source) and read(source) == read(HERE, "app", "ClaudeListen.swift"):
-        with open(os.path.join(app, plist), "rb") as f:
-            if plistlib.load(f) == info:
-                return False
+        info = plistlib.dumps(dict(plistlib.load(f), **lang["plist"]))
+    want = hashlib.sha256(info + "".join(read(p) for p in sources).encode()).hexdigest()
+    if os.path.isdir(app) and os.path.exists(stamp) and read(stamp) == want:
+        return False
     with tempfile.TemporaryDirectory() as tmp:
         made = os.path.join(tmp, "ClaudeListen.app")
         os.makedirs(os.path.join(made, "Contents", "MacOS"))
-        with open(os.path.join(made, plist), "wb") as f:
-            plistlib.dump(info, f)
-        subprocess.run(["/usr/bin/swiftc", "-O", os.path.join(HERE, "app", "ClaudeListen.swift"),
-                        "-o", os.path.join(made, "Contents", "MacOS", "ClaudeListen")], check=True)
+        with open(os.path.join(made, "Contents", "Info.plist"), "wb") as f:
+            f.write(info)
+        subprocess.run(["/usr/bin/swiftc", "-O", *sources, "-o", os.path.join(made, "Contents", "MacOS", "ClaudeListen")], check=True)
         subprocess.run(["/usr/bin/codesign", "--force", "-s", "-", made], check=True)
         shutil.rmtree(app, ignore_errors=True)
         shutil.move(made, app)
-    shutil.copy(os.path.join(HERE, "app", "ClaudeListen.swift"), source)
+    with open(stamp, "w") as f:
+        f.write(want)
     return True
 
 
@@ -241,7 +244,7 @@ def main():
             sys.exit(say["save_fail"].format(e.code))
         print(say["backup"].format(backup))
     if args.uninstall:
-        for name in SCRIPTS + STATE + [WORDS, LANG, "ClaudeListen.swift"] + [WORDS + "." + k for k in known]:
+        for name in SCRIPTS + STATE + [WORDS, LANG] + [WORDS + "." + k for k in known]:
             if os.path.exists(os.path.join(DEST, name)):
                 os.remove(os.path.join(DEST, name))
         shutil.rmtree(os.path.join(DEST, "ClaudeListen.app"), ignore_errors=True)
@@ -252,4 +255,5 @@ def main():
         print(say["rebuilt"])
 
 
-main()
+if __name__ == "__main__":
+    main()

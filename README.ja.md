@@ -87,7 +87,7 @@ PhoneBoxを起動した状態で、このフォルダに移動して実行しま
 
 1. `lang/en.json`を`lang/de.json`のように言語コードの名前でコピーします。
 2. 文言を翻訳し、`lang`、`locale`、呼びかけの言葉、`switch`パターンを変更します。`switch`の最初のグループがセッション名になるようにします。
-3. `tests/test_languages.py`に例文を追加し、`/usr/bin/python3 tests/test_languages.py`を実行します。
+3. `tests/test_languages.py`に例文を追加し、`sh tests/run.sh`を実行します。
 
 ## コントリビューション
 
