@@ -85,6 +85,20 @@ class Send(unittest.TestCase):
         text = "1. fix the login bug"
         self.assertEqual(self.send(text), (0, [text, ""], True))
 
+    def test_adds_to_unsent_text_that_starts_with_a_number(self):
+        line = "\u2500" * 4
+        self.write("screen", line + "\n\u276f 1. fix the login bug\n" + line)
+        self.write("next", line + "\n\u276f 1. fix the login bug and add tests\n" + line)
+        self.write("after", EMPTY_BOX)
+        self.assertEqual(self.send("and add tests"), (0, ["and add tests", ""], True))
+
+    def test_never_picks_the_last_answer(self):
+        self.write(
+            "screen",
+            "  1. Yes\n     Runs it once\n  2. No\n" + "\u2500" * 4 + "\n\u276f 3. Chat about this\n",
+        )
+        self.assertEqual(self.send("No"), (8, [], False))
+
     def test_does_not_mistake_an_answer_for_the_message(self):
         for question in (QUESTION, "Run this command?\n  1. Yes\n\u276f 2. No\n"):
             text = "1. Yes" if question == QUESTION else "2. No"
