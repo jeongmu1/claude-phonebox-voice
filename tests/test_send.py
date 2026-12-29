@@ -1,0 +1,96 @@
+#!/usr/bin/python3
+"""Check claude-send.sh with stand-ins for ps and Terminal. Nothing is typed anywhere.
+
+Run: /usr/bin/python3 tests/test_send.py
+"""
+import os
+import subprocess
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+PS = """#!/bin/sh
+case "$2" in
+  comm=) echo claude ;;
+  stat=) cat "$HERE/stat" ;;
+  tty=) echo ttys001 ;;
+esac
+"""
+
+# With text it types, without it reads the screen. Typing replaces the screen by the next one
+OSASCRIPT = """#!/bin/sh
+cat > /dev/null
+if [ $# -eq 3 ]; then
+  echo "$3" >> "$HERE/typed"
+  [ -f "$HERE/next" ] && mv "$HERE/next" "$HERE/screen"
+  exit 0
+fi
+cat "$HERE/screen"
+"""
+
+EMPTY_BOX = "\u276f \n"
+QUESTION = "Run this command?\n\u276f 1. Yes\n  2. No, and tell Claude what to do\n"
+
+
+class Send(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = folder.name
+        self.write("ps", PS)
+        self.write("osascript", OSASCRIPT)
+        with open(os.path.join(ROOT, "scripts", "claude-send.sh"), encoding="utf-8") as f:
+            script = f.read()
+        self.write("claude-send.sh", script.replace("/usr/bin/osascript", self.path("osascript")))
+        self.write("stat", "S+")
+        self.write("screen", EMPTY_BOX)
+
+    def path(self, name):
+        return os.path.join(self.folder, name)
+
+    def write(self, name, text):
+        with open(self.path(name), "w", encoding="utf-8") as f:
+            f.write(text)
+        os.chmod(self.path(name), 0o700)
+
+    def send(self, text):
+        """Returns the exit code, the lines typed, and whether the text file is gone."""
+        self.write(".claude-voice-text", text)
+        path = self.folder + ":" + os.environ["PATH"]
+        result = subprocess.run(
+            ["/bin/sh", self.path("claude-send.sh"), "123"],
+            env=dict(os.environ, PATH=path, HERE=self.folder),
+        )
+        typed = []
+        if os.path.exists(self.path("typed")):
+            with open(self.path("typed"), encoding="utf-8") as f:
+                typed = f.read().splitlines()
+        return result.returncode, typed, not os.path.exists(self.path(".claude-voice-text"))
+
+    def test_types_the_text(self):
+        self.assertEqual(self.send("run the tests"), (0, ["run the tests"], True))
+
+    def test_presses_return_again_for_a_paste(self):
+        self.write("next", "\u276f [Pasted text #1]")
+        code, typed, sent = self.send("long text")
+        self.assertEqual((code, typed, sent), (0, ["long text", "", "", ""], True))
+
+    def test_removes_control_characters(self):
+        self.assertEqual(self.send("a\x1b\r\nb\x03"), (0, ["ab"], True))
+
+    def test_never_answers_a_question(self):
+        self.write("screen", QUESTION)
+        self.assertEqual(self.send("No"), (8, [], False))
+
+    def test_stops_when_a_question_appears(self):
+        self.write("next", QUESTION)
+        self.assertEqual(self.send("No"), (0, ["No"], True))
+
+    def test_never_types_into_the_shell(self):
+        self.write("stat", "T")
+        self.assertEqual(self.send("run the tests"), (6, [], False))
+
+
+if __name__ == "__main__":
+    unittest.main()

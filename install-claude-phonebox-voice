@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Install or remove the Claude chat and voice pages in PhoneBox.
 
-Install:   ./install-claude-phonebox-voice [--lang en|ko|ja]
+Install:   ./install-claude-phonebox-voice [--lang CODE]   (a file name in lang/, such as en)
 Uninstall: ./uninstall-claude-phonebox-voice
 
 Run it again to update. Page layout and wake words are kept.
@@ -25,11 +25,46 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.expanduser("~/Library/Application Support/PhoneBox")
 DEST = os.path.join(BASE, "scripts")
-WORDS, LANG = "claude-voice-words.json", "claude-lang.json"
-BUILT = ".claude-listen-build"  # fingerprint of the sources the installed app was built from
-SCRIPTS = ["claude-chat-sync.py", "claude-front.sh", "claude-target.sh", "claude-send.sh", "claude-listen.sh", "claude-learn.py", "claude-words.py"]
 TESTED = "0.13"  # PhoneBox versions this was tested with. Its settings API can change between versions
-STATE = [".claude-voice-target", ".claude-voice-text", ".claude-voice-on", ".claude-voice-log", ".claude-volume", "claude-voice-learned.json", ".claude-chat-sync.lock", BUILT]
+
+# Files in DEST
+APP = "ClaudeListen.app"
+BUILT = ".claude-listen-build"  # fingerprint of the sources the installed app was built from
+LANG = "claude-lang.json"
+WORDS = "claude-voice-words.json"  # words of another language are stored next to it, as WORDS + ".ko"
+SCRIPTS = [
+    "claude-chat-sync.py",
+    "claude-front.sh",
+    "claude-target.sh",
+    "claude-send.sh",
+    "claude-listen.sh",
+    "claude-learn.py",
+    "claude-words.py",
+]
+# Written by the app and the scripts while they run. Listed here so that uninstalling removes them
+STATE = [
+    ".claude-voice-target",
+    ".claude-voice-text",
+    ".claude-voice-on",
+    ".claude-voice-log",
+    ".claude-volume",
+    "claude-voice-learned.json",
+    ".claude-chat-sync.lock",
+    BUILT,
+    # Left behind if a script is stopped while saving
+    WORDS + ".new",
+    LANG + ".new",
+    "claude-voice-learned.json.new",
+]
+# Default names of earlier versions, so an update can replace them too
+FORMER_NAMES = {
+    "claude-send": ["向 Claude 发送语音"],
+    "claude-learn-toggle": ["Apprentissage des mots Claude oui/non", "Claude-Wörterlernen an/aus"],
+    "voice": ["Claude Sprache"],
+    "claude-words": ["Claude-Start- und Endwörter", "Claude 시작말·끝말 바꾸기"],
+    "claude-target": ["Claude 보낼 세션 고르기"],
+    "claude-listen": ["Claude 계속 듣기"],
+}
 
 
 def read(*path):
@@ -37,230 +72,391 @@ def read(*path):
         return f.read()
 
 
-def languages():
-    """Load every file in lang/. Adding a file there adds a language."""
-    names = sorted(n for n in os.listdir(os.path.join(HERE, "lang")) if n.endswith(".json"))
-    return {n[:-5]: json.loads(read(HERE, "lang", n)) for n in names}
-
-
-def installed():
-    if os.path.exists(os.path.join(DEST, LANG)):
-        return json.loads(read(DEST, LANG))["lang"]
-    return None
-
-
-def system_language():
-    out = subprocess.run(["/usr/bin/defaults", "read", "-g", "AppleLanguages"], capture_output=True, text=True).stdout
-    found = re.search(r"[a-z]{2,3}", out)
-    return found.group(0) if found else "en"
-
-
-def fill(text, values):
-    """Replace {{name}} with page text. It lands in both HTML and JS strings, so reject characters that break either."""
-    def one(m):
-        value = values[m.group(1)]
-        if re.search(r"['\\\\<&\n]", value):
-            raise ValueError("page text %r must not contain ' \\\\ < & or a line break" % m.group(1))
-        return value
-    return re.sub(r"\{\{(\w+)\}\}", one, text)
-
-
-def request(body=None, version=None, path="settings"):
-    url = "http://127.0.0.1:%d/api/%s" % (int(read(BASE, "running-port")), path)
-    data = None if body is None else json.dumps(body, ensure_ascii=False).encode()
-    headers = {"Content-Type": "application/json"}
-    if version:
-        headers["X-Config-Version"] = version
-    req = urllib.request.Request(url, data, headers, method="PUT" if data else "GET")
-    with urllib.request.urlopen(req, timeout=10) as r:
-        return r.read(), r.headers.get("X-Config-Version")
-
-
-def shortcut(sid, label, icon, script, tail="", value=False):
-    s = {"id": sid, "label": label, "icon": icon, "color": "#d97757",
-         "cmd": "/usr/bin/python3" if script.endswith(".py") else "/bin/sh",
-         "args": '"%s"%s' % (os.path.join(DEST, script), tail),
-         "toggle": False, "subPageHold": False, "folderKeepOpen": False}
-    if value:
-        s["value"] = {"min": 1, "max": 999999, "step": 1}
-    return s
-
-
-def shortcuts(lang):
-    n = lang["names"]
-    return [
-        shortcut("claude-chat-sync", n["claude-chat-sync"], "🔄", "claude-chat-sync.py"),
-        shortcut("claude-voice-toggle", n["claude-voice-toggle"], "🔊", "claude-chat-sync.py", " --voice"),
-        shortcut("claude-front", n["claude-front"], "🖥️", "claude-front.sh", " {value}", True),
-        shortcut("claude-target", n["claude-target"], "🎯", "claude-target.sh", " {value}", True),
-        shortcut("claude-send", n["claude-send"], "💬", "claude-send.sh", " {value}", True),
-        shortcut("claude-learn-toggle", n["claude-learn-toggle"], "📖", "claude-learn.py", " --toggle"),
-        shortcut("claude-words", n["claude-words"], "⚙️", "claude-words.py"),
-        shortcut("claude-listen", n["claude-listen"], "🎙️", "claude-listen.sh"),
-    ]
-
-
-def widget(wid, kind, x, y, w, h, options):
-    return {"id": wid, "type": kind, "x": x, "y": y, "w": w, "h": h, "options": options}
-
-
-def html(name, lang, voice=False):
-    values = dict(lang["page"], voice="true" if voice else "false")
-    # Shown until the sync script reports the user's own words
-    values.update({k: lang["words"][w][0] for k, w in (("wake", "wake"), ("end", "send_after_pause"), ("cancel", "cancel"))})
-    return {"html": fill(read(HERE, "pages", name), values), "url": "", "transparent": False, "swipe": True}
-
-
-def pages(lang):
-    quotas = {"providers": ["claude"], "layout": "cards", "sessionDetails": False, "showRemaining": False,
-              "rotate": False, "pageSize": 1, "rotateInterval": 8}
-    media = {"source": "auto", "align": "start", "artworkFit": "fill", "showVolume": True}
-    return [
-        {"id": "claude", "title": lang["names"]["claude"], "icon": "✳️", "enabled": True, "widgets": [
-            widget("chat", "html", 0, 0, 8, 6, html("chat.html", lang)),
-            widget("quotas", "quotas", 8, 0, 4, 3, quotas),
-            widget("media", "media", 8, 3, 4, 3, media)]},
-        {"id": "voice", "title": lang["names"]["voice"], "icon": "🎙️", "enabled": True, "widgets": [
-            widget("chat", "html", 0, 0, 8, 6, html("chat.html", lang, voice=True)),
-            widget("quotas", "quotas", 8, 0, 4, 3, quotas),
-            widget("listen", "html", 8, 3, 4, 3, html("listen.html", lang))]},
-    ]
-
-
-def ours(page):
-    """Whether this tool made the page, so an unrelated page with the same id is never overwritten or removed."""
-    return any(w.get("type") == "html" and "claude-chat-sync" in (w.get("options") or {}).get("html", "")
-               for w in page.get("widgets", []))
-
-
-def merge(settings, lang, known):
-    def rename(item, key, new):  # translate default names only, keep names the user changed
-        if item.get(key) in {k["names"][item["id"]] for k in known}:
-            item[key] = new
-
-    have = {s["id"]: s for s in settings["shortcuts"]}
-    for s in shortcuts(lang):
-        if s["id"] in have:
-            have[s["id"]].update(cmd=s["cmd"], args=s["args"])
-            rename(have[s["id"]], "label", s["label"])
-        else:
-            settings["shortcuts"].append(s)
-    for new in pages(lang):
-        old = next((p for p in settings["pages"] if p["id"] == new["id"]), None)
-        if old is None:
-            settings["pages"].append(new)
-            continue
-        if not ours(old):
-            sys.exit(lang["install"]["page_taken"].format(new["id"]))
-        rename(old, "title", new["title"])
-        for w in new["widgets"]:  # keep the layout, replace only the widget code
-            for o in old["widgets"]:
-                if w["type"] == "html" and o["id"] == w["id"] and o["type"] == "html":
-                    o["options"]["html"] = w["options"]["html"]
-
-
-def remove(settings, lang):
-    ids = {s["id"] for s in shortcuts(lang)}
-    settings["shortcuts"] = [s for s in settings["shortcuts"] if s["id"] not in ids]
-    settings["pages"] = [p for p in settings["pages"] if not (p["id"] in ("claude", "voice") and ours(p))]
-
-
 def write_json(path, value):
     with open(path, "w", encoding="utf-8") as f:
         f.write(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
 
 
-def save_language(lang, before):
-    """Write the language and wake word files. Switching languages stores the current words and restores them on return."""
-    words = os.path.join(DEST, WORDS)
-    if before and before != lang["lang"] and os.path.exists(words):
-        os.replace(words, words + "." + before)
-    if not os.path.exists(words):
-        kept = words + "." + lang["lang"]
-        if os.path.exists(kept):
-            os.replace(kept, words)
-        else:
-            write_json(words, lang["words"])
-    mine = json.loads(read(words))
-    if set(lang["words"]) - set(mine):  # settings added in a newer version
-        write_json(words, dict(lang["words"], **mine))
-    shutil.copy(os.path.join(HERE, "lang", lang["lang"] + ".json"), os.path.join(DEST, LANG))
+# --- Languages ---
+
+
+def languages():
+    """Load every file in lang/. Adding a file there adds a language."""
+    found = {}
+    for path in sorted(glob.glob(os.path.join(HERE, "lang", "*.json"))):
+        code, _ = os.path.splitext(os.path.basename(path))
+        found[code] = json.loads(read(path))
+    return found
+
+
+def installed_language():
+    try:
+        return json.loads(read(DEST, LANG))["lang"]
+    except (OSError, ValueError, KeyError):
+        return None  # not installed, or the file is broken and will be replaced
+
+
+def system_language():
+    command = ["/usr/bin/defaults", "read", "-g", "AppleLanguages"]
+    preferred = subprocess.run(command, capture_output=True, text=True).stdout
+    found = re.search(r"[a-z]{2,3}", preferred)
+    return found.group(0) if found else "en"
+
+
+# --- What is added to the PhoneBox settings ---
+
+
+def shortcut(shortcut_id, lang, icon, script, arguments="", takes_number=False):
+    """A PhoneBox shortcut that runs one of our scripts. takes_number: the page can pass a number to it."""
+    result = {
+        "id": shortcut_id,
+        "label": lang["names"][shortcut_id],
+        "icon": icon,
+        "color": "#d97757",
+        "cmd": "/usr/bin/python3" if script.endswith(".py") else "/bin/sh",
+        "args": '"%s"%s' % (os.path.join(DEST, script), arguments),
+        "toggle": False,
+        "subPageHold": False,
+        "folderKeepOpen": False,
+    }
+    if takes_number:
+        result["value"] = {"min": 1, "max": 999999, "step": 1}
+    return result
+
+
+def shortcuts(lang):
+    return [
+        shortcut("claude-chat-sync", lang, "🔄", "claude-chat-sync.py"),
+        shortcut("claude-voice-toggle", lang, "🔊", "claude-chat-sync.py", " --voice"),
+        # {value} is the process id of a Claude session
+        shortcut("claude-front", lang, "🖥️", "claude-front.sh", " {value}", takes_number=True),
+        shortcut("claude-target", lang, "🎯", "claude-target.sh", " {value}", takes_number=True),
+        shortcut("claude-send", lang, "💬", "claude-send.sh", " {value}", takes_number=True),
+        shortcut("claude-learn-toggle", lang, "📖", "claude-learn.py", " --toggle"),
+        shortcut("claude-words", lang, "⚙️", "claude-words.py"),
+        shortcut("claude-listen", lang, "🎙️", "claude-listen.sh"),
+    ]
+
+
+def fill(text, values):
+    """Replace each {{name}} with page text."""
+
+    def value_of(match):
+        name = match.group(1)
+        value = values[name]
+        # The text lands in both HTML and JavaScript strings, so refuse characters that break either
+        if re.search(r"['\\<&\n]", value):
+            raise ValueError("page text %r must not contain ' \\\\ < & or a line break" % name)
+        return value
+
+    return re.sub(r"\{\{(\w+)\}\}", value_of, text)
+
+
+def html(name, lang, voice=False):
+    """Options of a Custom HTML widget that shows a file from pages/."""
+    words = lang["words"]
+    values = dict(
+        lang["page"],
+        voice="true" if voice else "false",
+        # Shown until the sync script reports the user's own words
+        wake=words["wake"][0],
+        end=words["send_after_pause"][0],
+        cancel=words["cancel"][0],
+    )
+    return {"html": fill(read(HERE, "pages", name), values), "url": "", "transparent": False, "swipe": True}
+
+
+def widget(widget_id, kind, options, x, y, w, h):
+    return {"id": widget_id, "type": kind, "x": x, "y": y, "w": w, "h": h, "options": options}
+
+
+def page(page_id, lang, icon, widgets):
+    return {
+        "id": page_id,
+        "title": lang["names"][page_id],
+        "icon": icon,
+        "enabled": True,
+        "widgets": widgets,
+    }
+
+
+def pages(lang):
+    """Both pages: the chat on the left, and two smaller widgets on the right."""
+    quotas = {
+        "providers": ["claude"],
+        "layout": "cards",
+        "sessionDetails": False,
+        "showRemaining": False,
+        "rotate": False,
+        "pageSize": 1,
+        "rotateInterval": 8,
+    }
+    media = {"source": "auto", "align": "start", "artworkFit": "fill", "showVolume": True}
+    claude_widgets = [
+        widget("chat", "html", html("chat.html", lang), x=0, y=0, w=8, h=6),
+        widget("quotas", "quotas", quotas, x=8, y=0, w=4, h=3),
+        widget("media", "media", media, x=8, y=3, w=4, h=3),
+    ]
+    voice_widgets = [
+        widget("chat", "html", html("chat.html", lang, voice=True), x=0, y=0, w=8, h=6),
+        widget("quotas", "quotas", quotas, x=8, y=0, w=4, h=3),
+        widget("listen", "html", html("listen.html", lang), x=8, y=3, w=4, h=3),
+    ]
+    return [
+        page("claude", lang, "✳️", claude_widgets),
+        page("voice", lang, "🎙️", voice_widgets),
+    ]
+
+
+# --- Changing the PhoneBox settings ---
+
+
+def ours(page):
+    """Whether this tool made the page. An unrelated page with the same id is never overwritten or removed."""
+    code = "".join(
+        (widget.get("options") or {}).get("html", "")
+        for widget in page.get("widgets", [])
+        if widget.get("type") == "html"
+    )
+    # The user may have removed one of the widgets
+    return "claude-chat-sync" in code or "claude-listen" in code
+
+
+def rename(item, key, new_name, all_languages):
+    """Translate a default name. A name the user changed is kept."""
+    default_names = {lang["names"][item["id"]] for lang in all_languages}
+    default_names.update(FORMER_NAMES.get(item["id"], []))
+    if item.get(key) in default_names:
+        item[key] = new_name
+
+
+def merge(settings, lang, all_languages):
+    """Add our shortcuts and pages to the settings, or update the ones that are there."""
+    existing_shortcuts = {item["id"]: item for item in settings["shortcuts"]}
+    for new in shortcuts(lang):
+        old = existing_shortcuts.get(new["id"])
+        if old is None:
+            settings["shortcuts"].append(new)
+            continue
+        old.update(cmd=new["cmd"], args=new["args"])
+        rename(old, "label", new["label"], all_languages)
+
+    for new in pages(lang):
+        old = next((item for item in settings["pages"] if item["id"] == new["id"]), None)
+        if old is None:
+            settings["pages"].append(new)
+            continue
+        if not ours(old):
+            sys.exit(lang["install"]["page_taken"].format(new["id"]))
+        rename(old, "title", new["title"], all_languages)
+        update_widgets(old, new)
+
+
+def update_widgets(old_page, new_page):
+    """Replace only the code of our widgets. The user may have moved, resized or removed them."""
+    new_html = {
+        widget["id"]: widget["options"]["html"] for widget in new_page["widgets"] if widget["type"] == "html"
+    }
+    for widget in old_page["widgets"]:
+        if widget["id"] in new_html and widget["type"] == "html":
+            widget["options"]["html"] = new_html[widget["id"]]
+
+
+def remove(settings, lang):
+    """Take our shortcuts and pages out of the settings."""
+    our_shortcuts = {item["id"] for item in shortcuts(lang)}
+    settings["shortcuts"] = [item for item in settings["shortcuts"] if item["id"] not in our_shortcuts]
+    settings["pages"] = [
+        item for item in settings["pages"] if not (item["id"] in ("claude", "voice") and ours(item))
+    ]
+
+
+# --- Talking to PhoneBox ---
+
+
+def request(body=None, version=None, path="settings"):
+    """Call the PhoneBox API: save `body`, or read if there is none. Returns the answer and its version."""
+    url = "http://127.0.0.1:%d/api/%s" % (int(read(BASE, "running-port")), path)
+    data = None if body is None else json.dumps(body, ensure_ascii=False).encode()
+    headers = {"Content-Type": "application/json"}
+    if version:
+        headers["X-Config-Version"] = version  # PhoneBox refuses to save if the settings changed since then
+    call = urllib.request.Request(url, data, headers, method="PUT" if data else "GET")
+    with urllib.request.urlopen(call, timeout=10) as response:
+        return response.read(), response.headers.get("X-Config-Version")
+
+
+def save_settings(settings, before, version, messages):
+    """Save the settings if they differ from `before`, the bytes PhoneBox sent. Those are backed up first."""
+    if settings == json.loads(before):
+        return
+    backup = os.path.join(BASE, "settings-backup-%s.json" % time.strftime("%Y%m%d-%H%M%S"))
+    descriptor = os.open(backup, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with open(descriptor, "wb") as f:
+        f.write(before)
+    try:
+        request(settings, version)
+    except urllib.error.HTTPError as error:
+        sys.exit(messages["save_fail"].format(error.code))
+    print(messages["backup"].format(backup))
+
+
+# --- Files in PhoneBox's scripts folder ---
 
 
 def build(lang):
-    """Build the voice app on this Mac. macOS asks for permissions again after a rebuild, so skip it if nothing changed."""
-    app, stamp = os.path.join(DEST, "ClaudeListen.app"), os.path.join(DEST, BUILT)
+    """Build the voice app on this Mac. Returns False if the installed app is up to date.
+
+    macOS asks for permissions again after a rebuild, so it is skipped when nothing has changed.
+    """
+    app = os.path.join(DEST, APP)
+    stamp = os.path.join(DEST, BUILT)
     sources = sorted(glob.glob(os.path.join(HERE, "app", "*.swift")))
     with open(os.path.join(HERE, "app", "Info.plist"), "rb") as f:
         info = plistlib.dumps(dict(plistlib.load(f), **lang["plist"]))
-    want = hashlib.sha256(info + "".join(read(p) for p in sources).encode()).hexdigest()
-    if os.path.isdir(app) and os.path.exists(stamp) and read(stamp) == want:
+
+    all_code = "".join(read(path) for path in sources)
+    fingerprint = hashlib.sha256(info + all_code.encode()).hexdigest()
+    if os.path.isdir(app) and os.path.exists(stamp) and read(stamp) == fingerprint:
         return False
+
+    # Build in a temporary folder, so a failed build leaves the installed app alone
     with tempfile.TemporaryDirectory() as tmp:
-        made = os.path.join(tmp, "ClaudeListen.app")
-        os.makedirs(os.path.join(made, "Contents", "MacOS"))
-        with open(os.path.join(made, "Contents", "Info.plist"), "wb") as f:
+        new_app = os.path.join(tmp, APP)
+        contents = os.path.join(new_app, "Contents")
+        program = os.path.join(contents, "MacOS", "ClaudeListen")
+        os.makedirs(os.path.dirname(program))
+        with open(os.path.join(contents, "Info.plist"), "wb") as f:
             f.write(info)
-        subprocess.run(["/usr/bin/swiftc", "-O", *sources, "-o", os.path.join(made, "Contents", "MacOS", "ClaudeListen")], check=True)
-        subprocess.run(["/usr/bin/codesign", "--force", "-s", "-", made], check=True)
+        subprocess.run(["/usr/bin/swiftc", "-O", *sources, "-o", program], check=True)
+        subprocess.run(["/usr/bin/codesign", "--force", "-s", "-", new_app], check=True)
         shutil.rmtree(app, ignore_errors=True)
-        shutil.move(made, app)
+        shutil.move(new_app, app)
     with open(stamp, "w") as f:
-        f.write(want)
+        f.write(fingerprint)
     return True
+
+
+def copy_scripts():
+    for name in SCRIPTS:
+        shutil.copy(os.path.join(HERE, "scripts", name), DEST)
+        os.chmod(os.path.join(DEST, name), 0o700)
+
+
+def stop_sync():
+    """Stop the running sync script. The chat page starts the new one within a minute."""
+    script = re.escape(os.path.join(DEST, "claude-chat-sync.py"))
+    subprocess.run(["/usr/bin/pkill", "-f", script])
+
+
+def check_words(lang):
+    """Stop before anything is changed if a words file has a typo, so the user's words are never lost."""
+    words = os.path.join(DEST, WORDS)
+    for path in (words, words + "." + lang["lang"]):
+        try:
+            json.loads(read(path))
+        except FileNotFoundError:
+            continue
+        except ValueError as error:
+            sys.exit(lang["install"]["broken_words"].format(path, error))
+
+
+def save_language(lang, old_code):
+    """Write the language and word files. Each language keeps its own words, also after switching."""
+    code = lang["lang"]
+    words = os.path.join(DEST, WORDS)
+    if old_code and old_code != code and os.path.exists(words):
+        os.replace(words, words + "." + old_code)
+    if not os.path.exists(words):
+        stored = words + "." + code
+        if os.path.exists(stored):
+            os.replace(stored, words)
+        else:
+            write_json(words, lang["words"])
+
+    own_words = json.loads(read(words))
+    added_in_newer_version = set(lang["words"]) - set(own_words)
+    if added_in_newer_version:
+        write_json(words, dict(lang["words"], **own_words))
+    installed = os.path.join(DEST, LANG)
+    shutil.copy(os.path.join(HERE, "lang", code + ".json"), installed + ".new")
+    os.replace(installed + ".new", installed)
+
+
+def delete_files(language_codes):
+    stored_words = [WORDS + "." + code for code in language_codes]
+    for name in SCRIPTS + STATE + [WORDS, LANG] + stored_words:
+        path = os.path.join(DEST, name)
+        if os.path.exists(path):
+            os.remove(path)
+    shutil.rmtree(os.path.join(DEST, APP), ignore_errors=True)
+
+
+# --- Steps ---
+
+
+def install(lang, old_code, known, before, version):
+    settings = json.loads(before)
+    # First what can stop the installation
+    merge(settings, lang, known.values())
+    check_words(lang)
+
+    # Files before settings, so the new pages never call a script that is not there yet
+    os.makedirs(DEST, mode=0o700, exist_ok=True)
+    rebuilt = build(lang)
+    copy_scripts()
+    save_language(lang, old_code)
+    stop_sync()
+
+    messages = lang["install"]
+    save_settings(settings, before, version, messages)
+    print(messages["installed"].format(lang["names"]["voice"]))
+    if rebuilt:
+        print(messages["rebuilt"])
+
+
+def uninstall(lang, known, before, version):
+    settings = json.loads(before)
+    remove(settings, lang)
+    # Settings before files, so no page is left that calls a missing script
+    save_settings(settings, before, version, lang["install"])
+    stop_sync()
+    delete_files(known)
+    print(lang["install"]["removed"])
+
+
+def parse_options(known):
+    parser = argparse.ArgumentParser(description="Claude Code chat and voice pages for PhoneBox")
+    parser.add_argument("--lang", choices=sorted(known))
+    parser.add_argument("--uninstall", action="store_true")
+    parser.add_argument(
+        "--any-version", action="store_true", help="install on a PhoneBox version that has not been tested"
+    )
+    return parser.parse_args()
 
 
 def main():
     known = languages()
-    parser = argparse.ArgumentParser(description="Claude Code chat and voice pages for PhoneBox")
-    parser.add_argument("--lang", choices=sorted(known))
-    parser.add_argument("--uninstall", action="store_true")
-    parser.add_argument("--any-version", action="store_true", help="install on a PhoneBox version that has not been tested")
-    args = parser.parse_args()
-    before = installed()
-    lang = known.get(args.lang or before or system_language()) or known["en"]
-    say = lang["install"]
+    options = parse_options(known)
+    old_code = installed_language()
+    lang = known.get(options.lang or old_code or system_language()) or known["en"]
+    messages = lang["install"]
+
     if sys.platform != "darwin":
-        sys.exit(say["mac_only"])
+        sys.exit(messages["mac_only"])
     try:
-        phonebox = str(json.loads(request(path="info")[0]).get("version"))
-        raw, version = request()
+        info, _ = request(path="info")
+        phonebox = str(json.loads(info).get("version"))
+        before, version = request()
     except (OSError, ValueError):
-        sys.exit(say["no_phonebox"])
-    if not (args.uninstall or args.any_version or phonebox.startswith(TESTED + ".")):
-        sys.exit(say["untested"].format(TESTED, phonebox))
-    settings = json.loads(raw)
-    if args.uninstall:
-        remove(settings, lang)
-    else:
-        merge(settings, lang, known.values())
-    built = False
-    if not args.uninstall:
-        os.makedirs(DEST, mode=0o700, exist_ok=True)
-        built = build(lang)
-        for name in SCRIPTS:
-            shutil.copy(os.path.join(HERE, "scripts", name), DEST)
-            os.chmod(os.path.join(DEST, name), 0o700)
-        save_language(lang, before)
-    if settings != json.loads(raw):
-        backup = os.path.join(BASE, "settings-backup-%s.json" % time.strftime("%Y%m%d-%H%M%S"))
-        with open(os.open(backup, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as f:
-            f.write(raw)
-        try:
-            request(settings, version)
-        except urllib.error.HTTPError as e:
-            sys.exit(say["save_fail"].format(e.code))
-        print(say["backup"].format(backup))
-    if args.uninstall:
-        for name in SCRIPTS + STATE + [WORDS, LANG] + [WORDS + "." + k for k in known]:
-            if os.path.exists(os.path.join(DEST, name)):
-                os.remove(os.path.join(DEST, name))
-        shutil.rmtree(os.path.join(DEST, "ClaudeListen.app"), ignore_errors=True)
-        print(say["removed"])
+        sys.exit(messages["no_phonebox"])
+
+    if options.uninstall:  # always possible, whatever the PhoneBox version
+        uninstall(lang, known, before, version)
         return
-    print(say["installed"].format(lang["names"]["voice"]))
-    if built:
-        print(say["rebuilt"])
+    if not (options.any_version or phonebox.startswith(TESTED + ".")):
+        sys.exit(messages["untested"].format(TESTED, phonebox))
+    install(lang, old_code, known, before, version)
 
 
 if __name__ == "__main__":

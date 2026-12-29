@@ -1,0 +1,331 @@
+#!/usr/bin/python3
+"""Check what claude-chat-sync.py sends to the phone and reads aloud. Never contacts PhoneBox.
+
+Run: /usr/bin/python3 tests/test_sync.py
+"""
+import importlib.util
+import json
+import os
+import shutil
+import tempfile
+import unittest
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SESSION = "00000000-0000-0000-0000-000000000000"
+
+
+def load_sync(home):
+    """Import the script as if `home` were the home folder. It reads its language file on import."""
+    scripts = os.path.join(home, "Library/Application Support/PhoneBox/scripts")
+    os.makedirs(scripts)
+    shutil.copy(os.path.join(ROOT, "lang", "en.json"), os.path.join(scripts, "claude-lang.json"))
+    # The file name has a dash, so a normal import does not work
+    spec = importlib.util.spec_from_file_location(
+        "sync", os.path.join(ROOT, "scripts", "claude-chat-sync.py")
+    )
+    sync = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sync)
+    return sync
+
+
+def user(text, time="1"):
+    return {"type": "user", "timestamp": time, "message": {"content": text}}
+
+
+def claude(*blocks):
+    return {"type": "assistant", "message": {"content": list(blocks)}}
+
+
+def text(value):
+    return {"type": "text", "text": value}
+
+
+TURN_FINISHED = {"type": "system", "subtype": "turn_duration"}
+
+
+class SyncTest(unittest.TestCase):
+    def setUp(self):
+        home = tempfile.TemporaryDirectory()
+        self.addCleanup(home.cleanup)
+        environment = mock.patch.dict(os.environ, HOME=home.name)
+        environment.start()
+        self.addCleanup(environment.stop)
+
+        self.sync = load_sync(home.name)
+        logs = os.path.join(home.name, ".claude/projects/example")
+        os.makedirs(logs)
+        self.log_path = os.path.join(logs, SESSION + ".jsonl")
+        self.write_log()
+
+    def write_log(self, *entries, mode="a"):
+        with open(self.log_path, mode, encoding="utf-8") as f:
+            for entry in entries:
+                f.write(json.dumps(entry) + "\n")
+
+
+class Mask(SyncTest):
+    def test_hides_secrets(self):
+        letters = "abcdefghijklmnopqrstuvwxyz0123456789"
+        for secret in (
+            "sk-" + letters,
+            "ghp_" + letters,
+            "github_pat_" + letters,
+            "xoxb-" + letters,
+            "AKIA" + "ABCDEFGH12345678",
+            "AIza" + letters,
+            "ntn_" + letters,
+            "glpat-" + letters,
+            "eyJ" + letters + "." + letters + "." + letters,
+            "Authorization: Bearer " + letters,
+            "sk_live_" + letters,
+            "npm_" + letters,
+            "hf_" + letters,
+            "ASIA" + "ABCDEFGH12345678",
+            "-----BEGIN PGP PRIVATE KEY BLOCK-----\n" + letters,
+            "-----BEGIN PRIVATE KEY-----\n" + letters + "\n-----END PRIVATE KEY-----",
+            "-----BEGIN RSA PRIVATE KEY-----\n" + letters,  # cut off before the end
+        ):
+            with self.subTest(secret):
+                self.assertEqual(self.sync.mask("a " + secret), "a [hidden]")
+                self.assertEqual(self.sync.mask("키" + secret), "키[hidden]")
+
+    def test_keeps_the_name_of_a_secret(self):
+        for original, masked in (
+            ("password: abc123", "password: [hidden]"),
+            ('api_key = "abc123"', 'api_key = "[hidden]"'),
+            ("비밀번호는 abc123", "비밀번호는 [hidden]"),
+            ("パスワードは abc123", "パスワードは [hidden]"),
+            ("la contraseña es abc123", "la contraseña es [hidden]"),
+            ("密码是 abc123", "密码是 [hidden]"),
+            ("https://name:abc@example.com", "https://name:[hidden]@example.com"),
+            ("redis://:abc@example.com", "redis://:[hidden]@example.com"),
+            ("**Password:** abc123", "**Password:** [hidden]"),
+            ("**Password**: `abc123`", "**Password**: `[hidden]`"),
+            ("| API key | abc123 |", "| API key | [hidden] |"),
+            ('"secretKey": "abc123"', '"secretKey": "[hidden]"'),
+            ("the password is: abc123", "the password is: [hidden]"),
+            ("비밀번호가 abc123", "비밀번호가 [hidden]"),
+            ("login --password abc123", "login --password [hidden]"),
+        ):
+            with self.subTest(original):
+                self.assertEqual(self.sync.mask(original), masked)
+
+    def test_keeps_other_text(self):
+        for original in (
+            "the password is wrong",
+            "sk-short",
+            "token count: many",
+            "a basic question",
+            "use --token here",
+        ):
+            with self.subTest(original):
+                self.assertEqual(self.sync.mask(original), original)
+
+
+class Spoken(SyncTest):
+    def test_drops_what_cannot_be_read_aloud(self):
+        for original, spoken in (
+            ("# Title\n\n- **one**\n- `two`", "Title\none\ntwo"),
+            ("before\n| a | b |\n|---|---|\nafter", "before\nafter"),
+            ("see [the guide](https://example.com)", "see the guide"),
+            ("see https://example.com", "see link"),
+            ("Run this:\n```\nls\n```", "Run this:\n See the screen for the code."),
+            ("1,000 and 1,234,567", "1000 and 1234567"),
+        ):
+            with self.subTest(original):
+                self.assertEqual(self.sync.spoken(original).split(), spoken.split())
+
+    def test_does_not_say_the_wake_word(self):
+        self.assertEqual(self.sync.spoken("Say hey Claude"), "Say the assistant")
+        with open(os.path.join(self.sync.SCRIPTS, "claude-voice-words.json"), "w") as f:
+            json.dump({"wake": ["jarvis"]}, f)
+        self.assertEqual(self.sync.spoken("Say Jarvis"), "Say the assistant")
+
+    def test_shortens_long_answers(self):
+        more = ". See the screen for the rest."
+        self.assertEqual(self.sync.spoken("a" * 700), "a" * 700)
+        self.assertEqual(self.sync.spoken("a" * 701), "a" * 700 + more)
+        self.assertEqual(self.sync.spoken("a" * 650 + " " + "b" * 100), "a" * 650 + more)
+
+
+class Transcript(SyncTest):
+    def read(self):
+        transcript = self.sync.Transcript(SESSION)
+        transcript.read()
+        return transcript
+
+    def test_messages_and_tools(self):
+        tool = {"type": "tool_use", "id": "1", "name": "Read", "input": {"file_path": "/folder/a.txt"}}
+        self.write_log(user("question"), claude(text(" answer "), tool))
+        transcript = self.read()
+        shown = [
+            {"i": 1, "k": "u", "t": "question"},
+            {"i": 2, "k": "a", "t": "answer"},
+            {"i": 3, "k": "t", "t": "Read", "d": "a.txt", "s": "run"},
+        ]
+        self.assertEqual(transcript.view(), {"items": shown, "queue": []})
+
+        self.write_log(user([{"type": "tool_result", "tool_use_id": "1", "is_error": True, "content": "x"}]))
+        transcript.read()
+        shown[2]["s"] = "err"
+        self.assertEqual(transcript.view()["items"], shown)
+
+    def test_answer_is_done_when_the_turn_ends(self):
+        self.write_log(user("question", "5"), claude(text("first")), claude(text("last")))
+        transcript = self.read()
+        self.assertIsNone(transcript.done)
+        self.write_log(TURN_FINISHED)
+        transcript.read()
+        self.assertEqual((transcript.done, transcript.asked), ("last", "5"))
+
+    def test_skips_what_the_user_did_not_type(self):
+        self.write_log(
+            user("<command-name>/help</command-name>"),
+            dict(user("other agent"), isSidechain=True),
+            dict(user("note"), isMeta=True),
+            dict(user("task"), origin={"kind": "task"}),
+            "not a log entry",
+        )
+        self.assertEqual(self.read().view()["items"], [])
+
+    def test_queue(self):
+        def queue(operation, content=None):
+            return {"type": "queue-operation", "operation": operation, "content": content}
+
+        self.write_log(queue("enqueue", "one"), queue("enqueue", "two"), queue("enqueue", "three"))
+        transcript = self.read()
+        for operation, left in (
+            (queue("dequeue"), ["two", "three"]),
+            (queue("remove", "three"), ["two"]),
+            (queue("popAll"), []),
+        ):
+            self.write_log(operation)
+            transcript.read()
+            self.assertEqual(transcript.view()["queue"], left)
+
+    def test_waits_for_the_rest_of_a_line(self):
+        line = json.dumps(user("question")) + "\n"
+        with open(self.log_path, "w") as f:
+            f.write(line[:20])
+        transcript = self.read()
+        self.assertEqual(transcript.items, [])
+        with open(self.log_path, "a") as f:
+            f.write(line[20:])
+        transcript.read()
+        self.assertEqual(transcript.items[0]["t"], "question")
+
+    def test_starts_over_when_the_log_was_rewritten(self):
+        self.write_log(user("a long first question"))
+        transcript = self.read()
+        self.write_log(user("new"), mode="w")
+        transcript.read()
+        self.assertEqual([item["t"] for item in transcript.items], ["new"])
+
+    def test_hides_secrets_everywhere(self):
+        secret = "ghp_" + "a1" * 15
+        cut_note = {"description": "x" * 75 + " " + secret}
+        self.write_log(
+            user("x" * 3990 + " " + secret),
+            claude(text("y" * 3990 + " " + secret)),
+            claude({"type": "tool_use", "id": "1", "name": "Bash", "input": cut_note}),
+            {"type": "queue-operation", "operation": "enqueue", "content": secret},
+            TURN_FINISHED,
+        )
+        transcript = self.read()
+        self.assertEqual(len(transcript.items), 3)
+        self.assertNotIn("ghp_", json.dumps(transcript.view()) + transcript.done)
+
+    def test_fits_into_one_push(self):
+        tool = {"type": "tool_use", "id": "1", "name": "Bash", "input": {"description": "語" * 90}}
+        waiting = {"type": "queue-operation", "operation": "enqueue", "content": "語" * 300}
+        self.write_log(*[claude(text("語" * 3700))] * 4, *[claude(tool)] * 76, *[waiting] * 30)
+        view = self.read().view()
+        self.assertLess(len(self.sync.to_bytes(view)), 64000)
+        self.assertGreater(len(view["items"]), 76)
+
+    def test_limits(self):
+        self.write_log(*[claude(text("a" * 5000))] * 100)
+        transcript = self.read()
+        self.assertEqual(len(transcript.items), 80)
+        items = transcript.view()["items"]
+        self.assertEqual(items[-1]["t"], "a" * 4000 + "\n\n…(truncated)")
+        self.assertEqual(len(items), 4)  # together at most 20,000 characters
+
+
+class Loop(SyncTest):
+    """The main loop, with a list of calls in place of PhoneBox."""
+
+    def setUp(self):
+        super().setUp()
+        self.calls = []
+        self.voice_state = "listen"
+        self.sync.call = self.fake_call
+        self.chat_sync = self.sync.ChatSync()
+
+    def fake_call(self, path, body=None):
+        if path == "/work":
+            return {
+                "sessions": [{"tool": "claude", "id": "claude:" + SESSION}, {"tool": "other", "id": "x:1"}]
+            }
+        if path == "/push":
+            return {"items": {"claude-voice": {"data": {"state": self.voice_state}}}}
+        if path == "/phones":
+            return []
+        self.calls.append((path, body))
+
+    def calls_at(self, now):
+        self.calls = []
+        self.chat_sync.update(now)
+        return [path for path, _ in self.calls]
+
+    def spoken_at(self, now):
+        self.calls_at(now)
+        return [body["speak"] for path, body in self.calls if path == "/notify"]
+
+    def test_sends_changes_and_repeats_before_they_expire(self):
+        chat = "/push/claude-chat-%s?ttl=120" % SESSION
+        heartbeat = "/push/claude-chat?ttl=60"
+        self.assertEqual(self.calls_at(1000), [chat, heartbeat])
+        self.assertEqual(self.calls_at(1001), [])
+        self.write_log(user("question"))
+        self.assertEqual(self.calls_at(1002), [chat])
+        self.assertEqual(self.calls_at(1015), [heartbeat])
+        self.assertEqual(self.calls_at(1042), [chat, heartbeat])
+
+    def test_goes_on_with_a_broken_session(self):
+        self.write_log(user("half an emoji \ud83d"))
+        self.assertEqual(len(self.calls_at(1000)), 2)
+        self.sync.to_bytes(self.calls[0][1])
+        os.remove(self.log_path)
+        self.assertEqual(self.calls_at(1015)[-1], "/push/claude-chat?ttl=60")
+        with mock.patch.object(self.chat_sync, "read_log", side_effect=ValueError):
+            self.assertEqual(self.calls_at(1030), ["/push/claude-chat?ttl=60"])
+
+    def test_reads_new_answers_aloud(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.write_log(user("old", "1"), claude(text("old answer")), TURN_FINISHED)
+        self.assertEqual(self.spoken_at(1000), [])  # finished before we started
+
+        self.write_log(user("new", "2"), claude(text("new answer")), TURN_FINISHED)
+        self.voice_state = "capture"
+        self.assertEqual(self.spoken_at(1001), [])  # not while the user speaks
+        self.voice_state = "listen"
+        self.assertEqual(self.spoken_at(1002), ["new answer"])
+        self.voice_state = "capture"
+        self.assertEqual(self.spoken_at(1003), ["."])  # the user interrupts
+        self.assertEqual(self.spoken_at(1004), [])
+
+    def test_skips_an_answer_when_the_user_asked_something_new(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.calls_at(1000)
+        self.voice_state = "capture"
+        self.write_log(user("first", "1"), claude(text("answer")), TURN_FINISHED)
+        self.assertEqual(self.spoken_at(1001), [])
+        self.voice_state = "listen"
+        self.write_log(user("second", "2"))
+        self.assertEqual(self.spoken_at(1002), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

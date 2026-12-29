@@ -10,6 +10,7 @@ import os
 import subprocess
 import tempfile
 import threading
+import time
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -17,21 +18,27 @@ EMPTY = {"pages": [{"id": "home", "widgets": []}], "shortcuts": [{"id": "mute", 
 
 
 class FakePhoneBox(http.server.BaseHTTPRequestHandler):
-    settings, version, phonebox = None, 1, "0.13.7"
+    settings = None
+    settings_version = 1  # goes up with every save, like in the real PhoneBox
+    phonebox_version = "0.13.7"
 
     def do_GET(self):
+        if self.path == "/api/info":
+            answer = {"version": FakePhoneBox.phonebox_version}
+        else:
+            answer = FakePhoneBox.settings
         self.send_response(200)
-        self.send_header("X-Config-Version", str(FakePhoneBox.version))
+        self.send_header("X-Config-Version", str(FakePhoneBox.settings_version))
         self.end_headers()
-        self.wfile.write(json.dumps({"version": FakePhoneBox.phonebox} if self.path == "/api/info" else FakePhoneBox.settings).encode())
+        self.wfile.write(json.dumps(answer).encode())
 
     def do_PUT(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        current = self.headers["X-Config-Version"] == str(FakePhoneBox.version)
-        if current:
+        up_to_date = self.headers["X-Config-Version"] == str(FakePhoneBox.settings_version)
+        if up_to_date:
             FakePhoneBox.settings = body
-            FakePhoneBox.version += 1
-        self.send_response(200 if current else 409)
+            FakePhoneBox.settings_version += 1
+        self.send_response(200 if up_to_date else 409)
         self.end_headers()
 
     def log_message(self, *args):
@@ -40,12 +47,14 @@ class FakePhoneBox(http.server.BaseHTTPRequestHandler):
 
 class Install(unittest.TestCase):
     def setUp(self):
-        FakePhoneBox.settings, FakePhoneBox.phonebox = copy.deepcopy(EMPTY), "0.13.7"
+        FakePhoneBox.settings = copy.deepcopy(EMPTY)
+        FakePhoneBox.phonebox_version = "0.13.7"
         self.server = http.server.HTTPServer(("127.0.0.1", 0), FakePhoneBox)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.home = tempfile.TemporaryDirectory()
         self.base = os.path.join(self.home.name, "Library/Application Support/PhoneBox")
         self.scripts = os.path.join(self.base, "scripts")
+        self.words_file = os.path.join(self.scripts, "claude-voice-words.json")
         os.makedirs(self.base)
         with open(os.path.join(self.base, "running-port"), "w") as f:
             f.write(str(self.server.server_port))
@@ -56,25 +65,26 @@ class Install(unittest.TestCase):
         self.home.cleanup()
 
     def run_installer(self, *args):
-        return subprocess.run(["/usr/bin/python3", os.path.join(ROOT, "install-claude-phonebox-voice"), *args], capture_output=True, text=True,
-                              env=dict(os.environ, HOME=self.home.name))
+        return subprocess.run(
+            ["/usr/bin/python3", os.path.join(ROOT, "install-claude-phonebox-voice"), *args],
+            capture_output=True,
+            text=True,
+            env=dict(os.environ, HOME=self.home.name),
+        )
 
     def install(self, *args):
-        r = self.run_installer(*args)
-        self.assertEqual(r.returncode, 0, r.stderr)
+        result = self.run_installer(*args)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
-    def page(self, pid):
-        return next(p for p in FakePhoneBox.settings["pages"] if p["id"] == pid)
-
-    def words(self):
-        return os.path.join(self.scripts, "claude-voice-words.json")
+    def page(self, page_id):
+        return next(page for page in FakePhoneBox.settings["pages"] if page["id"] == page_id)
 
     def test_refuses_untested_phonebox(self):
         for version in ("0.12.9", "0.14.0", "0.130.0"):
-            FakePhoneBox.phonebox = version
-            r = self.run_installer("--lang", "en")
-            self.assertNotEqual(r.returncode, 0)
-            self.assertIn(version, r.stderr)
+            FakePhoneBox.phonebox_version = version
+            result = self.run_installer("--lang", "en")
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(version, result.stderr)
             self.assertEqual(FakePhoneBox.settings, EMPTY)
             self.assertFalse(os.path.exists(self.scripts))
         self.install("--lang", "en", "--any-version")
@@ -86,20 +96,21 @@ class Install(unittest.TestCase):
         self.assertEqual(self.page("voice")["title"], "Claude Voice")
         self.assertNotIn("{{", json.dumps(FakePhoneBox.settings))
         first = copy.deepcopy(FakePhoneBox.settings)
-        self.install()
+        self.install()  # an update without changes
         self.assertEqual(FakePhoneBox.settings, first)
 
         # The user's layout, names and words survive an update and a language change
         self.page("voice")["widgets"][0]["w"] = 6
         self.page("claude")["title"] = "My page"
-        with open(self.words(), "w") as f:
+        self.page("voice")["title"] = "Claude Sprache"  # a default name of an earlier version
+        with open(self.words_file, "w") as f:
             json.dump({"wake": ["computer"]}, f)
         self.install("--lang", "ja")
         self.assertEqual(self.page("voice")["title"], "Claude 音声")
         self.assertEqual(self.page("voice")["widgets"][0]["w"], 6)
         self.assertEqual(self.page("claude")["title"], "My page")
         self.install("--lang", "en")
-        with open(self.words()) as f:
+        with open(self.words_file) as f:
             words = json.load(f)
         self.assertEqual(words["wake"], ["computer"])
         self.assertIn("corrections", words)  # settings missing from an older file are filled in
@@ -108,13 +119,52 @@ class Install(unittest.TestCase):
         self.assertEqual(FakePhoneBox.settings, EMPTY)
         self.assertEqual(os.listdir(self.scripts), [])
 
+    def test_broken_words_file_stops_before_any_change(self):
+        self.install("--lang", "en")
+        before = copy.deepcopy(FakePhoneBox.settings)
+        with open(self.words_file + ".ja", "w") as f:
+            f.write("{ broken")
+        for _ in range(2):
+            result = self.run_installer("--lang", "ja")
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(self.words_file + ".ja", result.stderr)
+        self.assertEqual(FakePhoneBox.settings, before)
+        with open(self.words_file) as f:
+            self.assertEqual(json.load(f)["wake"][0], "hey Claude")
+        with open(self.words_file + ".ja") as f:
+            self.assertEqual(f.read(), "{ broken")
+
+    def test_page_without_the_chat_widget_is_still_ours(self):
+        self.install("--lang", "en")
+        voice = self.page("voice")
+        voice["widgets"] = [widget for widget in voice["widgets"] if widget["id"] != "chat"]
+        self.install()
+        self.install("--uninstall")
+        self.assertEqual(FakePhoneBox.settings, EMPTY)
+
+    def test_stops_the_running_sync_script(self):
+        self.install("--lang", "en")
+        script = os.path.join(self.scripts, "claude-chat-sync.py")
+        for option in ("--lang=en", "--uninstall"):
+            with open(script, "w") as f:
+                f.write("import time\ntime.sleep(60)\n")
+            process = subprocess.Popen(["/usr/bin/python3", script])
+            time.sleep(1)  # until it has started
+            self.install(option)
+            self.assertNotEqual(process.wait(timeout=5), 0)
+
     def test_keeps_unrelated_page_with_same_id(self):
         FakePhoneBox.settings["pages"].append({"id": "voice", "title": "Mine", "widgets": []})
         before = copy.deepcopy(FakePhoneBox.settings)
         self.assertNotEqual(self.run_installer("--lang", "en").returncode, 0)
-        r = subprocess.run([os.path.join(ROOT, "uninstall-claude-phonebox-voice")], cwd="/", env=dict(os.environ, HOME=self.home.name))
-        self.assertEqual(r.returncode, 0)
+        result = subprocess.run(
+            [os.path.join(ROOT, "uninstall-claude-phonebox-voice")],
+            cwd="/",
+            env=dict(os.environ, HOME=self.home.name),
+        )
+        self.assertEqual(result.returncode, 0)
         self.assertEqual(FakePhoneBox.settings, before)
 
 
-unittest.main()
+if __name__ == "__main__":
+    unittest.main()
