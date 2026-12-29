@@ -78,6 +78,22 @@ class Send(unittest.TestCase):
         self.write("after", EMPTY_BOX)
         self.assertEqual(self.send("long text"), (0, ["long text", ""], True))
 
+    def test_message_that_starts_with_a_number(self):
+        line = "\u2500" * 4
+        self.write("next", line + "\n\u276f 1. fix the login bug\n" + line)
+        self.write("after", EMPTY_BOX)
+        text = "1. fix the login bug"
+        self.assertEqual(self.send(text), (0, [text, ""], True))
+
+    def test_does_not_mistake_an_answer_for_the_message(self):
+        for question in (QUESTION, "Run this command?\n  1. Yes\n\u276f 2. No\n"):
+            text = "1. Yes" if question == QUESTION else "2. No"
+            with self.subTest(text):
+                self.write("typed", "")
+                self.write("screen", EMPTY_BOX)
+                self.write("next", question)
+                self.assertEqual(self.send(text), (0, [text], True))
+
     def test_reports_a_paste_that_stays(self):
         self.write("next", "\u276f [Pasted text #1]")
         self.assertEqual(self.send("long text"), (9, ["long text", "", "", ""], False))

@@ -74,16 +74,28 @@ end run
 APPLESCRIPT
 }
 
-# True if the last prompt mark on the screen points at a numbered answer, as in "1. Yes"
+# True if the last prompt mark on the screen points at a numbered answer, as in "1. Yes".
+# The text itself may start with a number too: with $1, it does not count unless there are other answers next to it
 asks_question() {
   read_tab | /usr/bin/python3 -c '
 import re
 import sys
 
 screen = sys.stdin.buffer.read().decode("utf-8", "replace")
-_, mark, after = screen.rpartition("\u276f")
-sys.exit(0 if mark and re.match(r"\s*\d+\.\s", after) else 1)
-'
+before, mark, after = screen.rpartition("\u276f")
+number = re.match(r"\s*(\d+)\.\s", after)
+if not mark or not number:
+    sys.exit(1)
+
+typed = "".join(sys.argv[1].split())[:20]
+if typed and "".join(after.split()).startswith(typed):
+    border = "[\u2500\u2570\u256d]{3}"
+    nearby = re.split(border, before)[-1] + "\n" + re.split(border, after)[0]
+    others = re.findall(r"^\W*(\d+)\.\s", nearby, re.M)
+    next_to_it = {int(number[1]) - 1, int(number[1]) + 1}
+    sys.exit(0 if next_to_it & {int(other) for other in others} else 1)
+sys.exit(0)
+' "$1"
 }
 
 # True if the text is still in the input box, which is what follows the last prompt mark on the screen.
@@ -119,7 +131,7 @@ type_text "$text" || exit 7
 # Claude treats long text as a paste and does not submit it. Press Return again until it is gone
 for presses_left in 3 2 1 0; do
   sleep 0.5
-  asks_question && break
+  asks_question "$text" && break
   unsent || break
   [ "$presses_left" -gt 0 ] || exit 9
   type_text "" || exit 7
