@@ -13,6 +13,7 @@
 #   6  Claude is suspended
 #   7  Terminal did not take the text
 #   8  Claude shows a question, and Return would accept the highlighted answer
+#   9  the text is still in the input box
 text_file="$(dirname "$0")/.claude-voice-text"
 pid=$1
 
@@ -89,10 +90,13 @@ sys.exit(0 if mark and re.match(r"\s*\d+\.\s", after) else 1)
 # Spaces are ignored because the box wraps long lines
 unsent() {
   read_tab | /usr/bin/python3 -c '
+import re
 import sys
 
 screen = sys.stdin.buffer.read().decode("utf-8", "replace")
-input_box = "".join(screen.rsplit("\u276f", 1)[-1].split())
+after_prompt = screen.rsplit("\u276f", 1)[-1]
+above_border = re.split("[\u2500\u2570]{3}", after_prompt)[0]  # hints below the box are not part of it
+input_box = "".join(above_border.split())
 end_of_text = "".join(sys.argv[1].split())[-8:]
 still_there = end_of_text in input_box or "[Pastedtext" in input_box
 sys.exit(0 if still_there else 1)
@@ -113,10 +117,11 @@ esac
 type_text "$text" || exit 7
 
 # Claude treats long text as a paste and does not submit it. Press Return again until it is gone
-for _ in 1 2 3; do
+for presses_left in 3 2 1 0; do
   sleep 0.5
   asks_question && break
   unsent || break
+  [ "$presses_left" -gt 0 ] || exit 9
   type_text "" || exit 7
 done
 

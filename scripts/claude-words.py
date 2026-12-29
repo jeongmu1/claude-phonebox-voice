@@ -143,11 +143,12 @@ def main():
     else:
         change_in_windows(words, lang["words"], text)
 
+    # The file may have changed while the windows were open, so replace only these words
+    words = dict(read_json(WORDS), **{key: words[key] for key in KEYS.values()})
     wrong = problem(words, text)
     if wrong:
         sys.exit(wrong)
-    # The file may have changed while the windows were open, so replace only these words
-    save(dict(read_json(WORDS), **{key: words[key] for key in KEYS.values()}))
+    save(words)
 
 
 if __name__ == "__main__":

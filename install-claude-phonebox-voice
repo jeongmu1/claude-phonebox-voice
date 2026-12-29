@@ -51,6 +51,7 @@ STATE = [
     "claude-voice-learned.json",
     ".claude-chat-sync.lock",
     BUILT,
+    WORDS + ".unknown",  # see save_language()
     # Left behind if a script is stopped while saving
     WORDS + ".new",
     LANG + ".new",
@@ -345,7 +346,8 @@ def copy_scripts():
 
 def stop_sync():
     """Stop the running sync script. The chat page starts the new one within a minute."""
-    script = re.escape(os.path.join(DEST, "claude-chat-sync.py"))
+    # Not only the path, or a program that shows the file would be stopped too
+    script = "[Pp]ython[0-9.]* " + re.escape(os.path.join(DEST, "claude-chat-sync.py")) + "( --voice)?$"
     subprocess.run(["/usr/bin/pkill", "-f", script])
 
 
@@ -367,8 +369,11 @@ def save_language(lang, old_code):
     words = os.path.join(DEST, WORDS)
     if old_code and old_code != code and os.path.exists(words):
         os.replace(words, words + "." + old_code)
+    stored = words + "." + code
+    if old_code is None and os.path.exists(words) and os.path.exists(stored):
+        # The language file is lost, so the current words belong to some other language. Keep them too
+        os.replace(words, words + ".unknown")
     if not os.path.exists(words):
-        stored = words + "." + code
         if os.path.exists(stored):
             os.replace(stored, words)
         else:

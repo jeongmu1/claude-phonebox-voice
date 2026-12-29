@@ -23,7 +23,8 @@ OSASCRIPT = """#!/bin/sh
 cat > /dev/null
 if [ $# -eq 3 ]; then
   echo "$3" >> "$HERE/typed"
-  [ -f "$HERE/next" ] && mv "$HERE/next" "$HERE/screen"
+  [ -f "$HERE/next" ] && mv "$HERE/next" "$HERE/screen" && exit 0
+  [ -f "$HERE/after" ] && mv "$HERE/after" "$HERE/screen"
   exit 0
 fi
 cat "$HERE/screen"
@@ -72,9 +73,18 @@ class Send(unittest.TestCase):
         self.assertEqual(self.send("run the tests"), (0, ["run the tests"], True))
 
     def test_presses_return_again_for_a_paste(self):
+        # Typing the text shows it as a paste, and the first extra Return sends it
         self.write("next", "\u276f [Pasted text #1]")
-        code, typed, sent = self.send("long text")
-        self.assertEqual((code, typed, sent), (0, ["long text", "", "", ""], True))
+        self.write("after", EMPTY_BOX)
+        self.assertEqual(self.send("long text"), (0, ["long text", ""], True))
+
+    def test_reports_a_paste_that_stays(self):
+        self.write("next", "\u276f [Pasted text #1]")
+        self.assertEqual(self.send("long text"), (9, ["long text", "", "", ""], False))
+
+    def test_ignores_hints_below_the_input_box(self):
+        self.write("screen", "\u2500\u2500\u2500\u2500\n\u276f \n\u2500\u2500\u2500\u2500\n  auto mode on")
+        self.assertEqual(self.send("turn auto mode on"), (0, ["turn auto mode on"], True))
 
     def test_removes_control_characters(self):
         self.assertEqual(self.send("a\x1b\r\nb\x03"), (0, ["ab"], True))

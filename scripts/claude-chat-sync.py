@@ -133,8 +133,9 @@ SECRET_NAME = (
     "密码|令牌|验证码"
     ")"
 )
-IS = r"(?:=|:|：|\||은|는|이|가|は|是|\b(?:is|es|est|ist|é)\b)\s*:?"  # "|" is the next cell of a table
-MARKS = r"[\s\"'`*_|]*"  # quotes and Markdown around the name and the value
+IS = r"(?:=|:|：|\||은|는|이|가|は|是|\b(?:is|es|est|ist|é)\b)(?:\s{0,3}:)?"  # "|" is the next cell of a table
+# Quotes and Markdown around the name and the value. Limited, or long runs of spaces would take minutes
+MARKS = r"[\s\"'`*_|]{0,10}"
 HAS_DIGIT_OR_SYMBOL = r"(?=[^\s\"'`]*[\d!@#$%^&*])"  # so that "the password is wrong" stays readable
 NAMED_SECRET = (
     r"(?i)("  # the name is kept, only the value is hidden
@@ -146,7 +147,7 @@ NAMED_SECRET = (
     + HAS_DIGIT_OR_SYMBOL
     + r"[^\s\"'`,]{4,}"
 )
-SECRET_OPTION = r"(?i)(--?" + SECRET_NAME + r"[\s=]+[\"']?)" + HAS_DIGIT_OR_SYMBOL + r"[^\s\"'`]{4,}"
+SECRET_OPTION = r"(?i)(--?" + SECRET_NAME + r"[\s=]{1,5}[\"']?)" + HAS_DIGIT_OR_SYMBOL + r"[^\s\"'`]{4,}"
 
 # (what to find, what to put there), applied in this order
 SECRETS = [

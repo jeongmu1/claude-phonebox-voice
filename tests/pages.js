@@ -236,9 +236,9 @@ async function checkTouch(name, page) {
   check(name, log.scrollTop === 540, 'does not scroll by touch');
   tabs()[1].click();
   tabs()[0].click();
-  feed(page, 'listen', '', MESSAGES + 1);
+  feed(page, 'listen', '', MESSAGES + 2);
   await wait(50);
-  check(name, log.querySelectorAll('.row').length === MESSAGES + 1, 'stays frozen after a switch');
+  check(name, log.querySelectorAll('.row').length === MESSAGES + 2, 'stays frozen after a switch');
 }
 
 // PhoneBox may leave out a session for a moment

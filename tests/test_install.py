@@ -134,6 +134,19 @@ class Install(unittest.TestCase):
         with open(self.words_file + ".ja") as f:
             self.assertEqual(f.read(), "{ broken")
 
+    def test_broken_language_file_loses_no_words(self):
+        self.install("--lang", "ja")
+        self.install("--lang", "en")
+        for name, wake in (("", "computer"), (".ja", "コンピューター")):
+            with open(self.words_file + name, "w") as f:
+                json.dump({"wake": [wake]}, f)
+        with open(os.path.join(self.scripts, "claude-lang.json"), "w") as f:
+            f.write("{ broken")
+        self.install("--lang", "ja")
+        for name, wake in (("", "コンピューター"), (".unknown", "computer")):
+            with open(self.words_file + name) as f:
+                self.assertEqual(json.load(f)["wake"], [wake])
+
     def test_page_without_the_chat_widget_is_still_ours(self):
         self.install("--lang", "en")
         voice = self.page("voice")
@@ -149,9 +162,13 @@ class Install(unittest.TestCase):
             with open(script, "w") as f:
                 f.write("import time\ntime.sleep(60)\n")
             process = subprocess.Popen(["/usr/bin/python3", script])
+            viewer = subprocess.Popen(["/usr/bin/tail", "-f", script], stdout=subprocess.DEVNULL)
+            self.addCleanup(viewer.wait)
+            self.addCleanup(viewer.kill)
             time.sleep(1)  # until it has started
             self.install(option)
             self.assertNotEqual(process.wait(timeout=5), 0)
+            self.assertIsNone(viewer.poll())
 
     def test_keeps_unrelated_page_with_same_id(self):
         FakePhoneBox.settings["pages"].append({"id": "voice", "title": "Mine", "widgets": []})

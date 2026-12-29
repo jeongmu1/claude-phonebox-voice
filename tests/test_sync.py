@@ -8,6 +8,7 @@ import json
 import os
 import shutil
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -29,8 +30,8 @@ def load_sync(home):
     return sync
 
 
-def user(text, time="1"):
-    return {"type": "user", "timestamp": time, "message": {"content": text}}
+def user(text, timestamp="1"):
+    return {"type": "user", "timestamp": timestamp, "message": {"content": text}}
 
 
 def claude(*blocks):
@@ -110,6 +111,12 @@ class Mask(SyncTest):
         ):
             with self.subTest(original):
                 self.assertEqual(self.sync.mask(original), masked)
+
+    def test_is_fast_with_long_runs_of_spaces(self):
+        start = time.time()
+        for name in ("password:", "password is", "--password"):
+            self.sync.mask(name + " " * 50000 + "unknown")
+        self.assertLess(time.time() - start, 1)
 
     def test_keeps_other_text(self):
         for original in (
@@ -259,15 +266,15 @@ class Loop(SyncTest):
     def setUp(self):
         super().setUp()
         self.calls = []
+        self.session_ids = [SESSION]
         self.voice_state = "listen"
         self.sync.call = self.fake_call
         self.chat_sync = self.sync.ChatSync()
 
     def fake_call(self, path, body=None):
         if path == "/work":
-            return {
-                "sessions": [{"tool": "claude", "id": "claude:" + SESSION}, {"tool": "other", "id": "x:1"}]
-            }
+            running = [{"tool": "claude", "id": "claude:" + session_id} for session_id in self.session_ids]
+            return {"sessions": running + [{"tool": "other", "id": "x:1"}]}
         if path == "/push":
             return {"items": {"claude-voice": {"data": {"state": self.voice_state}}}}
         if path == "/phones":
@@ -299,8 +306,18 @@ class Loop(SyncTest):
         self.sync.to_bytes(self.calls[0][1])
         os.remove(self.log_path)
         self.assertEqual(self.calls_at(1015)[-1], "/push/claude-chat?ttl=60")
-        with mock.patch.object(self.chat_sync, "read_log", side_effect=ValueError):
-            self.assertEqual(self.calls_at(1030), ["/push/claude-chat?ttl=60"])
+
+    def test_a_broken_session_does_not_stop_the_next(self):
+        read_log = self.chat_sync.read_log
+
+        def fail_for_first(session_id):
+            if session_id == "first":
+                raise ValueError
+            read_log(session_id)
+
+        self.session_ids = ["first", SESSION]
+        with mock.patch.object(self.chat_sync, "read_log", fail_for_first):
+            self.assertIn("/push/claude-chat-%s?ttl=120" % SESSION, self.calls_at(1000))
 
     def test_reads_new_answers_aloud(self):
         open(self.sync.VOICE_ON, "w").close()
