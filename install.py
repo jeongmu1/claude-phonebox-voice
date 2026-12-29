@@ -25,7 +25,7 @@ BASE = os.path.expanduser("~/Library/Application Support/PhoneBox")
 DEST = os.path.join(BASE, "scripts")
 WORDS, LANG = "claude-voice-words.json", "claude-lang.json"
 SCRIPTS = ["claude-chat-sync.py", "claude-front.sh", "claude-target.sh", "claude-send.sh", "claude-listen.sh"]
-STATE = [".claude-voice-target", ".claude-voice-text", ".claude-voice-on", ".claude-chat-sync.lock"]
+STATE = [".claude-voice-target", ".claude-voice-text", ".claude-voice-on", ".claude-voice-log", ".claude-chat-sync.lock"]
 
 
 def read(*path):

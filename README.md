@@ -58,7 +58,7 @@ Change the words in `~/Library/Application Support/PhoneBox/scripts/claude-voice
 | | |
 |---|---|
 | Reads | Claude Code session logs in `~/.claude/projects`, PhoneBox's session list and settings, and the microphone while listening is on |
-| Stores | Its scripts, your wake words, the chosen session and, for a moment, the message being sent, all in PhoneBox's `scripts` folder. Settings backups go in the PhoneBox folder. |
+| Stores | Its scripts, your wake words, the chosen session and, for a moment, the message being sent, plus a short log of when listening was interrupted (never what was said), all in PhoneBox's `scripts` folder. Settings backups go in the PhoneBox folder. |
 | Sends | Nothing outside your Mac, except chat text and status to your paired phone through PhoneBox. What you say goes to Claude Code, which works as usual. |
 
 ## Security
