@@ -127,20 +127,30 @@ struct Dictation {
         var text = result
         // The recognizer can repeat a part right after finishing it. That part is already in committed
         let justFinished = !finished.isEmpty && now.timeIntervalSince(finishedAt) < 1.5
-        if justFinished, repeatsFinished(text) {
-            text = String(text.dropFirst(finished.count)).trimmingCharacters(in: marks)
+        if justFinished, text.hasPrefix(finished) {
+            if !continuesLastWord(text) {
+                text = String(text.dropFirst(finished.count)).trimmingCharacters(in: marks)
+            } else if isMoreThanOneWord(finished) {
+                // "run the test" became "run the tests", so the new text replaces the finished part
+                if committed.hasSuffix(finished + " ") { committed.removeLast(finished.count + 1) }
+                finished = ""
+            }
+            // Otherwise it is a new word that begins like the finished one: "add" is not repeated in "address"
         }
         guard !text.isEmpty else { return }
         if startsOver(text) { commit() }
         current = text
     }
 
-    private func repeatsFinished(_ text: String) -> Bool {
-        guard text.hasPrefix(finished) else { return false }
-        // "add" is not repeated in "address"
+    /// The text begins with the finished part, but its last word is longer now
+    private func continuesLastWord(_ text: String) -> Bool {
         let next = text.dropFirst(finished.count).first
         let goesOn = next.map { $0.isLetter || $0.isNumber } ?? false
-        return !(goesOn && hasSpaces)
+        return goesOn && hasSpaces
+    }
+
+    private func isMoreThanOneWord(_ text: String) -> Bool {
+        text.contains { $0.isWhitespace } || find(wake, in: text) != nil
     }
 
     /// Much shorter text means a new start. The same beginning means the recognizer rewrote the text,

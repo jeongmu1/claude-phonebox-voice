@@ -126,6 +126,14 @@ class Languages(unittest.TestCase):
             ["hey claude run the tests and the linter", "fix it", "fix it over and out"],
             "send|run the tests and the linter fix it",
         )
+        # It adds letters to the last word of a finished part
+        check(["hey claude run the test#", "hey claude run the tests over and out"], "send|run the tests")
+        check(
+            ["hey claude fix it#", "run the test#", "run the tests", "run the tests now over and out"],
+            "send|fix it run the tests now",
+        )
+        korean = ["클로드 테스트 결과#", "클로드 테스트 결과를 보여 줘 오버"]
+        self.assertEqual(self.parse("ko", load("ko")["words"], "|".join(korean)), "send|테스트 결과를 보여 줘")
         # A new word begins like the finished part
         check(["hey claude#", "add#", "address the bug over and out"], "send|add address the bug")
 
