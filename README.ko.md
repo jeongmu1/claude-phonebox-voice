@@ -2,7 +2,7 @@
 
 [English](README.md) | **한국어** | [日本語](README.ja.md)
 
-안 쓰는 폰을 Claude Code 전용 화면으로 만들고, 말로 지시하는 PhoneBox 확장입니다.
+안 쓰는 폰을 Claude Code 전용 화면으로 만들고, 말로 지시하는 [PhoneBox](https://github.com/ersinkoc/phonebox) 확장입니다.
 
 > "클로드, 테스트 돌리고 실패한 것만 고쳐 줘, 오버"
 
@@ -16,7 +16,7 @@ PhoneBox, Anthropic과 관련 없는 개인 프로젝트입니다.
 
 - 사용할 언어의 기기 내 음성 인식을 지원하는 Mac (이전 macOS와 Intel Mac은 확인하지 않음)
 - 기본 터미널 앱에서 실행한 Claude Code. iTerm2와 tmux 안의 세션은 지원하지 않습니다.
-- 맥과 폰에 설치해 연결한 PhoneBox
+- 맥과 폰에 설치해 연결한 [PhoneBox](https://github.com/ersinkoc/phonebox)
 - Xcode Command Line Tools (`xcode-select --install`)
 
 ## 설치
@@ -53,6 +53,14 @@ PhoneBox를 켠 상태에서 이 폴더로 이동해 실행합니다.
 
 호출어와 끝말은 `~/Library/Application Support/PhoneBox/scripts/claude-voice-words.json`에서 바꾼 뒤 듣기를 껐다 켭니다. 말하는 동안 음량을 줄이지 않으려면 `"lower_music": false`로 둡니다.
 
+## 읽고, 저장하고, 보내는 것
+
+| | |
+|---|---|
+| 읽기 | `~/.claude/projects`의 Claude Code 세션 기록, PhoneBox의 세션 목록과 설정, 듣기가 켜져 있는 동안의 마이크 |
+| 저장 | 스크립트, 호출어, 고른 세션, 전송 중인 말(잠깐)을 PhoneBox의 `scripts` 폴더에 저장. 설정 백업은 PhoneBox 폴더에 저장 |
+| 전송 | PhoneBox를 통해 연결된 폰으로 대화와 상태를 보내는 것 외에는 맥 밖으로 보내지 않음. 말한 내용은 Claude Code에 입력되며, 이후는 Claude Code의 평소 동작과 같음 |
+
 ## 보안
 
 - 음성 인식은 맥 안에서만 합니다. 호출어 이전의 말은 저장하거나 보내지 않습니다.
@@ -66,6 +74,10 @@ PhoneBox를 켠 상태에서 이 폴더로 이동해 실행합니다.
 1. `lang/en.json`을 `lang/de.json`처럼 언어 코드 이름으로 복사합니다.
 2. 문구를 번역하고 `lang`, `locale`, 호출어, `switch` 패턴을 바꿉니다. `switch`의 첫 번째 그룹은 세션 이름이어야 합니다.
 3. `tests/test_languages.py`에 예문을 추가하고 `/usr/bin/python3 tests/test_languages.py`를 실행합니다.
+
+## 기여
+
+[CONTRIBUTING.md](CONTRIBUTING.md)를 참고하세요. 보안 문제는 [SECURITY.md](SECURITY.md)에 적힌 방법으로 알려 주세요.
 
 ## 라이선스
 

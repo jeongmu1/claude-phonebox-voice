@@ -2,7 +2,7 @@
 
 [English](README.md) | [한국어](README.ko.md) | **日本語**
 
-使っていないスマホをClaude Code専用の画面にして、声で指示できるPhoneBox用アドオンです。
+使っていないスマホをClaude Code専用の画面にして、声で指示できる[PhoneBox](https://github.com/ersinkoc/phonebox)用アドオンです。
 
 > 「クロード、テストを実行して、失敗したものだけ直して、オーバー」
 
@@ -16,7 +16,7 @@ PhoneBox、Anthropicとは関係のない個人プロジェクトです。
 
 - 使用する言語のデバイス上の音声認識に対応したMac (以前のmacOSとIntel Macでは未確認)
 - 標準のターミナルアプリで実行しているClaude Code。iTerm2とtmux内のセッションには対応していません。
-- Macとスマホの両方にインストールして接続したPhoneBox
+- Macとスマホの両方にインストールして接続した[PhoneBox](https://github.com/ersinkoc/phonebox)
 - Xcode Command Line Tools (`xcode-select --install`)
 
 ## インストール
@@ -53,6 +53,14 @@ PhoneBoxを起動した状態で、このフォルダに移動して実行しま
 
 言葉は`~/Library/Application Support/PhoneBox/scripts/claude-voice-words.json`で変更し、音声待機を一度オフにしてからオンにします。話している間に音量を下げたくない場合は`"lower_music": false`にします。
 
+## 読み取り、保存、送信する内容
+
+| | |
+|---|---|
+| 読み取り | `~/.claude/projects`のClaude Codeセッション記録、PhoneBoxのセッション一覧と設定、音声待機がオンの間のマイク |
+| 保存 | スクリプト、呼びかけの言葉、選んだセッション、送信中のメッセージ(一時的)をPhoneBoxの`scripts`フォルダに保存。設定のバックアップはPhoneBoxのフォルダに保存 |
+| 送信 | PhoneBox経由でペアリング済みのスマホに会話と状態を送る以外、Macの外には送信しません。話した内容はClaude Codeに入力され、その後はClaude Codeの通常の動作と同じです |
+
 ## セキュリティ
 
 - 音声認識はMac上でのみ行います。呼びかけより前の発話は保存も送信もしません。
@@ -66,6 +74,10 @@ PhoneBoxを起動した状態で、このフォルダに移動して実行しま
 1. `lang/en.json`を`lang/de.json`のように言語コードの名前でコピーします。
 2. 文言を翻訳し、`lang`、`locale`、呼びかけの言葉、`switch`パターンを変更します。`switch`の最初のグループがセッション名になるようにします。
 3. `tests/test_languages.py`に例文を追加し、`/usr/bin/python3 tests/test_languages.py`を実行します。
+
+## コントリビューション
+
+[CONTRIBUTING.md](CONTRIBUTING.md)をご覧ください。セキュリティの問題は[SECURITY.md](SECURITY.md)の方法で報告してください。
 
 ## ライセンス
 

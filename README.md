@@ -2,7 +2,7 @@
 
 **English** | [한국어](README.ko.md) | [日本語](README.ja.md)
 
-Turn a spare phone into a Claude Code screen you can talk to. An add-on for PhoneBox.
+Turn a spare phone into a Claude Code screen you can talk to. An add-on for [PhoneBox](https://github.com/ersinkoc/phonebox).
 
 > "Hey Claude, run the tests and fix what fails, over and out."
 
@@ -16,7 +16,7 @@ This is a personal project, not affiliated with PhoneBox or Anthropic.
 
 - A Mac that supports on-device speech recognition for your language (older macOS versions and Intel Macs are untested)
 - Claude Code running in the built-in Terminal app. iTerm2 and sessions inside tmux are not supported.
-- PhoneBox installed and connected on both the Mac and the phone
+- [PhoneBox](https://github.com/ersinkoc/phonebox) installed and connected on both the Mac and the phone
 - Xcode Command Line Tools (`xcode-select --install`)
 
 ## Install
@@ -53,6 +53,14 @@ To uninstall:
 
 Change the words in `~/Library/Application Support/PhoneBox/scripts/claude-voice-words.json`, then turn listening off and on. Set `"lower_music": false` to keep the volume unchanged while you speak.
 
+## What it reads, stores and sends
+
+| | |
+|---|---|
+| Reads | Claude Code session logs in `~/.claude/projects`, PhoneBox's session list and settings, and the microphone while listening is on |
+| Stores | Its scripts, your wake words, the chosen session and, for a moment, the message being sent, all in PhoneBox's `scripts` folder. Settings backups go in the PhoneBox folder. |
+| Sends | Nothing outside your Mac, except chat text and status to your paired phone through PhoneBox. What you say goes to Claude Code, which works as usual. |
+
 ## Security
 
 - Speech is recognized on the Mac only. Anything said before the wake word is not stored or sent.
@@ -66,6 +74,10 @@ Change the words in `~/Library/Application Support/PhoneBox/scripts/claude-voice
 1. Copy `lang/en.json` to a new file named with the language code, such as `lang/de.json`.
 2. Translate the text, and set `lang`, `locale`, the wake words and the `switch` pattern. The first group in `switch` must capture the session name.
 3. Add sample phrases to `tests/test_languages.py` and run `/usr/bin/python3 tests/test_languages.py`.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
