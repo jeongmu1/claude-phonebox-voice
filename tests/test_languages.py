@@ -12,7 +12,8 @@ CASES = {
     "ko": [("클로드 테스트 돌려 줘 오버", "send|테스트 돌려 줘"), ("클로드야 커밋해 줘 전송.", "send|커밋해 줘"),
            ("클로드 프로젝트 세션으로 바꿔 줘 오버", "switch|프로젝트"), ("클로드 다음 세션으로 오버", "switch|다음"),
            ("클로드 이건 취소 음성취소", "cancel"), ("클로드 테스트 음성 종료", "send|테스트"),
-           ("클로드 게임오버", "capture|게임오버"), ("오늘 날씨 좋다 오버", "none")],
+           ("클로드 게임오버", "capture|게임오버"), ("클로드 대책 세워 봐 오바", "send|대책 세워 봐"),
+           ("오늘 날씨 좋다 오버", "none")],
     "en": [("Hey Claude, run the tests. Over and out.", "send|run the tests"), ("hey cloud fix the login bug end message", "send|fix the login bug"),
            ("Hey Claude switch to the backend session over and out", "switch|backend"), ("Hey Claude go to next session over and out", "switch|next"),
            ("Hey Claude never mind cancel message", "cancel"), ("Hey Claude let's start over", "capture|let's start over"),
@@ -72,6 +73,16 @@ class Languages(unittest.TestCase):
             for said, want in cases:
                 with self.subTest(said):
                     self.assertEqual(self.parse(code, load(code)["words"], said), want)
+
+    def test_recognizer_results(self):
+        for said, want in [
+            ("hey claude run|hey claude run the tests#|hey claude run the tests|over and out", "send|run the tests"),  # repeats a finished part
+            ("hey claude run the tests#|over and out#|over and out", "send|run the tests"),
+            ("hey claude add one hundred twenty three thousand four hundred fifty six|hey claude add 123456 over and out", "send|add 123456"),
+            ("hey claude run the tests and the linter|fix it|fix it over and out", "send|run the tests and the linter fix it"),  # starts over after a pause
+        ]:
+            with self.subTest(said):
+                self.assertEqual(self.parse("en", load("en")["words"], said), want)
 
     def test_read_aloud_does_not_wake(self):
         for code in CASES:

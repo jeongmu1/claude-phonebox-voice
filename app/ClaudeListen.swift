@@ -7,6 +7,7 @@ import Speech
 
 let base = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/PhoneBox")
 // For tests: --parse <language file> <words file> <speech>
+// Speech is split by "|" into recognizer results. A result ending in "#" is the last one before a pause
 let parsing = CommandLine.arguments.count == 5 && CommandLine.arguments[1] == "--parse"
 func load(_ url: URL) -> [String: Any] { ((try? JSONSerialization.jsonObject(with: Data(contentsOf: url))) as? [String: Any]) ?? [:] }
 let lang = load(parsing ? URL(fileURLWithPath: CommandLine.arguments[2]) : base.appendingPathComponent("scripts/claude-lang.json"))
@@ -109,6 +110,34 @@ func pick(_ name: String, from list: [Session], current: Int?) -> Session? {
 
 func find(_ p: String, in s: String) -> Range<String.Index>? { s.range(of: p, options: [.regularExpression, .caseInsensitive]) }
 
+// Joins the recognizer's partial results into one text
+struct Dictation {
+    var committed = "", current = "", capturing = false
+    private var finished = "", finishedAt = Date.distantPast
+    var all: String { committed + current }
+
+    // After a pause the recognizer drops earlier text and starts over, so keep finished parts separately
+    mutating func commit() {
+        if capturing || find(wake, in: current) != nil { committed += current + " " } else { committed = "" }
+        current = ""
+    }
+    mutating func hear(_ result: String, at now: Date = Date()) {
+        var t = result
+        // The recognizer can repeat a part right after finishing it. That part is already in committed
+        if !finished.isEmpty, now.timeIntervalSince(finishedAt) < 1.5, t.hasPrefix(finished) { t = String(t.dropFirst(finished.count)).trimmingCharacters(in: marks) }
+        guard !t.isEmpty else { return }
+        // Same beginning means the recognizer rewrote the text, for example spoken numbers into digits, not a new start
+        if t.count * 2 < current.count, !current.hasPrefix(t), t.prefix(2) != current.prefix(2) { commit() }
+        current = t
+    }
+    mutating func end(at now: Date = Date()) {
+        if !current.isEmpty { finished = current; finishedAt = now }
+        commit()
+    }
+}
+// Punctuation and spacing may still change after the end word, so compare only letters and digits
+func same(_ a: String, _ b: String) -> Bool { plain(a) == plain(b) }
+
 final class Feed {  // current recognition request, shared with the audio thread
     private let lock = NSLock()
     private var request: SFSpeechAudioBufferRecognitionRequest?
@@ -132,7 +161,7 @@ final class Listener: NSObject, NSApplicationDelegate {
     let recognizer = SFSpeechRecognizer(locale: Locale(identifier: lang["locale"] as? String ?? "en-US"))
     var task: SFSpeechRecognitionTask?
     var generation = 0, started = Date(), heard = Date(), phoneSeen = Date()
-    var committed = "", current = "", capturing = false, sending = false
+    var said = Dictation(), sending = false
     var state = "start", text = "", beat = 0, picked: [String: Any]?
 
     func applicationDidFinishLaunching(_ n: Notification) {
@@ -148,7 +177,7 @@ final class Listener: NSObject, NSApplicationDelegate {
         // Stop listening when the screen locks
         DistributedNotificationCenter.default().addObserver(forName: Notification.Name("com.apple.screenIsLocked"), object: nil, queue: .main) { _ in unduck(); exit(0) }
         Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in self.tick() }
-        NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { _ in note("audio device changed, capturing=\(self.capturing)"); self.begin() }
+        NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { _ in note("audio device changed, capturing=\(self.said.capturing)"); self.begin() }
     }
 
     func begin(tries: Int = 5) {
@@ -161,7 +190,7 @@ final class Listener: NSObject, NSApplicationDelegate {
         feed.clear()  // held audio may have the old format
         input.installTap(onBus: 0, bufferSize: 2048, format: format) { [feed] b, _ in feed.append(b) }
         do { try engine.start() } catch { return again(tries, tr("mic_fail")) }
-        if capturing { commit(); listen() } else { reset(); show("listen", "") }  // keep what was already said
+        if said.capturing { said.commit(); listen() } else { reset(); show("listen", "") }  // keep what was already said
     }
 
     // The microphone can be gone for a moment while audio devices switch
@@ -170,7 +199,7 @@ final class Listener: NSObject, NSApplicationDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.begin(tries: tries - 1) }
     }
 
-    func reset() { unduck(); committed = ""; current = ""; capturing = false; listen() }
+    func reset() { unduck(); said = Dictation(); listen() }
 
     func listen() {
         generation += 1
@@ -189,8 +218,8 @@ final class Listener: NSObject, NSApplicationDelegate {
                 if let result { self.heardText(result.bestTranscription.formattedString, ended: result.isFinal || result.speechRecognitionMetadata != nil) }
                 guard mine == self.generation else { return }
                 if error != nil || result?.isFinal == true {
-                    if let e = error as NSError? { note("recognizer restarted: \(e.domain) \(e.code), capturing=\(self.capturing)") }
-                    self.commit()
+                    if let e = error as NSError? { note("recognizer restarted: \(e.domain) \(e.code), capturing=\(self.said.capturing)") }
+                    self.said.commit()
                     self.feed.hold()
                     self.generation += 1
                     let next = self.generation
@@ -200,25 +229,17 @@ final class Listener: NSObject, NSApplicationDelegate {
         }
     }
 
-    // After a pause the recognizer drops earlier text and starts over, so keep finished parts separately
-    func commit() {
-        if capturing || find(wake, in: current) != nil { committed += current + " " } else { committed = "" }
-        current = ""
-    }
-
     func heardText(_ t: String, ended: Bool) {
-        // Same beginning means the recognizer rewrote the text, for example spoken numbers into digits, not a new start
-        if t.count * 2 < current.count, !t.isEmpty, !current.hasPrefix(t), t.prefix(2) != current.prefix(2) { commit() }
-        if !t.isEmpty { current = t; heard = Date() }
+        if !t.isEmpty { said.hear(t); heard = Date() }
         judge()
-        if ended { commit() }
+        if ended { said.end() }
     }
 
     func judge() {
         guard !sending else { return }
-        let all = committed + current
+        let all = said.all
         guard let w = find(wake, in: all) else { return }
-        if !capturing { capturing = true; chime("Tink"); DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { if self.capturing { duck() } } }
+        if !said.capturing { said.capturing = true; chime("Tink"); DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { if self.said.capturing { duck() } } }
         var body = String(all[w.upperBound...])
         if find(cancel, in: body) != nil { show("cancel", tr("canceled")); return reset() }
         let end = find(finish, in: body)
@@ -234,10 +255,9 @@ final class Listener: NSObject, NSApplicationDelegate {
     }
 
     // Send only if nothing follows the end word for 0.8 seconds
-    func waitThenSend(_ body: String, after said: String) {
-        let whole = said.trimmingCharacters(in: .whitespacesAndNewlines)
+    func waitThenSend(_ body: String, after whole: String) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-            guard self.capturing, !self.sending, (self.committed + self.current).trimmingCharacters(in: .whitespacesAndNewlines) == whole else { return }
+            guard self.said.capturing, !self.sending, same(self.said.all, whole) else { return }
             let text = body.trimmingCharacters(in: marks)
             if text.isEmpty { self.show("listen", ""); self.reset() } else { self.send(text) }
         }
@@ -316,8 +336,8 @@ final class Listener: NSObject, NSApplicationDelegate {
         ticks += 1
         if ticks % 10 == 0 { push() }
         if ["sent", "error", "cancel"].contains(state), !sending, ticks % 5 == 0, task != nil { show("listen", "") }
-        if capturing, Date().timeIntervalSince(heard) > 60 { show("cancel", tr("idle_cancel")); reset() }
-        if !capturing, !sending, Date().timeIntervalSince(started) > 50, Date().timeIntervalSince(heard) > 2, task != nil { reset() }
+        if said.capturing, Date().timeIntervalSince(heard) > 60 { show("cancel", tr("idle_cancel")); reset() }
+        if !said.capturing, !sending, Date().timeIntervalSince(started) > 50, Date().timeIntervalSince(heard) > 2, task != nil { reset() }
         if ticks % 30 == 0 {
             api("/phones", method: "GET") { code, data in
                 let list = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] ?? []
@@ -329,7 +349,13 @@ final class Listener: NSObject, NSApplicationDelegate {
 }
 
 if parsing {
-    let said = CommandLine.arguments[4]
+    var heard = Dictation()
+    for part in CommandLine.arguments[4].split(separator: "|") {
+        heard.hear(part.hasSuffix("#") ? String(part.dropLast()) : String(part))
+        if find(wake, in: heard.all) != nil { heard.capturing = true }
+        if part.hasSuffix("#") { heard.end() }
+    }
+    let said = heard.all
     guard let w = find(wake, in: said) else { print("none"); exit(0) }
     let rest = String(said[w.upperBound...])
     if find(cancel, in: rest) != nil { print("cancel"); exit(0) }
