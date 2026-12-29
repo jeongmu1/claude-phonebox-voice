@@ -1,0 +1,330 @@
+// Listens to the Mac microphone while the PhoneBox voice button is on.
+// Sends what is said between the wake word and the end word to the chosen Claude session. Words and text come from the language file.
+// Recognition runs on this Mac only. Speech before the wake word is never stored or sent.
+import AppKit
+import AVFoundation
+import Speech
+
+let base = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/PhoneBox")
+// For tests: --parse <language file> <words file> <speech>
+let parsing = CommandLine.arguments.count == 5 && CommandLine.arguments[1] == "--parse"
+func load(_ url: URL) -> [String: Any] { ((try? JSONSerialization.jsonObject(with: Data(contentsOf: url))) as? [String: Any]) ?? [:] }
+let lang = load(parsing ? URL(fileURLWithPath: CommandLine.arguments[2]) : base.appendingPathComponent("scripts/claude-lang.json"))
+let words = load(parsing ? URL(fileURLWithPath: CommandLine.arguments[3]) : base.appendingPathComponent("scripts/claude-voice-words.json"))
+func tr(_ key: String, _ args: String...) -> String {
+    var s = (lang["app"] as? [String: String])?[key] ?? key
+    for (i, a) in args.enumerated() { s = s.replacingOccurrences(of: "{\(i)}", with: a) }
+    return s
+}
+func list(_ key: String) -> [String] {
+    for l in [words[key], (lang["words"] as? [String: Any])?[key]] {
+        let l = (l as? [String] ?? []).filter { !$0.isEmpty }
+        if !l.isEmpty { return l }
+    }
+    return []
+}
+func isOn(_ key: String) -> Bool { words[key] as? Bool ?? true }
+// The recognizer may insert spaces, so allow them between letters. Latin words must not match inside longer words
+func pattern(_ l: [String]) -> String {
+    func latin(_ c: Character?) -> Bool { c.map { $0.isASCII && ($0.isLetter || $0.isNumber) } ?? false }
+    return "(?:" + l.map { w in
+        let c = w.filter { !$0.isWhitespace }
+        return (latin(c.first) ? "(?<![A-Za-z0-9])" : "") + c.map { NSRegularExpression.escapedPattern(for: String($0)) }.joined(separator: "\\s*") + (latin(c.last) ? "(?![A-Za-z0-9])" : "")
+    }.joined(separator: "|") + ")"
+}
+let marks = CharacterSet(charactersIn: " ,.!?。、！？\n")
+let wakeWords = list("wake"), lastWords = list("send_after_pause")
+let finishWords = list("send_now"), cancelWords = list("cancel")
+let wake = pattern(wakeWords) + (lang["wake_suffix"] as? String ?? ""), finish = pattern(finishWords), cancel = pattern(cancelWords)
+// Japanese has no spaces between words, so the end word may follow directly
+let last = (lang["lang"] as? String == "ja" ? "" : "(?:^|[\\s.,!?])") + pattern(lastWords) + "[\\s.,!?。、！？]*$"
+
+func api(_ path: String, _ query: [String: String] = [:], method: String = "POST", json: [String: Any]? = nil, done: ((Int, Data) -> Void)? = nil) {
+    let port = (try? String(contentsOf: base.appendingPathComponent("running-port"), encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "8765"
+    var c = URLComponents(string: "http://127.0.0.1:\(port)/api\(path)")!
+    if !query.isEmpty { c.queryItems = query.map { URLQueryItem(name: $0.key, value: $0.value) } }
+    c.percentEncodedQuery = c.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+    var r = URLRequest(url: c.url!, timeoutInterval: 30)
+    r.httpMethod = method
+    if let json { r.httpBody = try? JSONSerialization.data(withJSONObject: json); r.setValue("application/json", forHTTPHeaderField: "Content-Type") }
+    URLSession.shared.dataTask(with: r) { data, res, _ in
+        DispatchQueue.main.async { done?((res as? HTTPURLResponse)?.statusCode ?? 0, data ?? Data()) }
+    }.resume()
+}
+
+func chime(_ name: String) { if isOn("chime") { NSSound(named: name)?.play() } }
+
+// ---- Lower the output volume while taking dictation. The original value is kept in a file so it survives a crash
+let volumeFile = base.appendingPathComponent("scripts/.claude-volume")
+func volume() -> Int? { NSAppleScript(source: "output volume of (get volume settings)")?.executeAndReturnError(nil).stringValue.flatMap { Int($0) } }
+func setVolume(_ v: Int) { NSAppleScript(source: "set volume output volume \(v)")?.executeAndReturnError(nil) }
+func duck() {
+    guard isOn("lower_music"), !FileManager.default.fileExists(atPath: volumeFile.path), let v = volume(), v > 3 else { return }
+    let low = max(1, v / 4)
+    try? "\(v) \(low)".write(to: volumeFile, atomically: true, encoding: .utf8)
+    setVolume(low)
+}
+func unduck() {
+    guard let t = try? String(contentsOf: volumeFile, encoding: .utf8) else { return }
+    try? FileManager.default.removeItem(at: volumeFile)
+    let n = t.split(separator: " ").compactMap { Int($0) }
+    if n.count == 2, let now = volume(), abs(now - n[1]) <= 2 { setVolume(n[0]) }  // leave it alone if the user changed it meanwhile
+}
+
+// ---- Switch sessions by voice
+struct Session { let id: String, pid: Int, title: String, project: String }
+func sessions(_ data: Data) -> [Session] {
+    let all = ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any])?["sessions"] as? [[String: Any]] ?? []
+    return all.compactMap {
+        guard $0["tool"] as? String == "claude", let id = $0["id"] as? String, let pid = $0["pid"] as? Int else { return nil }
+        return Session(id: id, pid: pid, title: ($0["title"] ?? $0["name"]) as? String ?? "", project: $0["project"] as? String ?? "")
+    }
+}
+/// Returns "backend" for "switch to the backend session", or nil if it is not a switch command
+func switchName(_ body: String) -> String? {
+    let said = body.trimmingCharacters(in: marks)
+    guard said.count <= lang["switch_max"] as? Int ?? 30, let p = lang["switch"] as? String,
+          let m = (try? NSRegularExpression(pattern: p, options: .caseInsensitive))?.firstMatch(in: said, range: NSRange(said.startIndex..., in: said)),
+          let r = Range(m.range(at: 1), in: said) else { return nil }
+    let name = said[r].trimmingCharacters(in: marks)
+    return name.isEmpty ? nil : name
+}
+func plain(_ s: String) -> [Character] { Array(s.lowercased().filter { $0.isLetter || $0.isNumber }) }
+func pick(_ name: String, from list: [Session], current: Int?) -> Session? {
+    if (lang["next"] as? [String] ?? []).contains(name.lowercased()) {
+        guard list.count > 1 else { return nil }
+        return list[((list.firstIndex { $0.pid == current } ?? -1) + 1) % list.count]
+    }
+    let q = plain(name)
+    func pairs(_ c: [Character]) -> Set<String> { c.count < 2 ? Set(c.map { String($0) }) : Set((0..<c.count - 1).map { String(c[$0...$0 + 1]) }) }
+    let want = pairs(q)
+    guard !want.isEmpty else { return nil }
+    let scored = list.map { s -> (Session, Double) in
+        let have = q.count < 2 ? Set(plain(s.title + s.project).map { String($0) }) : pairs(plain(s.title)).union(pairs(plain(s.project)))
+        return (s, Double(want.intersection(have).count) / Double(want.count))
+    }.sorted { $0.1 > $1.1 }
+    guard let best = scored.first, best.1 >= 0.5, scored.count < 2 || scored[1].1 < best.1 else { return nil }
+    return best.0
+}
+
+func find(_ p: String, in s: String) -> Range<String.Index>? { s.range(of: p, options: [.regularExpression, .caseInsensitive]) }
+
+final class Feed {  // current recognition request, shared with the audio thread
+    private let lock = NSLock()
+    private var request: SFSpeechAudioBufferRecognitionRequest?
+    func set(_ r: SFSpeechAudioBufferRecognitionRequest?) { lock.lock(); request?.endAudio(); request = r; lock.unlock() }
+    func append(_ b: AVAudioPCMBuffer) { lock.lock(); request?.append(b); lock.unlock() }
+}
+
+final class Listener: NSObject, NSApplicationDelegate {
+    let engine = AVAudioEngine(), feed = Feed()
+    let recognizer = SFSpeechRecognizer(locale: Locale(identifier: lang["locale"] as? String ?? "en-US"))
+    var task: SFSpeechRecognitionTask?
+    var generation = 0, started = Date(), heard = Date(), phoneSeen = Date()
+    var committed = "", current = "", capturing = false, sending = false
+    var state = "start", text = "", beat = 0, picked: [String: Any]?
+
+    func applicationDidFinishLaunching(_ n: Notification) {
+        show("start", tr("perm_check"))
+        SFSpeechRecognizer.requestAuthorization { s in
+            AVCaptureDevice.requestAccess(for: .audio) { mic in
+                DispatchQueue.main.async {
+                    guard s == .authorized, mic else { return self.fail(tr("perm_need")) }
+                    self.begin()
+                }
+            }
+        }
+        // Stop listening when the screen locks
+        DistributedNotificationCenter.default().addObserver(forName: Notification.Name("com.apple.screenIsLocked"), object: nil, queue: .main) { _ in unduck(); exit(0) }
+        Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in self.tick() }
+        NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { _ in self.begin() }
+    }
+
+    func begin() {
+        guard let recognizer, recognizer.supportsOnDeviceRecognition else { return fail(tr("no_ondevice")) }
+        engine.stop()
+        let input = engine.inputNode
+        input.removeTap(onBus: 0)
+        let format = input.outputFormat(forBus: 0)
+        guard format.sampleRate > 0 else { return fail(tr("no_mic")) }
+        input.installTap(onBus: 0, bufferSize: 2048, format: format) { [feed] b, _ in feed.append(b) }
+        do { try engine.start() } catch { return fail(tr("mic_fail")) }
+        reset()
+        show("listen", "")
+    }
+
+    func reset() { unduck(); committed = ""; current = ""; capturing = false; listen() }
+
+    func listen() {
+        generation += 1
+        let mine = generation
+        task?.cancel()
+        let r = SFSpeechAudioBufferRecognitionRequest()
+        r.shouldReportPartialResults = true
+        r.requiresOnDeviceRecognition = true
+        r.taskHint = .dictation
+        r.contextualStrings = wakeWords + lastWords + finishWords + cancelWords
+        feed.set(r)
+        started = Date()
+        task = recognizer?.recognitionTask(with: r) { result, error in
+            DispatchQueue.main.async {
+                guard mine == self.generation else { return }
+                if let result { self.heardText(result.bestTranscription.formattedString, ended: result.isFinal || result.speechRecognitionMetadata != nil) }
+                guard mine == self.generation else { return }
+                if error != nil || result?.isFinal == true {
+                    self.commit()
+                    self.generation += 1
+                    let next = self.generation
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { if next == self.generation { self.listen() } }
+                }
+            }
+        }
+    }
+
+    // After a pause the recognizer drops earlier text and starts over, so keep finished parts separately
+    func commit() {
+        if capturing || find(wake, in: current) != nil { committed += current + " " } else { committed = "" }
+        current = ""
+    }
+
+    func heardText(_ t: String, ended: Bool) {
+        if t.count * 2 < current.count, !t.isEmpty, !current.hasPrefix(t) { commit() }
+        if !t.isEmpty { current = t; heard = Date() }
+        judge()
+        if ended { commit() }
+    }
+
+    func judge() {
+        guard !sending else { return }
+        let all = committed + current
+        guard let w = find(wake, in: all) else { return }
+        if !capturing { capturing = true; chime("Tink"); DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { if self.capturing { duck() } } }
+        var body = String(all[w.upperBound...])
+        if find(cancel, in: body) != nil { show("cancel", tr("canceled")); return reset() }
+        let end = find(finish, in: body)
+        if let end { body = String(body[..<end.lowerBound]) }
+        body = body.trimmingCharacters(in: marks)
+        if end == nil {
+            show("capture", body)
+            if let l = find(last, in: body) { waitThenSend(String(body[..<l.lowerBound]), after: all) }
+            return
+        }
+        if body.isEmpty { show("listen", ""); return reset() }
+        send(body)
+    }
+
+    // Send only if nothing follows the end word for 0.8 seconds
+    func waitThenSend(_ body: String, after said: String) {
+        let whole = said.trimmingCharacters(in: .whitespacesAndNewlines)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+            guard self.capturing, !self.sending, (self.committed + self.current).trimmingCharacters(in: .whitespacesAndNewlines) == whole else { return }
+            let text = body.trimmingCharacters(in: marks)
+            if text.isEmpty { self.show("listen", ""); self.reset() } else { self.send(text) }
+        }
+    }
+
+    func send(_ body: String) {
+        sending = true
+        reset()
+        let raw = (try? String(contentsOf: base.appendingPathComponent("scripts/.claude-voice-target"), encoding: .utf8)) ?? ""
+        let pid = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard Int(pid) != nil else { return sent(tr("pick_session"), ok: false) }
+        guard body.count <= 1000 else { return sent(tr("too_long"), ok: false) }
+        if let name = switchName(body) { return change(to: name, from: Int(pid)) }
+        show("sending", body)
+        // Type straight into the target session without changing the visible tab
+        let file = base.appendingPathComponent("scripts/.claude-voice-text")
+        guard FileManager.default.createFile(atPath: file.path, contents: Data(body.utf8), attributes: [.posixPermissions: 0o600]) else { return sent(tr("save_fail"), ok: false) }
+        api("/run/claude-send", ["value": pid]) { code, _ in
+            guard code == 200 else {
+                try? FileManager.default.removeItem(at: file)
+                return self.sent(tr("send_fail") + " (\(code))", ok: false)
+            }
+            self.confirm(file, body, tries: 25)
+        }
+    }
+
+    // PhoneBox returns 200 even if the script fails. The script deletes the file only on success, so check that
+    func confirm(_ file: URL, _ body: String, tries: Int) {
+        if !FileManager.default.fileExists(atPath: file.path) { return sent(body, ok: true) }
+        if tries == 0 {
+            try? FileManager.default.removeItem(at: file)
+            return sent(tr("send_fail"), ok: false)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { self.confirm(file, body, tries: tries - 1) }
+    }
+
+    func change(to name: String, from pid: Int?) {
+        show("sending", tr("searching", name))
+        api("/work", method: "GET") { _, data in
+            let list = sessions(data)
+            guard let s = pick(name, from: list, current: pid) else {
+                return self.sent(tr("not_found", name, list.map { $0.title }.joined(separator: ", ")), ok: false)
+            }
+            api("/run/claude-front", ["value": String(s.pid)]) { code, _ in  // this also stores the pid as the new target
+                guard code == 200 else { return self.sent(tr("open_fail"), ok: false) }
+                self.picked = ["id": s.id, "at": Int(Date().timeIntervalSince1970)]
+                self.sent(tr("switched", s.title), ok: true)
+            }
+        }
+    }
+
+    func sent(_ t: String, ok: Bool) {
+        sending = false
+        chime(ok ? "Pop" : "Basso")
+        show(ok ? "sent" : "error", t)
+        reset()
+    }
+
+    func fail(_ t: String) {
+        show("error", t)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { exit(1) }
+    }
+
+    func show(_ s: String, _ t: String) {
+        if s == state, t == text { return }
+        state = s; text = t; push()
+    }
+
+    func push() {
+        beat += 1
+        api("/push/claude-voice", ["ttl": "25"], json: ["state": state, "text": text, "n": beat, "pick": picked ?? NSNull()])
+    }
+
+    var ticks = 0
+    func tick() {
+        ticks += 1
+        if ticks % 10 == 0 { push() }
+        if ["sent", "error", "cancel"].contains(state), !sending, ticks % 5 == 0, task != nil { show("listen", "") }
+        if capturing, Date().timeIntervalSince(heard) > 60 { show("cancel", tr("idle_cancel")); reset() }
+        if !capturing, !sending, Date().timeIntervalSince(started) > 50, Date().timeIntervalSince(heard) > 2, task != nil { reset() }
+        if ticks % 30 == 0 {
+            api("/phones", method: "GET") { code, data in
+                let list = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] ?? []
+                if let last = list.compactMap({ $0["lastSeen"] as? Double }).max() { self.phoneSeen = max(self.phoneSeen, Date(timeIntervalSince1970: last / 1000)) }
+                if Date().timeIntervalSince(self.phoneSeen) > 300 { unduck(); exit(0) }  // stop if the phone has been gone for 5 minutes
+            }
+        }
+    }
+}
+
+if parsing {
+    let said = CommandLine.arguments[4]
+    guard let w = find(wake, in: said) else { print("none"); exit(0) }
+    let rest = String(said[w.upperBound...])
+    if find(cancel, in: rest) != nil { print("cancel"); exit(0) }
+    let now = find(finish, in: rest), body = rest.trimmingCharacters(in: marks)
+    guard let end = now ?? find(last, in: body) else { print("capture|" + body); exit(0) }
+    let text = String((now != nil ? rest : body)[..<end.lowerBound]).trimmingCharacters(in: marks)
+    print(switchName(text).map { "switch|" + $0 } ?? "send|" + text); exit(0)
+}
+unduck()  // restore the volume if the last run ended abnormally
+signal(SIGTERM, SIG_IGN)
+let term = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
+term.setEventHandler { unduck(); exit(0) }
+term.resume()
+let app = NSApplication.shared
+app.setActivationPolicy(.accessory)
+let listener = Listener()
+app.delegate = listener
+app.run()
