@@ -16,7 +16,7 @@ This is a personal project, not affiliated with PhoneBox or Anthropic.
 
 - A Mac with on-device speech recognition for your language (older macOS versions and Intel Macs are untested). If your language is not ready, add it in **System Settings > Keyboard > Dictation** and wait for the download.
 - Claude Code running in the built-in Terminal app. iTerm2 and sessions inside tmux are not supported.
-- An Android phone with PhoneBox 0.13 (see step 1). Tested with 0.13.7 on an Apple Silicon Mac
+- An Android phone with PhoneBox 0.13 (see step 1). Tested with 0.13.7 on an Apple Silicon Mac.
 - Xcode Command Line Tools (`xcode-select --install`)
 
 ## Install
@@ -62,11 +62,11 @@ To update, run this in the same folder:
 git pull && ./install-claude-phonebox-voice
 ```
 
-The installer asks no questions. It uses your Mac's language the first time and keeps it afterwards; add `--lang` to choose another: `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja` or `ko`. Your page layout and wake words are kept. The installer stops on PhoneBox versions it has not been tested with; add `--any-version` to try anyway.
+The installer asks no questions. It uses your Mac's language the first time and keeps it afterward; add `--lang` to choose another: `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja` or `ko`. Your page layout and wake words are kept. The installer stops on PhoneBox versions it has not been tested with; add `--any-version` to try anyway.
 
 Your previous PhoneBox settings are saved to `~/Library/Application Support/PhoneBox/settings-backup-*.json`. They contain personal settings, so do not share them.
 
-To remove this add-on, run this in the same folder. Turn listening off first. It deletes the add-on's pages, buttons, voice app and saved words. PhoneBox and your other pages stay.
+To remove this add-on, turn listening off first, then run this in the same folder. It deletes the add-on's pages, buttons, voice app and saved words. PhoneBox and your other pages stay.
 
 ```sh
 ./uninstall-claude-phonebox-voice
@@ -78,9 +78,11 @@ To remove this add-on, run this in the same folder. Turn listening off first. It
 |---|---|
 | "Hey Claude …" | Starts taking dictation |
 | "… over and out" or "… end message" | Sends after 0.8 seconds of silence |
-| "Cancel message" | Discards it |
+| "… cancel message" | Discards it after 0.8 seconds of silence |
 | "Hey Claude, switch to the backend session, over and out" | Switches to the session with the closest title or project name, and brings its tab to the front |
 | "Hey Claude, switch to the next session, over and out" | Switches to the next session |
+
+Nothing is sent while Claude waits for your approval or an answer. Choose in Terminal instead, because sending would also press Return and accept the highlighted answer.
 
 Default words in each language:
 
@@ -90,9 +92,9 @@ Default words in each language:
 | Chinese (Simplified) | 克劳德 | 说完了 | 取消语音输入 |
 | Spanish | oye Claude | cambio y fuera | cancelar mensaje |
 | French | dis Claude | fin de transmission | annule ce message |
-| German | hey Claude | Ende der Durchsage | Nachricht verwerfen |
+| German | hey Claude | Ende der Durchsage | Diktat abbrechen |
 | Portuguese (Brazil) | ei Claude | câmbio desligo | cancelar mensagem |
-| Japanese | クロード | オーバー | 音声キャンセル |
+| Japanese | クロード | 以上 | 音声キャンセル |
 | Korean | 클로드 | 오버 | 음성취소 |
 
 Most languages have only been checked with written samples, not with real speech. If a phrase in your language is misheard or sounds odd, please open an issue.
@@ -136,7 +138,7 @@ Set `"lower_music": false` to keep the volume unchanged while you speak.
 ## Add a language
 
 1. Copy `lang/en.json` to a new file named with the language code, such as `lang/it.json`.
-2. Translate the text, and set `lang`, `locale`, the wake words and the `switch` pattern. Set `spaces` to false if the language has no spaces between words. The group that matches in `switch` must capture the session name.
+2. Translate the text, and set `lang`, `locale`, the wake words and the `switch` pattern. Set `spaces` to false if the language has no spaces between words. The capture group that matches in `switch` must contain the session name.
 3. Add sample phrases to `tests/speech/it.json` and run `sh tests/run.sh`.
 
 ## Contributing

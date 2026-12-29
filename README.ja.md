@@ -4,7 +4,7 @@
 
 使っていないスマホをClaude Code専用の画面にして、声で指示できる[PhoneBox](https://github.com/ersinkoc/phonebox)用アドオンです。
 
-> 「クロード、テストを実行して、失敗したものだけ直して、オーバー」
+> 「クロード、テストを実行して、失敗したものだけ直して、以上」
 
 - **会話表示**: 実行中のClaude Codeセッションの会話を最大5件までスマホでリアルタイムに確認できます。
 - **音声入力**: 選んだセッションに話した内容を送信します。表示中のターミナルのタブは切り替わりません。
@@ -14,9 +14,9 @@ PhoneBox、Anthropicとは関係のない個人プロジェクトです。
 
 ## 必要なもの
 
-- 使用する言語のデバイス上の音声認識が使えるMac (以前のmacOSとIntel Macでは未確認)。準備できていない場合は、**システム設定 > キーボード > 音声入力**で言語を追加し、ダウンロードが終わるまで待ちます。
+- 使用する言語のオンデバイス音声認識に対応したMac (古いmacOSとIntel Macでは動作未確認)。準備できていない場合は、**システム設定 > キーボード > 音声入力**で言語を追加し、ダウンロードが終わるまで待ちます。
 - 標準のターミナルアプリで実行しているClaude Code。iTerm2とtmux内のセッションには対応していません。
-- PhoneBox 0.13を入れたAndroidスマホ(手順1を参照)。Apple SiliconのMac、0.13.7で確認
+- PhoneBox 0.13を入れたAndroidスマホ(手順1を参照)。Apple SiliconのMacと0.13.7で動作確認済み
 - Xcode Command Line Tools (`xcode-select --install`)
 
 ## インストール
@@ -44,7 +44,7 @@ git clone https://github.com/jeongmu1/claude-phonebox-voice && cd claude-phonebo
 
 Claude Codeに任せることもできます。
 
-> https://github.com/jeongmu1/claude-phonebox-voice をこのMacにインストールして。先にREADMEを読んで、PhoneBoxが準備できているか確認し、スマホで自分がやることを教えて。
+> https://github.com/jeongmu1/claude-phonebox-voice をこのMacにインストールして。先にREADMEを読んで、PhoneBoxが準備できているか確認し、スマホ側で必要な操作を教えて。
 
 ### 3. 話しかける
 
@@ -77,15 +77,17 @@ git pull && ./install-claude-phonebox-voice
 | 言葉 | 動作 |
 |---|---|
 | 「クロード …」 | 聞き取りを開始 |
-| 「… オーバー」または「… 以上」 | 0.8秒間発話がなければ送信 |
-| 「音声キャンセル」 | 破棄 |
-| 「クロード、バックエンドのセッションに切り替えて、オーバー」 | タイトルやプロジェクト名が近いセッションに切り替え、そのタブを前面に表示 |
-| 「クロード、次のセッションに、オーバー」 | 次のセッションに切り替え |
+| 「… 以上」 | 0.8秒間発話がなければ送信 |
+| 「… 音声キャンセル」 | 0.8秒間発話がなければ破棄 |
+| 「クロード、バックエンドのセッションに切り替えて、以上」 | タイトルやプロジェクト名が近いセッションに切り替え、そのタブを前面に表示 |
+| 「クロード、次のセッションに、以上」 | 次のセッションに切り替え |
+
+Claudeが承認や回答を待っている間は送信しません。送信時のReturnキーで、選択中の答えが承認されるおそれがあるためです。ターミナルで直接選んでください。
 
 **自分の言葉に変更する。** 音声ページの⚙️を押すとMacにウインドウが開き、開始、送信、破棄の言葉を変更できます。ターミナルからも変更できます。
 
 ```sh
-~/Library/Application\ Support/PhoneBox/scripts/claude-words.py --wake "コンピューター" --end "オーバー" --cancel "音声キャンセル"
+~/Library/Application\ Support/PhoneBox/scripts/claude-words.py --wake "コンピューター" --end "以上" --cancel "音声キャンセル"
 ```
 
 普段は使わない言葉を選んでください。約10秒以内に反映されます。すべての設定は`~/Library/Application Support/PhoneBox/scripts/claude-voice-words.json`にあります。
@@ -96,8 +98,8 @@ git pull && ./install-claude-phonebox-voice
 - `corrections`: 何度も間違って書き起こされる言葉。`"書き起こされた言葉": "本来の言葉"`の形式です。
 
 ```json
-"vocabulary": ["クバネティス", "テラフォーム"],
-"corrections": { "キューブ コントロール": "kubectl" }
+"vocabulary": ["Kubernetes", "Terraform"],
+"corrections": { "キューブコントロール": "kubectl" }
 ```
 
 よく使う珍しい言葉は、最大30個まで自動で学習します。最近のセッションで、自分とClaudeの両方がそれぞれ3件以上のメッセージで使った言葉だけが対象です。日常的な言葉、アドレス、パス、コード、数字、パスワードやトークンに触れたメッセージは除外します。学習した言葉は認識の補助にだけ使い、話した内容は書き換えません。言葉のファイルと同じ場所の`claude-voice-learned.json`で確認でき、不要な言葉は`never_learn`に入れると学習しません。音声待機ボタンの横の📖ボタンでオン/オフを切り替えます。オフにすると学習した言葉も削除されます。
