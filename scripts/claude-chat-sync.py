@@ -63,6 +63,7 @@ def spoken(text):
     text = re.sub(r"[*`_]{1,3}", "", text)
     for word, to in LANG["speak_replace"]:  # keep the spoken answer from triggering the wake word
         text = re.sub(word, to, text, flags=re.I)
+    text = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", text)  # 1,000 can be read as "one, zero zero zero"
     text = re.sub(r"\s*\n\s*", "\n", text).strip()
     if len(text) <= 700:
         return text
