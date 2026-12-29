@@ -51,7 +51,6 @@ STATE = [
     "claude-voice-learned.json",
     ".claude-chat-sync.lock",
     BUILT,
-    WORDS + ".unknown",  # see save_language()
     # Left behind if a script is stopped while saving
     WORDS + ".new",
     LANG + ".new",
@@ -363,6 +362,16 @@ def check_words(lang):
             sys.exit(lang["install"]["broken_words"].format(path, error))
 
 
+def unused_backup(path):
+    """path.unknown, or path.unknown.2 and so on if there are earlier backups."""
+    backup = path + ".unknown"
+    number = 1
+    while os.path.exists(backup):
+        number += 1
+        backup = "{}.unknown.{}".format(path, number)
+    return backup
+
+
 def save_language(lang, old_code):
     """Write the language and word files. Each language keeps its own words, also after switching."""
     code = lang["lang"]
@@ -372,7 +381,7 @@ def save_language(lang, old_code):
     stored = words + "." + code
     if old_code is None and os.path.exists(words) and os.path.exists(stored):
         # The language file is lost, so the current words belong to some other language. Keep them too
-        os.replace(words, words + ".unknown")
+        os.replace(words, unused_backup(words))
     if not os.path.exists(words):
         if os.path.exists(stored):
             os.replace(stored, words)
@@ -390,7 +399,8 @@ def save_language(lang, old_code):
 
 def delete_files(language_codes):
     stored_words = [WORDS + "." + code for code in language_codes]
-    for name in SCRIPTS + STATE + [WORDS, LANG] + stored_words:
+    backups = glob.glob(os.path.join(glob.escape(DEST), WORDS + ".unknown*"))
+    for name in SCRIPTS + STATE + [WORDS, LANG] + stored_words + backups:  # joining a full path keeps it
         path = os.path.join(DEST, name)
         if os.path.exists(path):
             os.remove(path)

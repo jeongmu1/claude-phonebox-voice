@@ -147,6 +147,19 @@ class Install(unittest.TestCase):
             with open(self.words_file + name) as f:
                 self.assertEqual(json.load(f)["wake"], [wake])
 
+        # When it happens again, the first backup stays
+        with open(self.words_file + ".en", "w") as f:
+            json.dump({"wake": ["jarvis"]}, f)
+        with open(os.path.join(self.scripts, "claude-lang.json"), "w") as f:
+            f.write("{ broken")
+        self.install("--lang", "en")
+        for name, wake in (("", "jarvis"), (".unknown", "computer"), (".unknown.2", "コンピューター")):
+            with open(self.words_file + name) as f:
+                self.assertEqual(json.load(f)["wake"], [wake])
+
+        self.install("--uninstall")
+        self.assertEqual([name for name in os.listdir(self.scripts) if "words" in name], [])
+
     def test_page_without_the_chat_widget_is_still_ours(self):
         self.install("--lang", "en")
         voice = self.page("voice")
