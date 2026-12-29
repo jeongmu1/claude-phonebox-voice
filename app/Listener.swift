@@ -14,6 +14,7 @@ final class Listener: NSObject, NSApplicationDelegate {
     private var said = Dictation()
     private var sending = false
     private var lastHeard = Date()
+    private var lastChanged = Date()
     private var ticks = 0
 
     private let lowerVolumeDelay = 0.25  // let the start sound play first
@@ -112,8 +113,10 @@ final class Listener: NSObject, NSApplicationDelegate {
 
     private func hear(_ text: String, ended: Bool) {
         if !text.isEmpty {
+            let before = said.all
             said.hear(text)
             lastHeard = Date()
+            if !same(said.all, before) { lastChanged = Date() }
         }
         actOnWhatWasSaid()
         if ended { said.end() }
@@ -170,7 +173,9 @@ final class Listener: NSObject, NSApplicationDelegate {
     /// The end and cancel words may also be part of the message, so act only if nothing follows them
     private func afterSilence(whole: String, _ action: @escaping () -> Void) {
         after(silenceAfterCommand) {
-            if self.said.capturing, !self.sending, same(self.said.all, whole) {
+            // The text may have changed and changed back meanwhile. Then a later call decides
+            let isQuiet = seconds(since: self.lastChanged) > self.silenceAfterCommand * 0.9
+            if self.said.capturing, !self.sending, isQuiet, same(self.said.all, whole) {
                 action()
             }
         }
