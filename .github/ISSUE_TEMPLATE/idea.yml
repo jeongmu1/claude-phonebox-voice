@@ -1,0 +1,11 @@
+name: Idea or new language
+description: Suggest a feature or offer a translation
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like, and what problem does it solve?
+      description: For a language, give the language and whether you can test it by speaking.
+    validations:
+      required: true
