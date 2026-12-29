@@ -1,0 +1,11 @@
+[
+  ["Hey Claude, run the tests. Over and out.", "send|run the tests"],
+  ["Hey, Claude, run the tests. Over, and out.", "send|run the tests"],
+  ["hey cloud fix the login bug end message", "send|fix the login bug"],
+  ["Hey Claude switch to the backend session over and out", "switch|backend"],
+  ["Hey Claude go to next session over and out", "switch|next"],
+  ["Hey Claude never mind cancel message", "cancel"],
+  ["Hey Claude let's start over", "capture|let's start over"],
+  ["They Claude it over and out", "none"],
+  ["deploy to Google Cloud over and out", "none"]
+]

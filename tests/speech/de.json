@@ -1,0 +1,13 @@
+[
+  ["Hey Claude, lass die Tests laufen, dann behebe die Fehler. Ende der Durchsage.", "send|lass die Tests laufen, dann behebe die Fehler"],
+  ["hey Cloud behebe den Login-Bug Ende und aus", "send|behebe den Login-Bug"],
+  ["Hey Klaut, schreib einen Unit-Test. Nachricht jetzt senden.", "send|schreib einen Unit-Test"],
+  ["Hey Claude, wechsle zur Backend-Sitzung. Ende der Durchsage.", "switch|Backend"],
+  ["Hey Claude, wechsle zur Session Frontend. Ende der Durchsage.", "switch|Frontend"],
+  ["Hallo Claude, wechsle zur nächsten Sitzung. Ende und aus.", "switch|nächsten"],
+  ["Hey Claude, öffne den Pull Request auf Git Hub. Ende der Durchsage.", "send|öffne den Pull Request auf GitHub"],
+  ["Hey Claude, ach nein, Nachricht verwerfen.", "cancel"],
+  ["Hey Claude, warum schlägt der Build fehl?", "capture|warum schlägt der Build fehl"],
+  ["Hey Claude, spiel am Ende der Durchsage einen Ton ab.", "capture|spiel am Ende der Durchsage einen Ton ab"],
+  ["Deploy das in die Google Cloud. Ende der Durchsage.", "none"]
+]

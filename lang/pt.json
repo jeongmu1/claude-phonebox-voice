@@ -1,0 +1,201 @@
+{
+  "lang": "pt",
+  "locale": "pt-BR",
+  "spaces": true,
+  "words": {
+    "wake": [
+      "ei Claude",
+      "ei Claud",
+      "ei Clod",
+      "ei Cloud",
+      "hey Claude",
+      "hey Cloud"
+    ],
+    "send_after_pause": [
+      "câmbio desligo",
+      "câmbio e desligo"
+    ],
+    "send_now": [
+      "enviar mensagem agora"
+    ],
+    "cancel": [
+      "cancelar mensagem"
+    ],
+    "chime": true,
+    "lower_music": true,
+    "vocabulary": [
+      "Claude Code",
+      "PhoneBox",
+      "GitHub",
+      "commit",
+      "commitar",
+      "push",
+      "pull request",
+      "branch",
+      "merge",
+      "conflito",
+      "rebase",
+      "cherry-pick",
+      "deploy",
+      "rollback",
+      "hotfix",
+      "refatorar",
+      "teste unitário",
+      "build",
+      "debugar",
+      "stack trace",
+      "log",
+      "lint",
+      "backend",
+      "frontend",
+      "banco de dados",
+      "migration",
+      "query",
+      "endpoint",
+      "API",
+      "JSON",
+      "YAML",
+      "SQL",
+      "cache",
+      "token",
+      "assíncrono",
+      "TypeScript",
+      "Python",
+      "React",
+      "Docker",
+      "README"
+    ],
+    "corrections": {
+      "phone box": "PhoneBox",
+      "cloud code": "Claude Code",
+      "clod code": "Claude Code",
+      "git hub": "GitHub",
+      "pool request": "pull request",
+      "type script": "TypeScript",
+      "back end": "backend",
+      "front end": "frontend"
+    },
+    "learn": true,
+    "never_learn": []
+  },
+  "wake_suffix": "",
+  "switch": "^(?:por\\s+favor,?\\s+)?(?:mud(?:a|e|ar)|troc(?:a|ue|ar)|vai|v[aá]|ir|pass(?:a|e|ar)|volt(?:a|e|ar))\\s+(?:para|pra|à|a)\\s+(?:a\\s+|minha\\s+)?(?:sess[aã]o\\s+(?:d[aeo]\\s+)?|(?=(?:pr[oó]xima|outra)\\s+sess[aã]o))(.+?)(?:\\s+sess[aã]o)?(?:,?\\s+por\\s+favor)?$",
+  "switch_max": 60,
+  "next": [
+    "próxima",
+    "proxima",
+    "seguinte",
+    "outra"
+  ],
+  "speak_replace": [
+    [
+      "\\b(ei|hey)\\s*(claude|claud|clod|cloud)\\b",
+      "o assistente"
+    ],
+    [
+      "\\bcancelar\\s*mensagem\\b",
+      "descartar"
+    ],
+    [
+      "\\benviar\\s*mensagem\\s*agora\\b",
+      "enviar"
+    ],
+    [
+      "\\bcâmbio\\s*(e\\s*)?desligo\\b",
+      "pronto"
+    ]
+  ],
+  "app": {
+    "perm_check": "Verificando permissões",
+    "perm_need": "Permita o microfone e o reconhecimento de fala no seu Mac",
+    "no_ondevice": "O reconhecimento de fala no dispositivo ainda não está pronto para português. No Mac, abra Ajustes do Sistema > Teclado > Ditado, adicione Português (Brasil) e aguarde o download",
+    "no_mic": "Nenhum microfone encontrado",
+    "mic_fail": "Não foi possível abrir o microfone",
+    "canceled": "Cancelado",
+    "pick_session": "Escolha uma sessão no celular primeiro",
+    "too_long": "Longo demais. O limite é de 1.000 caracteres",
+    "save_fail": "Não foi possível salvar sua mensagem",
+    "send_fail": "Não foi possível enviar para a sessão. Escolha de novo no celular",
+    "searching": "Procurando a sessão “{0}”",
+    "not_found": "Não há sessão “{0}”. Disponíveis: {1}",
+    "open_fail": "Não foi possível abrir a janela da sessão",
+    "switched": "Mudou para “{0}”",
+    "idle_cancel": "Cancelado após um minuto de silêncio"
+  },
+  "sync": {
+    "code": " O código está na tela. ",
+    "link": "link",
+    "more": ". O resto está na tela.",
+    "cut": "…(cortado)",
+    "hidden": "[oculto]",
+    "paused": "Leitura pausada enquanto você fala",
+    "voice_off": "Leitura em voz alta desativada"
+  },
+  "page": {
+    "latest": "↓ Recentes",
+    "waiting": "● Aguardando sua aprovação ou resposta",
+    "working": "✻ Trabalhando…",
+    "no_session": "Nenhuma sessão do Claude aberta",
+    "no_chat": "Nenhuma mensagem ainda",
+    "loading": "Carregando mensagens…",
+    "running": "Executando…",
+    "error": "Erro",
+    "done": "Pronto",
+    "queued": "Na fila",
+    "g1d": "Começar a falar",
+    "g2": "Sua mensagem",
+    "g2d": "Pode fazer pausas",
+    "g3d": "Enviar",
+    "g4d": "Descartar",
+    "g5": "“Muda para a sessão …”",
+    "g5d": "Trocar de sessão",
+    "m_start": "Iniciando…",
+    "m_listen": "🎙 Ouvindo · diga “{wake}”",
+    "m_capture": "● Pode falar · termine com “{end}”",
+    "m_sending": "Enviando…",
+    "m_sent": "✓ Enviado",
+    "m_cancel": "Cancelado",
+    "m_error": "Problema",
+    "m_off": "🎙 Toque para começar a ouvir",
+    "learn_on": "Aprender palavras: ativado",
+    "learn_off": "Aprender palavras: desativado. O que foi aprendido foi apagado",
+    "quote": "“{0}”",
+    "words_open": "Altere as palavras na janela do seu Mac"
+  },
+  "dialog": {
+    "title": "Palavras de voz do Claude",
+    "wake": "Palavras que iniciam uma mensagem. Se houver várias, separe com vírgulas.",
+    "end": "Palavras que enviam a mensagem após uma breve pausa. Se houver várias, separe com vírgulas.",
+    "cancel": "Palavras que descartam a mensagem. Se houver várias, separe com vírgulas.",
+    "too_short": "“{0}” é curto demais. Use pelo menos 3 letras, ou 2 caracteres em coreano, japonês ou chinês.",
+    "duplicate": "“{0}” está repetido. Cada palavra deve ter uma única função.",
+    "save": "Salvar",
+    "close": "Cancelar"
+  },
+  "names": {
+    "claude": "Claude",
+    "voice": "Voz do Claude",
+    "claude-chat-sync": "Sincronizar chat do Claude",
+    "claude-voice-toggle": "Claude: ler em voz alta",
+    "claude-front": "Trazer o terminal do Claude para a frente",
+    "claude-target": "Escolher sessão do Claude",
+    "claude-send": "Enviar fala para o Claude",
+    "claude-listen": "Claude: ouvir",
+    "claude-learn-toggle": "Claude: ativar/desativar aprendizado de palavras",
+    "claude-words": "Claude: palavras de início e fim"
+  },
+  "plist": {
+    "NSMicrophoneUsageDescription": "Espera ouvir \"Ei Claude\" enquanto o botão de voz do PhoneBox está ativado.",
+    "NSSpeechRecognitionUsageDescription": "Converte sua fala em texto neste Mac e envia para a sua sessão do Claude."
+  },
+  "install": {
+    "mac_only": "Só funciona no macOS.",
+    "no_phonebox": "Não foi possível conectar ao PhoneBox. Instale e abra o PhoneBox e tente de novo.",
+    "page_taken": "O PhoneBox já tem outra página com o id '{0}'. Altere esse id e tente de novo.",
+    "save_fail": "Não foi possível salvar as configurações do PhoneBox ({0}). Feche a tela de configurações e tente de novo.",
+    "backup": "Configurações anteriores salvas em: {0}",
+    "removed": "Removido. Se a escuta estava ativada, encerre com `pkill -x ClaudeListen`.",
+    "installed": "Instalado. Abra a página '{0}' no celular e toque no botão de escuta.",
+    "rebuilt": "O app de voz foi recompilado. Se a escuta estava ativada, desative e ative de novo, e aceite os pedidos de permissão."
+  }
+}

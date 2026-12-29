@@ -1,0 +1,203 @@
+{
+  "lang": "fr",
+  "locale": "fr-FR",
+  "spaces": true,
+  "words": {
+    "wake": [
+      "dis Claude",
+      "dit Claude",
+      "dis Clode",
+      "dis Cloud",
+      "hey Claude",
+      "hé Claude"
+    ],
+    "send_after_pause": [
+      "fin de transmission",
+      "message terminé"
+    ],
+    "send_now": [
+      "envoie ce message maintenant"
+    ],
+    "cancel": [
+      "annule ce message",
+      "annuler ce message"
+    ],
+    "chime": true,
+    "lower_music": true,
+    "vocabulary": [
+      "Claude Code",
+      "PhoneBox",
+      "GitHub",
+      "commit",
+      "commiter",
+      "pusher",
+      "pull request",
+      "branche",
+      "merger",
+      "conflit",
+      "rebase",
+      "cherry-pick",
+      "déployer",
+      "rollback",
+      "hotfix",
+      "refacto",
+      "test unitaire",
+      "build",
+      "débugger",
+      "stack trace",
+      "log",
+      "linter",
+      "backend",
+      "frontend",
+      "base de données",
+      "migration",
+      "requête",
+      "endpoint",
+      "API",
+      "JSON",
+      "YAML",
+      "SQL",
+      "cache",
+      "token",
+      "asynchrone",
+      "dépendances",
+      "TypeScript",
+      "Python",
+      "React",
+      "Docker"
+    ],
+    "corrections": {
+      "phone box": "PhoneBox",
+      "cloud code": "Claude Code",
+      "clode code": "Claude Code",
+      "git hub": "GitHub",
+      "poule request": "pull request",
+      "type script": "TypeScript",
+      "back end": "backend",
+      "front end": "frontend"
+    },
+    "learn": true,
+    "never_learn": []
+  },
+  "wake_suffix": "",
+  "switch": "^(?:pass(?:e|es|er|ez|é)|bascul(?:e|es|er|ez|é)|vas?|retourne)\\s+(?:à|a|sur|vers|dans)\\s+(?:la\\s+|ma\\s+|une\\s+|l['’]\\s*)?(?=sessions?\\s+\\S|(?:prochaine|autre)\\s+session$)(?:sessions?\\s+)?(\\S+(?:\\s+\\S+){0,3}?)(?:\\s+session)?$",
+  "switch_max": 60,
+  "next": [
+    "suivante",
+    "prochaine",
+    "autre",
+    "d'après",
+    "d’après"
+  ],
+  "speak_replace": [
+    [
+      "\\b(dis|dit|hey|hé)\\s*(claude|clode|cloud)\\b",
+      "l’assistant"
+    ],
+    [
+      "\\bannuler?\\s+ce\\s+message\\b",
+      "annulation"
+    ],
+    [
+      "\\benvoie\\s+ce\\s+message\\s+maintenant\\b",
+      "envoi immédiat"
+    ],
+    [
+      "\\b(fin\\s+de\\s+transmission|message\\s+terminé)\\b",
+      "terminé"
+    ]
+  ],
+  "app": {
+    "perm_check": "Vérification des autorisations",
+    "perm_need": "Autorisez le micro et la reconnaissance vocale sur votre Mac",
+    "no_ondevice": "La reconnaissance vocale sur l’appareil n’est pas prête pour le français. Sur votre Mac, ouvrez Réglages Système > Clavier > Dictée, ajoutez le français et attendez la fin du téléchargement",
+    "no_mic": "Aucun micro détecté",
+    "mic_fail": "Impossible d’ouvrir le micro",
+    "canceled": "Annulé",
+    "pick_session": "Choisissez d’abord une session sur votre téléphone",
+    "too_long": "Trop long. La limite est de 1 000 caractères",
+    "save_fail": "Impossible d’enregistrer votre message",
+    "send_fail": "Échec de l’envoi à la session. Choisissez-la à nouveau sur votre téléphone",
+    "searching": "Recherche de la session « {0} »",
+    "not_found": "Session « {0} » introuvable. Disponibles : {1}",
+    "open_fail": "Impossible d’ouvrir la fenêtre de la session",
+    "switched": "Session active : « {0} »",
+    "idle_cancel": "Annulé après une minute de silence"
+  },
+  "sync": {
+    "code": " Le code est à l’écran. ",
+    "link": "lien",
+    "more": ". La suite est à l’écran.",
+    "cut": "…(tronqué)",
+    "hidden": "[masqué]",
+    "paused": "Lecture en pause pendant que vous parlez",
+    "voice_off": "Lecture à voix haute désactivée"
+  },
+  "page": {
+    "latest": "↓ Récents",
+    "waiting": "● En attente de votre accord ou réponse",
+    "working": "✻ En cours…",
+    "no_session": "Aucune session Claude en cours",
+    "no_chat": "Aucun message",
+    "loading": "Chargement des messages…",
+    "running": "Exécution…",
+    "error": "Erreur",
+    "done": "Terminé",
+    "queued": "En attente",
+    "g1d": "Commencer",
+    "g2": "Votre message",
+    "g2d": "Pauses possibles",
+    "g3d": "Envoyer",
+    "g4d": "Abandonner",
+    "g5": "« Passe à la session … »",
+    "g5d": "Changer de session",
+    "m_start": "Démarrage…",
+    "m_listen": "🎙 À l’écoute · dites « {wake} »",
+    "m_capture": "● Parlez · terminez par « {end} »",
+    "m_sending": "Envoi…",
+    "m_sent": "✓ Envoyé",
+    "m_cancel": "Annulé",
+    "m_error": "Problème",
+    "m_off": "🎙 Touchez pour activer l’écoute",
+    "learn_on": "Apprentissage des mots activé",
+    "learn_off": "Apprentissage des mots désactivé. Mots appris supprimés",
+    "quote": "« {0} »",
+    "words_open": "Modifiez les mots dans la fenêtre sur votre Mac"
+  },
+  "dialog": {
+    "title": "Mots vocaux de Claude",
+    "wake": "Mots qui commencent un message. Séparez-les par des virgules.",
+    "end": "Mots qui envoient le message après une courte pause. Séparez-les par des virgules.",
+    "cancel": "Mots qui abandonnent le message. Séparez-les par des virgules.",
+    "too_short": "« {0} » est trop court. Il faut au moins 3 lettres, ou 2 caractères en coréen, japonais ou chinois.",
+    "duplicate": "« {0} » est utilisé deux fois. Chaque mot ne doit avoir qu’un seul rôle.",
+    "save": "Enregistrer",
+    "close": "Annuler"
+  },
+  "names": {
+    "claude": "Claude",
+    "voice": "Claude Voix",
+    "claude-chat-sync": "Synchro des messages Claude",
+    "claude-voice-toggle": "Lecture à voix haute de Claude",
+    "claude-front": "Terminal Claude au premier plan",
+    "claude-target": "Session Claude cible",
+    "claude-send": "Envoyer la dictée à Claude",
+    "claude-listen": "Écoute Claude",
+    "claude-learn-toggle": "Apprentissage des mots Claude oui/non",
+    "claude-words": "Mots de début et de fin Claude"
+  },
+  "plist": {
+    "NSMicrophoneUsageDescription": "Écoute « Dis Claude » tant que le bouton vocal de PhoneBox est activé.",
+    "NSSpeechRecognitionUsageDescription": "Convertit vos paroles en texte sur ce Mac et les envoie à votre session Claude."
+  },
+  "install": {
+    "mac_only": "Fonctionne uniquement sous macOS.",
+    "no_phonebox": "Connexion à PhoneBox impossible. Installez et lancez PhoneBox, puis réessayez.",
+    "page_taken": "PhoneBox contient déjà une autre page avec l’identifiant « {0} ». Changez cet identifiant, puis réessayez.",
+    "save_fail": "Impossible d’enregistrer les réglages de PhoneBox ({0}). Fermez l’écran des réglages et réessayez.",
+    "backup": "Anciens réglages enregistrés dans : {0}",
+    "removed": "Désinstallé. Si l’écoute était activée, arrêtez-la avec `pkill -x ClaudeListen`.",
+    "installed": "Installé. Ouvrez la page « {0} » sur votre téléphone et touchez le bouton d’écoute.",
+    "rebuilt": "L’application vocale a été recompilée. Si l’écoute était activée, désactivez-la puis réactivez-la, et acceptez les demandes d’autorisation."
+  }
+}

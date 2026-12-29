@@ -1,0 +1,14 @@
+[
+  ["Ei Claude, roda os testes. Câmbio desligo.", "send|roda os testes"],
+  ["ei cloud corrige o bug do login câmbio desligo", "send|corrige o bug do login"],
+  ["Hey Claude faz o commit e o push câmbio e desligo", "send|faz o commit e o push"],
+  ["Ei Claude limpa o cache enviar mensagem agora", "send|limpa o cache"],
+  ["Ei Claude muda para a sessão backend câmbio desligo", "switch|backend"],
+  ["Ei Claude, vai pra próxima sessão. Câmbio desligo.", "switch|próxima"],
+  ["Ei Claude muda para a branch main câmbio desligo", "send|muda para a branch main"],
+  ["Ei Claude deixa pra lá cancelar mensagem", "cancel"],
+  ["Ei Claude, revisa a migration.", "capture|revisa a migration"],
+  ["Ei Claude corrige o cálculo da taxa de câmbio", "capture|corrige o cálculo da taxa de câmbio"],
+  ["Ei Claude abre um pool request no git hub câmbio desligo", "send|abre um pull request no GitHub"],
+  ["Eu usei Cloud Run ontem. Câmbio desligo.", "none"]
+]

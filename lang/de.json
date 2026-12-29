@@ -1,0 +1,203 @@
+{
+  "lang": "de",
+  "locale": "de-DE",
+  "spaces": true,
+  "words": {
+    "wake": [
+      "hey Claude",
+      "hey Cloud",
+      "hey Clod",
+      "hey Klaut",
+      "hallo Claude",
+      "okay Claude"
+    ],
+    "send_after_pause": [
+      "Ende der Durchsage",
+      "Ende und aus"
+    ],
+    "send_now": [
+      "Nachricht jetzt senden"
+    ],
+    "cancel": [
+      "Nachricht verwerfen"
+    ],
+    "chime": true,
+    "lower_music": true,
+    "vocabulary": [
+      "Claude Code",
+      "PhoneBox",
+      "GitHub",
+      "Commit",
+      "committen",
+      "pushen",
+      "Pull Request",
+      "Branch",
+      "mergen",
+      "Merge-Konflikt",
+      "rebasen",
+      "Cherry-Pick",
+      "deployen",
+      "Rollback",
+      "Hotfix",
+      "refactoren",
+      "Unit-Test",
+      "Build",
+      "debuggen",
+      "Stacktrace",
+      "Log",
+      "Linter",
+      "Backend",
+      "Frontend",
+      "Datenbank",
+      "Migration",
+      "Query",
+      "Endpunkt",
+      "API",
+      "JSON",
+      "SQL",
+      "Cache",
+      "Token",
+      "asynchron",
+      "Abhängigkeiten",
+      "TypeScript",
+      "Python",
+      "React",
+      "Docker",
+      "README"
+    ],
+    "corrections": {
+      "phone box": "PhoneBox",
+      "cloud code": "Claude Code",
+      "clod code": "Claude Code",
+      "git hub": "GitHub",
+      "puhl request": "Pull Request",
+      "type script": "TypeScript",
+      "back end": "Backend",
+      "front end": "Frontend"
+    },
+    "learn": true,
+    "never_learn": []
+  },
+  "wake_suffix": "",
+  "switch": "^(?:bitte\\s+)?(?:wechs(?:le|el|ele|eln)|geh|gehe|spring|springe)\\s+(?:bitte\\s+)?(?:zur|zu\\s+(?:der|einer|meiner)|zu(?!\\s+(?:der|einer|meiner)\\s)|in\\s+(?:die|eine)|auf\\s+(?:die|eine))\\s+(?=(?:session|sitzung)\\s+\\S|.*\\S[\\s-]*(?:session|sitzung)$)(?:(?:session|sitzung)\\s+)?(\\S+?(?:\\s+\\S+?){0,3}?)(?:[\\s-]*(?:session|sitzung))?$",
+  "switch_max": 60,
+  "next": [
+    "nächste",
+    "nächsten",
+    "andere",
+    "anderen",
+    "weitere",
+    "weiteren"
+  ],
+  "speak_replace": [
+    [
+      "\\b(hey|hallo|okay)\\s*(claude|cloud|clod|klaut)\\b",
+      "der Assistent"
+    ],
+    [
+      "\\bNachricht\\s+verwerfen\\b",
+      "Abbrechen"
+    ],
+    [
+      "\\bNachricht\\s+jetzt\\s+senden\\b",
+      "sofort abschicken"
+    ],
+    [
+      "\\bEnde\\s+(der\\s+Durchsage|und\\s+aus)\\b",
+      "fertig"
+    ]
+  ],
+  "app": {
+    "perm_check": "Berechtigungen werden geprüft",
+    "perm_need": "Erlaube Mikrofon und Spracherkennung auf deinem Mac",
+    "no_ondevice": "Die Spracherkennung auf dem Gerät ist für Deutsch noch nicht bereit. Öffne auf deinem Mac Systemeinstellungen > Tastatur > Diktierfunktion, füge Deutsch hinzu und warte, bis der Download fertig ist",
+    "no_mic": "Kein Mikrofon gefunden",
+    "mic_fail": "Mikrofon konnte nicht geöffnet werden",
+    "canceled": "Abgebrochen",
+    "pick_session": "Wähle zuerst eine Session auf deinem Handy",
+    "too_long": "Zu lang. Maximal 1.000 Zeichen",
+    "save_fail": "Deine Nachricht konnte nicht gespeichert werden",
+    "send_fail": "Senden an die Session fehlgeschlagen. Wähle sie auf deinem Handy neu aus",
+    "searching": "Suche Session „{0}“",
+    "not_found": "Keine Session „{0}“. Verfügbar: {1}",
+    "open_fail": "Session-Fenster konnte nicht geöffnet werden",
+    "switched": "Gewechselt zu „{0}“",
+    "idle_cancel": "Nach einer Minute Stille abgebrochen"
+  },
+  "sync": {
+    "code": " Den Code siehst du auf dem Bildschirm. ",
+    "link": "Link",
+    "more": ". Den Rest siehst du auf dem Bildschirm.",
+    "cut": "…(gekürzt)",
+    "hidden": "[ausgeblendet]",
+    "paused": "Vorlesen pausiert, während du sprichst",
+    "voice_off": "Vorlesen aus"
+  },
+  "page": {
+    "latest": "↓ Neueste",
+    "waiting": "● Wartet auf deine Freigabe oder Antwort",
+    "working": "✻ Arbeitet…",
+    "no_session": "Keine Claude-Session aktiv",
+    "no_chat": "Noch keine Nachrichten",
+    "loading": "Nachrichten werden geladen…",
+    "running": "Läuft…",
+    "error": "Fehler",
+    "done": "Fertig",
+    "queued": "In Warteschlange",
+    "g1d": "Loslegen",
+    "g2": "Deine Nachricht",
+    "g2d": "Pausen sind okay",
+    "g3d": "Senden",
+    "g4d": "Verwerfen",
+    "g5": "„Wechsle zur Session …“",
+    "g5d": "Session wechseln",
+    "m_start": "Startet…",
+    "m_listen": "🎙 Hört zu · sag „{wake}“",
+    "m_capture": "● Sprich · zum Schluss „{end}“",
+    "m_sending": "Wird gesendet…",
+    "m_sent": "✓ Gesendet",
+    "m_cancel": "Abgebrochen",
+    "m_error": "Problem",
+    "m_off": "🎙 Tippen, um Zuhören zu starten",
+    "learn_on": "Wörterlernen ist an",
+    "learn_off": "Wörterlernen ist aus. Gelernte Wörter wurden gelöscht",
+    "quote": "„{0}“",
+    "words_open": "Ändere die Wörter im Fenster auf deinem Mac"
+  },
+  "dialog": {
+    "title": "Sprachbefehle für Claude",
+    "wake": "Wörter, die eine Nachricht beginnen. Mehrere mit Komma trennen.",
+    "end": "Wörter, die eine Nachricht nach kurzer Pause senden. Mehrere mit Komma trennen.",
+    "cancel": "Wörter, die eine Nachricht verwerfen. Mehrere mit Komma trennen.",
+    "too_short": "„{0}“ ist zu kurz. Nimm mindestens 3 Buchstaben oder 2 Zeichen bei Koreanisch, Japanisch oder Chinesisch.",
+    "duplicate": "„{0}“ kommt doppelt vor. Jedes Wort darf nur eine Aufgabe haben.",
+    "save": "Sichern",
+    "close": "Abbrechen"
+  },
+  "names": {
+    "claude": "Claude",
+    "voice": "Claude Sprache",
+    "claude-chat-sync": "Claude-Chat-Sync",
+    "claude-voice-toggle": "Claude vorlesen lassen",
+    "claude-front": "Claude-Terminal nach vorn",
+    "claude-target": "Claude-Zielsession",
+    "claude-send": "Gesprochenes an Claude senden",
+    "claude-listen": "Claude hört zu",
+    "claude-learn-toggle": "Claude-Wörterlernen an/aus",
+    "claude-words": "Claude-Start- und Endwörter"
+  },
+  "plist": {
+    "NSMicrophoneUsageDescription": "Hört auf „Hey Claude“, solange die Sprachtaste in PhoneBox eingeschaltet ist.",
+    "NSSpeechRecognitionUsageDescription": "Wandelt deine Sprache auf diesem Mac in Text um und sendet ihn an deine Claude-Session."
+  },
+  "install": {
+    "mac_only": "Das funktioniert nur unter macOS.",
+    "no_phonebox": "Keine Verbindung zu PhoneBox. Installiere und starte PhoneBox und versuche es dann erneut.",
+    "page_taken": "PhoneBox hat bereits eine andere Seite mit der ID „{0}“. Ändere diese ID und versuche es dann erneut.",
+    "save_fail": "Die PhoneBox-Einstellungen konnten nicht gespeichert werden ({0}). Schließe die Einstellungen und versuche es erneut.",
+    "backup": "Vorherige Einstellungen gesichert unter: {0}",
+    "removed": "Entfernt. Falls das Zuhören noch an war, beende es mit `pkill -x ClaudeListen`.",
+    "installed": "Installiert. Öffne die Seite „{0}“ auf deinem Handy und tippe auf die Zuhören-Taste.",
+    "rebuilt": "Die Sprach-App wurde neu gebaut. Falls das Zuhören an war, schalte es aus und wieder ein und erlaube alle angefragten Berechtigungen."
+  }
+}

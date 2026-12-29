@@ -1,0 +1,13 @@
+[
+  ["Dis Claude, lance les tests, puis corrige les erreurs. Fin de transmission.", "send|lance les tests, puis corrige les erreurs"],
+  ["dit Claude corrige le bug de connexion message terminé", "send|corrige le bug de connexion"],
+  ["Dis Cloud, ajoute un test unitaire. Envoie ce message maintenant.", "send|ajoute un test unitaire"],
+  ["Dis Claude, passe à la session backend. Fin de transmission.", "switch|backend"],
+  ["Hey Claude, passe à la session suivante. Fin de transmission.", "switch|suivante"],
+  ["Dis Claude, passe à l’autre session. Message terminé.", "switch|autre"],
+  ["Dis Claude, ouvre la pull request sur Git Hub. Fin de transmission.", "send|ouvre la pull request sur GitHub"],
+  ["Dis Claude, non, laisse tomber, annule ce message.", "cancel"],
+  ["Dis Claude, pourquoi le build échoue ?", "capture|pourquoi le build échoue"],
+  ["Dis Claude, ajoute un log à la fin de transmission des données.", "capture|ajoute un log à la fin de transmission des données"],
+  ["Claude m’a dit de relancer le serveur. Fin de transmission.", "none"]
+]

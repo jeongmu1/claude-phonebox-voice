@@ -1,0 +1,198 @@
+{
+  "lang": "zh",
+  "locale": "zh-CN",
+  "spaces": false,
+  "words": {
+    "wake": [
+      "克劳德",
+      "克洛德",
+      "克劳得",
+      "克老德",
+      "Claude"
+    ],
+    "send_after_pause": [
+      "说完了",
+      "我说完了"
+    ],
+    "send_now": [
+      "语音输入完毕"
+    ],
+    "cancel": [
+      "取消语音输入",
+      "取消这条消息"
+    ],
+    "chime": true,
+    "lower_music": true,
+    "vocabulary": [
+      "Claude Code",
+      "PhoneBox",
+      "GitHub",
+      "commit",
+      "push",
+      "PR",
+      "分支",
+      "合并",
+      "合并冲突",
+      "rebase",
+      "cherry-pick",
+      "部署",
+      "回滚",
+      "hotfix",
+      "重构",
+      "单元测试",
+      "构建",
+      "编译",
+      "调试",
+      "debug",
+      "日志",
+      "报错",
+      "堆栈",
+      "lint",
+      "后端",
+      "前端",
+      "数据库",
+      "数据迁移",
+      "接口",
+      "API",
+      "JSON",
+      "SQL",
+      "缓存",
+      "token",
+      "异步",
+      "依赖",
+      "TypeScript",
+      "Python",
+      "React",
+      "Docker"
+    ],
+    "corrections": {
+      "phone box": "PhoneBox",
+      "cloud code": "Claude Code",
+      "get hub": "GitHub",
+      "给特hub": "GitHub",
+      "杰森格式": "JSON 格式",
+      "瑞贝斯": "rebase",
+      "read me": "README"
+    },
+    "learn": true,
+    "never_learn": []
+  },
+  "wake_suffix": "",
+  "switch": "^(?:请|麻烦)?(?:帮我)?(?:切换|切|换|转)到\\s*(?:我的|那个)?\\s*(.+?)\\s*的?\\s*(?:会话|对话|session)\\s*(?:里|上)?(?:去|吧)?$",
+  "switch_max": 40,
+  "next": [
+    "下一个",
+    "下个",
+    "另一个",
+    "另外一个",
+    "其他",
+    "别"
+  ],
+  "speak_replace": [
+    [
+      "克劳德|克洛德|克劳得|克老德|claude",
+      "助手"
+    ],
+    [
+      "语音输入\\s*完毕",
+      "语音输入结束"
+    ],
+    [
+      "取消\\s*(语音输入|这条消息)",
+      "放弃输入"
+    ]
+  ],
+  "app": {
+    "perm_check": "正在检查权限",
+    "perm_need": "请在 Mac 上允许使用麦克风和语音识别",
+    "no_ondevice": "中文的设备端语音识别尚未就绪。请在 Mac 上打开“系统设置”>“键盘”>“听写”，添加中文（普通话），然后等待下载完成",
+    "no_mic": "未找到麦克风",
+    "mic_fail": "无法打开麦克风",
+    "canceled": "已取消",
+    "pick_session": "请先在手机上选择会话",
+    "too_long": "内容太长，最多 1,000 个字符",
+    "save_fail": "无法保存消息",
+    "send_fail": "无法发送到该会话，请在手机上重新选择",
+    "searching": "正在查找“{0}”会话",
+    "not_found": "没有“{0}”会话。当前会话：{1}",
+    "open_fail": "无法打开会话窗口",
+    "switched": "已切换到“{0}”",
+    "idle_cancel": "一分钟没有声音，已取消"
+  },
+  "sync": {
+    "code": " 代码请看屏幕。 ",
+    "link": "链接",
+    "more": "。其余内容请看屏幕。",
+    "cut": "…（已截断）",
+    "hidden": "[已隐藏]",
+    "paused": "你说话时暂停朗读",
+    "voice_off": "朗读已关闭"
+  },
+  "page": {
+    "latest": "↓ 最新",
+    "waiting": "● 等待你批准或回答",
+    "working": "✻ 处理中…",
+    "no_session": "没有正在运行的 Claude 会话",
+    "no_chat": "还没有消息",
+    "loading": "正在加载消息…",
+    "running": "运行中…",
+    "error": "出错",
+    "done": "完成",
+    "queued": "排队中",
+    "g1d": "开始说话",
+    "g2": "你要说的话",
+    "g2d": "中间停顿也没关系",
+    "g3d": "发送",
+    "g4d": "放弃",
+    "g5": "“切换到…会话”",
+    "g5d": "切换会话",
+    "m_start": "正在启动…",
+    "m_listen": "🎙 待命中 · 请说“{wake}”",
+    "m_capture": "● 请讲 · 最后说“{end}”",
+    "m_sending": "发送中…",
+    "m_sent": "✓ 已发送",
+    "m_cancel": "已取消",
+    "m_error": "出现问题",
+    "m_off": "🎙 点按开始聆听",
+    "learn_on": "词汇学习已开启",
+    "learn_off": "词汇学习已关闭，学到的词已删除",
+    "quote": "“{0}”",
+    "words_open": "请在 Mac 上弹出的窗口中修改"
+  },
+  "dialog": {
+    "title": "Claude 语音口令",
+    "wake": "用来开始一条消息的口令。多个口令用逗号隔开。",
+    "end": "说完后稍作停顿即发送消息的口令。多个口令用逗号隔开。",
+    "cancel": "用来放弃消息的口令。多个口令用逗号隔开。",
+    "too_short": "“{0}”太短。中文、日文、韩文至少 2 个字，其他语言至少 3 个字母。",
+    "duplicate": "“{0}”重复了。每个口令只能有一个用途。",
+    "save": "保存",
+    "close": "取消"
+  },
+  "names": {
+    "claude": "Claude",
+    "voice": "Claude 语音",
+    "claude-chat-sync": "Claude 对话同步",
+    "claude-voice-toggle": "Claude 朗读",
+    "claude-front": "Claude 终端置于最前",
+    "claude-target": "Claude 目标会话",
+    "claude-send": "向 Claude 发送语音",
+    "claude-listen": "Claude 聆听",
+    "claude-learn-toggle": "Claude 词汇学习开/关",
+    "claude-words": "Claude 开始和结束口令"
+  },
+  "plist": {
+    "NSMicrophoneUsageDescription": "PhoneBox 语音按钮开启时，用于聆听“克劳德”口令。",
+    "NSSpeechRecognitionUsageDescription": "在这台 Mac 上将你的语音转换为文字，并发送到 Claude 会话。"
+  },
+  "install": {
+    "mac_only": "仅支持 macOS。",
+    "no_phonebox": "无法连接 PhoneBox。请安装并启动 PhoneBox，然后重试。",
+    "page_taken": "PhoneBox 中已有 id 为“{0}”的其他页面。请修改那个 id，然后重试。",
+    "save_fail": "无法保存 PhoneBox 设置（{0}）。请关闭设置界面，然后重试。",
+    "backup": "原有设置已备份到：{0}",
+    "removed": "已移除。如果聆听仍在运行，请用 `pkill -x ClaudeListen` 停止。",
+    "installed": "安装完成。请在手机上打开“{0}”页面，然后点按聆听按钮。",
+    "rebuilt": "语音应用已重新构建。如果聆听已开启，请先关闭再重新开启，并允许弹出的权限请求。"
+  }
+}

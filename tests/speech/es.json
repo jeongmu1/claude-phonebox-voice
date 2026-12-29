@@ -1,0 +1,14 @@
+[
+  ["Oye Claude, ejecuta los tests. Cambio y fuera.", "send|ejecuta los tests"],
+  ["oye cloud arregla el bug del login cambio y fuera", "send|arregla el bug del login"],
+  ["Hola Claude haz un commit y un push cambio y corto", "send|haz un commit y un push"],
+  ["Oye Claude borra la caché enviar mensaje ahora", "send|borra la caché"],
+  ["Oye Claude cambia a la sesión backend cambio y fuera", "switch|backend"],
+  ["Oye Claude, ve a la siguiente sesión. Cambio y fuera.", "switch|siguiente"],
+  ["Oye Claude cambia a la rama main cambio y fuera", "send|cambia a la rama main"],
+  ["Oye Claude déjalo cancelar mensaje", "cancel"],
+  ["Oye Claude, revisa la migración.", "capture|revisa la migración"],
+  ["Oye Claude explícame este cambio y deja el resto fuera", "capture|explícame este cambio y deja el resto fuera"],
+  ["Oye Claude abre una pool request en git hub cambio y fuera", "send|abre una pull request en GitHub"],
+  ["Súbelo a Google Cloud. Cambio y fuera.", "none"]
+]

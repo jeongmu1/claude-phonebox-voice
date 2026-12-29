@@ -9,20 +9,10 @@ import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CASES = {
-    "ko": [("클로드 테스트 돌려 줘 오버", "send|테스트 돌려 줘"), ("클로드야 커밋해 줘 전송.", "send|커밋해 줘"),
-           ("클로드 프로젝트 세션으로 바꿔 줘 오버", "switch|프로젝트"), ("클로드 다음 세션으로 오버", "switch|다음"),
-           ("클로드 이건 취소 음성취소", "cancel"), ("클로드 테스트 음성 종료", "send|테스트"),
-           ("클로드 게임오버", "capture|게임오버"), ("클로드 대책 세워 봐 오바", "send|대책 세워 봐"),
-           ("오늘 날씨 좋다 오버", "none")],
-    "en": [("Hey Claude, run the tests. Over and out.", "send|run the tests"), ("hey cloud fix the login bug end message", "send|fix the login bug"),
-           ("Hey Claude switch to the backend session over and out", "switch|backend"), ("Hey Claude go to next session over and out", "switch|next"),
-           ("Hey Claude never mind cancel message", "cancel"), ("Hey Claude let's start over", "capture|let's start over"),
-           ("They Claude it over and out", "none"), ("deploy to Google Cloud over and out", "none")],
-    "ja": [("クロード、テストを実行してオーバー", "send|テストを実行して"), ("クロード 失敗したものだけ直して。以上です。", "send|失敗したものだけ直して"),
-           ("クロード バックエンドのセッションに切り替えてオーバー", "switch|バックエンド"), ("クロード次のセッションに オーバー", "switch|次"),
-           ("クロード やっぱりいい 音声キャンセル", "cancel"), ("クロード テストを実行して", "capture|テストを実行して"), ("テストを実行してオーバー", "none")],
-}
+CASES = {}  # code -> [what is said, what it means]
+for name in sorted(os.listdir(os.path.join(ROOT, "tests", "speech"))):
+    with open(os.path.join(ROOT, "tests", "speech", name), encoding="utf-8") as f:
+        CASES[name[:-5]] = json.load(f)
 
 
 def load(code):
@@ -58,6 +48,9 @@ class Languages(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(shape(load(name[:-5])), want)
 
+    def test_every_language_has_speech_samples(self):
+        self.assertEqual({n[:-5] for n in os.listdir(os.path.join(ROOT, "lang"))}, set(CASES))
+
     def test_page_text(self):
         used = set()
         for name in os.listdir(os.path.join(ROOT, "pages")):
@@ -65,7 +58,7 @@ class Languages(unittest.TestCase):
                 used |= set(re.findall(r"\{\{(\w+)\}\}", f.read()))
         for name in os.listdir(os.path.join(ROOT, "lang")):
             page = load(name[:-5])["page"]
-            self.assertEqual(set(page) | {"voice"}, used)  # voice is set by the installer
+            self.assertEqual(set(page) | {"voice", "wake", "end", "cancel"}, used)  # these are set by the installer
             for k, v in page.items():
                 self.assertNotRegex(v, r"['\\<&\n]", (name, k))
 
@@ -89,6 +82,7 @@ class Languages(unittest.TestCase):
         words = dict(load("en")["words"], corrections={"cube control": "kubectl", "a": "b$1"})
         self.assertEqual(self.parse("en", words, "hey claude run Cube Control again over and out"), "send|run kubectl again")
         self.assertEqual(self.parse("en", words, "hey claude a over and out"), "send|b$1")
+        self.assertEqual(self.parse("es", dict(load("es")["words"], corrections={"comit": "commit"}), "oye Claude revisa el comité cambio y fuera"), "send|revisa el comité")
         self.assertEqual(self.parse("ko", load("ko")["words"], "클로드 폰 박스 고쳐 줘 오버"), "send|폰박스 고쳐 줘")
 
     def test_read_aloud_does_not_wake(self):

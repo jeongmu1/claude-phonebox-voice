@@ -1,20 +1,24 @@
 // Understands what was said. No audio or network here, so tests can cover all of it
 import Foundation
 
-// The recognizer may insert spaces, so allow them between letters. Latin words must not match inside longer words
+// The recognizer may insert spaces, so allow them between letters, and a comma where the phrase has a space ("Hey, Claude").
+// Latin words must not match inside longer words
 func pattern(_ l: [String]) -> String {
-    func latin(_ c: Character?) -> Bool { c.map { $0.isASCII && ($0.isLetter || $0.isNumber) } ?? false }
+    let latin = "A-Za-z0-9À-ÖØ-öø-ÿ"
+    func isLatin(_ c: Character?) -> Bool { c.map { String($0).range(of: "[\(latin)]", options: .regularExpression) != nil } ?? false }
     return "(?:" + l.map { w in
-        let c = w.filter { !$0.isWhitespace }
-        return (latin(c.first) ? "(?<![A-Za-z0-9])" : "") + c.map { NSRegularExpression.escapedPattern(for: String($0)) }.joined(separator: "\\s*") + (latin(c.last) ? "(?![A-Za-z0-9])" : "")
+        let words = w.split(whereSeparator: { $0.isWhitespace })
+        let body = words.map { $0.map { NSRegularExpression.escapedPattern(for: String($0)) }.joined(separator: "\\s*") }.joined(separator: "[\\s,、，]*")
+        return (isLatin(words.first?.first) ? "(?<![\(latin)])" : "") + body + (isLatin(words.last?.last) ? "(?![\(latin)])" : "")
     }.joined(separator: "|") + ")"
 }
-let marks = CharacterSet(charactersIn: " ,.!?。、！？\n")
+let punctuation = ",.!?。、，！？¿¡"
+let marks = CharacterSet(charactersIn: punctuation + " \n")
 let wakeWords = list("wake"), lastWords = list("send_after_pause")
 let finishWords = list("send_now"), cancelWords = list("cancel")
 let wake = pattern(wakeWords) + (lang["wake_suffix"] as? String ?? ""), finish = pattern(finishWords), cancel = pattern(cancelWords)
-// Japanese has no spaces between words, so the end word may follow directly
-let last = (lang["lang"] as? String == "ja" ? "" : "(?:^|[\\s.,!?])") + pattern(lastWords) + "[\\s.,!?。、！？]*$"
+// Languages such as Japanese have no spaces between words, so the end word may follow directly
+let last = (lang["spaces"] as? Bool ?? true ? "(?:^|[\\s\(punctuation)])" : "") + pattern(lastWords) + "[\\s\(punctuation)]*$"
 
 // Words the recognizer should expect, and fixes for words it keeps getting wrong
 let vocabulary = list("vocabulary")
@@ -79,7 +83,7 @@ func switchName(_ body: String) -> String? {
     let said = body.trimmingCharacters(in: marks)
     guard said.count <= lang["switch_max"] as? Int ?? 30, let p = lang["switch"] as? String,
           let m = (try? NSRegularExpression(pattern: p, options: .caseInsensitive))?.firstMatch(in: said, range: NSRange(said.startIndex..., in: said)),
-          let r = Range(m.range(at: 1), in: said) else { return nil }
+          let r = (1..<m.numberOfRanges).lazy.compactMap({ Range(m.range(at: $0), in: said) }).first else { return nil }
     let name = said[r].trimmingCharacters(in: marks)
     return name.isEmpty ? nil : name
 }
