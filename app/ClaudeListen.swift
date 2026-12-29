@@ -112,8 +112,19 @@ func find(_ p: String, in s: String) -> Range<String.Index>? { s.range(of: p, op
 final class Feed {  // current recognition request, shared with the audio thread
     private let lock = NSLock()
     private var request: SFSpeechAudioBufferRecognitionRequest?
-    func set(_ r: SFSpeechAudioBufferRecognitionRequest?) { lock.lock(); request?.endAudio(); request = r; lock.unlock() }
-    func append(_ b: AVAudioPCMBuffer) { lock.lock(); request?.append(b); lock.unlock() }
+    private var held: [AVAudioPCMBuffer] = []
+    func set(_ r: SFSpeechAudioBufferRecognitionRequest) { lock.lock(); request?.endAudio(); request = r; held.forEach(r.append); held = []; lock.unlock() }
+    // The recognizer stopped: keep incoming audio for the next request so no words are lost in between
+    func hold() { lock.lock(); request = nil; lock.unlock() }
+    func clear() { lock.lock(); held = []; lock.unlock() }
+    func append(_ b: AVAudioPCMBuffer) { lock.lock(); if let request { request.append(b) } else if held.count < 100 { held.append(b) }; lock.unlock() }
+}
+
+// Records when and why listening was interrupted, never what was said
+let logFile = base.appendingPathComponent("scripts/.claude-voice-log")
+func note(_ event: String) {
+    let old = (try? String(contentsOf: logFile, encoding: .utf8))?.split(separator: "\n").suffix(199).joined(separator: "\n") ?? ""
+    try? (old + "\n" + ISO8601DateFormatter().string(from: Date()) + " " + event + "\n").write(to: logFile, atomically: true, encoding: .utf8)
 }
 
 final class Listener: NSObject, NSApplicationDelegate {
@@ -137,20 +148,26 @@ final class Listener: NSObject, NSApplicationDelegate {
         // Stop listening when the screen locks
         DistributedNotificationCenter.default().addObserver(forName: Notification.Name("com.apple.screenIsLocked"), object: nil, queue: .main) { _ in unduck(); exit(0) }
         Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in self.tick() }
-        NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { _ in self.begin() }
+        NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { _ in note("audio device changed, capturing=\(self.capturing)"); self.begin() }
     }
 
-    func begin() {
+    func begin(tries: Int = 5) {
         guard let recognizer, recognizer.supportsOnDeviceRecognition else { return fail(tr("no_ondevice")) }
         engine.stop()
         let input = engine.inputNode
         input.removeTap(onBus: 0)
         let format = input.outputFormat(forBus: 0)
-        guard format.sampleRate > 0 else { return fail(tr("no_mic")) }
+        guard format.sampleRate > 0 else { return again(tries, tr("no_mic")) }
+        feed.clear()  // held audio may have the old format
         input.installTap(onBus: 0, bufferSize: 2048, format: format) { [feed] b, _ in feed.append(b) }
-        do { try engine.start() } catch { return fail(tr("mic_fail")) }
-        reset()
-        show("listen", "")
+        do { try engine.start() } catch { return again(tries, tr("mic_fail")) }
+        if capturing { commit(); listen() } else { reset(); show("listen", "") }  // keep what was already said
+    }
+
+    // The microphone can be gone for a moment while audio devices switch
+    func again(_ tries: Int, _ problem: String) {
+        guard tries > 0 else { return fail(problem) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.begin(tries: tries - 1) }
     }
 
     func reset() { unduck(); committed = ""; current = ""; capturing = false; listen() }
@@ -172,7 +189,9 @@ final class Listener: NSObject, NSApplicationDelegate {
                 if let result { self.heardText(result.bestTranscription.formattedString, ended: result.isFinal || result.speechRecognitionMetadata != nil) }
                 guard mine == self.generation else { return }
                 if error != nil || result?.isFinal == true {
+                    if let e = error as NSError? { note("recognizer restarted: \(e.domain) \(e.code), capturing=\(self.capturing)") }
                     self.commit()
+                    self.feed.hold()
                     self.generation += 1
                     let next = self.generation
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { if next == self.generation { self.listen() } }
@@ -188,7 +207,8 @@ final class Listener: NSObject, NSApplicationDelegate {
     }
 
     func heardText(_ t: String, ended: Bool) {
-        if t.count * 2 < current.count, !t.isEmpty, !current.hasPrefix(t) { commit() }
+        // Same beginning means the recognizer rewrote the text, for example spoken numbers into digits, not a new start
+        if t.count * 2 < current.count, !t.isEmpty, !current.hasPrefix(t), t.prefix(2) != current.prefix(2) { commit() }
         if !t.isEmpty { current = t; heard = Date() }
         judge()
         if ended { commit() }
@@ -273,7 +293,7 @@ final class Listener: NSObject, NSApplicationDelegate {
         sending = false
         chime(ok ? "Pop" : "Basso")
         show(ok ? "sent" : "error", t)
-        reset()
+        judge()  // a new message may have started while the last one was being sent
     }
 
     func fail(_ t: String) {
