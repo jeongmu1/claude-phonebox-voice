@@ -127,7 +127,8 @@ struct Dictation {
 
     /// Takes a partial result, which usually repeats the current part with more words
     mutating func hear(_ result: String, at now: Date = Date()) {
-        var text = result
+        // One space is enough. The patterns look past a single one
+        var text = result.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
         // The recognizer can repeat a part right after finishing it. That part is already in committed
         let justFinished = !finished.isEmpty && now.timeIntervalSince(finishedAt) < 1.5
         if justFinished, text.hasPrefix(finished) {
