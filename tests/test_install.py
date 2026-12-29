@@ -45,7 +45,28 @@ class FakePhoneBox(http.server.BaseHTTPRequestHandler):
         pass
 
 
+# Stands in for the Swift compiler: builds the app the first time and then copies it
+BUILD_ONCE = """#!/bin/sh
+for output; do :; done  # the last argument
+built="$(dirname "$0")/built"
+[ -f "$built" ] || /usr/bin/swiftc "$@" -o "$built" || exit 1
+cp "$built" "$output"
+"""
+
+
 class Install(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tools = tempfile.TemporaryDirectory()
+        cls.swiftc = os.path.join(cls.tools.name, "swiftc")
+        with open(cls.swiftc, "w") as f:
+            f.write(BUILD_ONCE)
+        os.chmod(cls.swiftc, 0o755)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tools.cleanup()
+
     def setUp(self):
         FakePhoneBox.settings = copy.deepcopy(EMPTY)
         FakePhoneBox.phonebox_version = "0.13.7"
@@ -69,7 +90,7 @@ class Install(unittest.TestCase):
             ["/usr/bin/python3", os.path.join(ROOT, "install-claude-phonebox-voice"), *args],
             capture_output=True,
             text=True,
-            env=dict(os.environ, HOME=self.home.name),
+            env=dict(os.environ, HOME=self.home.name, SWIFTC=self.swiftc),
         )
 
     def install(self, *args):
@@ -190,7 +211,7 @@ class Install(unittest.TestCase):
         result = subprocess.run(
             [os.path.join(ROOT, "uninstall-claude-phonebox-voice")],
             cwd="/",
-            env=dict(os.environ, HOME=self.home.name),
+            env=dict(os.environ, HOME=self.home.name, SWIFTC=self.swiftc),
         )
         self.assertEqual(result.returncode, 0)
         self.assertEqual(FakePhoneBox.settings, before)
