@@ -16,10 +16,25 @@ This is a personal project, not affiliated with PhoneBox or Anthropic.
 
 - A Mac with on-device speech recognition for your language (older macOS versions and Intel Macs are untested). If your language is not ready, add it in **System Settings > Keyboard > Dictation** and wait for the download.
 - Claude Code running in the built-in Terminal app. iTerm2 and sessions inside tmux are not supported.
-- [PhoneBox](https://github.com/ersinkoc/phonebox) 0.13 installed and connected on both the Mac and the phone. Tested with 0.13.7 on an Apple Silicon Mac and an Android phone
+- An Android phone with PhoneBox 0.13 (see step 1). Tested with 0.13.7 on an Apple Silicon Mac
 - Xcode Command Line Tools (`xcode-select --install`)
 
 ## Install
+
+### 1. Set up PhoneBox
+
+[PhoneBox](https://github.com/ersinkoc/phonebox) is a free app that shows pages from your Mac on a spare Android phone. Skip this step if your phone already shows them.
+
+1. Install it on the Mac. This is PhoneBox's own setup script:
+
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.sh | bash
+   ```
+
+2. Install its app on the phone and connect the two over USB or Wi-Fi, as described in [Connect the phone](https://github.com/ersinkoc/phonebox#2-connect-the-phone). The phone app is not in any app store.
+3. Check that the phone shows PhoneBox pages.
+
+### 2. Install this add-on
 
 With PhoneBox running, paste this into Terminal:
 
@@ -29,14 +44,17 @@ git clone https://github.com/jeongmu1/claude-phonebox-voice && cd claude-phonebo
 
 Or ask Claude Code to do it:
 
-> Install https://github.com/jeongmu1/claude-phonebox-voice on this Mac. Read its README first, and tell me what I need to do on the phone.
+> Install https://github.com/jeongmu1/claude-phonebox-voice on this Mac. Read its README first, check that PhoneBox is set up, and tell me what I need to do on the phone.
 
-Then:
+### 3. Start talking
 
-1. Open the `Claude Voice` page on the phone.
-2. Tap the listening button.
-3. Allow microphone, speech recognition and Terminal control if your Mac asks.
-4. To hear answers read aloud, turn on **Settings > General > Display > Let notifications speak** in PhoneBox.
+1. Start Claude Code in Terminal.
+2. Open the `Claude Voice` page on the phone.
+3. Tap the listening button.
+4. Allow microphone, speech recognition and Terminal control if your Mac asks.
+5. To hear answers read aloud, turn on **Settings > General > Display > Let notifications speak** in PhoneBox.
+
+### Update or remove
 
 To update, run this in the same folder:
 

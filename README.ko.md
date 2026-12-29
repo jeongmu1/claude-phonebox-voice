@@ -16,10 +16,25 @@ PhoneBox, Anthropic과 관련 없는 개인 프로젝트입니다.
 
 - 사용할 언어의 기기 내 음성 인식이 되는 Mac (이전 macOS와 Intel Mac은 확인하지 않음). 준비되지 않았다면 **시스템 설정 > 키보드 > 받아쓰기**에서 언어를 추가하고 다운로드를 기다립니다.
 - 기본 터미널 앱에서 실행한 Claude Code. iTerm2와 tmux 안의 세션은 지원하지 않습니다.
-- 맥과 폰에 설치해 연결한 [PhoneBox](https://github.com/ersinkoc/phonebox) 0.13. Apple Silicon Mac과 Android 폰, 0.13.7에서 확인
+- PhoneBox 0.13을 설치한 Android 폰(1단계 참고). Apple Silicon Mac, 0.13.7에서 확인
 - Xcode Command Line Tools (`xcode-select --install`)
 
 ## 설치
+
+### 1. PhoneBox 준비
+
+[PhoneBox](https://github.com/ersinkoc/phonebox)는 남는 Android 폰에 맥의 정보를 화면으로 보여 주는 무료 앱입니다. 폰에 이미 PhoneBox 화면이 나온다면 건너뜁니다.
+
+1. 맥에 설치합니다. PhoneBox의 공식 설치 스크립트입니다.
+
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.sh | bash
+   ```
+
+2. 폰에 PhoneBox 앱을 설치하고 USB나 Wi-Fi로 연결합니다. 방법은 [Connect the phone](https://github.com/ersinkoc/phonebox#2-connect-the-phone)(영어)에 있습니다. 폰 앱은 앱 스토어에 없습니다.
+3. 폰에 PhoneBox 화면이 나오는지 확인합니다.
+
+### 2. 애드온 설치
 
 PhoneBox를 켠 상태에서 터미널에 붙여 넣습니다.
 
@@ -29,14 +44,17 @@ git clone https://github.com/jeongmu1/claude-phonebox-voice && cd claude-phonebo
 
 Claude Code에 맡겨도 됩니다.
 
-> https://github.com/jeongmu1/claude-phonebox-voice 를 이 맥에 설치해 줘. README부터 읽고, 폰에서 내가 할 일을 알려 줘.
+> https://github.com/jeongmu1/claude-phonebox-voice 를 이 맥에 설치해 줘. README부터 읽고, PhoneBox가 준비됐는지 확인하고, 폰에서 내가 할 일을 알려 줘.
 
-설치한 뒤:
+### 3. 말하기 시작
 
-1. 폰에서 `Claude 음성` 페이지를 엽니다.
-2. 듣기 버튼을 누릅니다.
-3. 맥에 마이크, 음성 인식, 터미널 제어 권한 창이 뜨면 허용합니다.
-4. 답변을 소리로 들으려면 PhoneBox의 **Settings > General > Display > Let notifications speak**를 켭니다.
+1. 터미널에서 Claude Code를 켭니다.
+2. 폰에서 `Claude 음성` 페이지를 엽니다.
+3. 듣기 버튼을 누릅니다.
+4. 맥에 마이크, 음성 인식, 터미널 제어 권한 창이 뜨면 허용합니다.
+5. 답변을 소리로 들으려면 PhoneBox의 **Settings > General > Display > Let notifications speak**를 켭니다.
+
+### 업데이트와 제거
 
 업데이트할 때는 같은 폴더에서 실행합니다.
 
