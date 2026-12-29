@@ -17,6 +17,8 @@ import install  # noqa: E402
 # A stand-in for what PhoneBox gives a Custom HTML widget
 FRAME = """<!doctype html><meta charset=utf-8><style>html,body{margin:0;height:100%;overflow:hidden;background:#15181d;color:#ddd}</style><script>
 var H={},calls=[];phonebox={on:function(k,f){H[k]=f},run:function(){calls.push([].slice.call(arguments))}};
+// Headless Chrome may not report visibility in time on slow machines, so the test reports it itself
+var show;IntersectionObserver=function(f){show=function(r){f([{intersectionRatio:r}])};this.observe=function(){}};
 </script>"""
 
 

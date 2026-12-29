@@ -30,7 +30,7 @@ function check(tag,w){
    const g=w.document.getElementById('log'),top=()=>[...g.children].find(e=>e.offsetTop+e.offsetHeight>g.scrollTop+1).dataset.i;
    g.dispatchEvent(new w.WheelEvent('wheel'));g.scrollTop=g.scrollHeight*.5;await wait(200);const a=top();
    for(const [W,H] of [[320,240],[900,700],[560,380]]){f.style.width=W+'px';f.style.height=H+'px';await wait(1300);n++;if(top()!==a)out.push(l+'/'+p+' reading jumped '+a+'->'+top()+' at '+W+'x'+H);}
-   if(p=='voice-chat'){const own=()=>JSON.stringify(w.calls.filter(x=>x[0]!='claude-chat-sync'));for(let i=0;i<20&&own()=='[]';i++)await wait(500);const c=own();if(c!='[["claude-target",101]]')out.push('resize triggered: '+c);
+   if(p=='voice-chat'){const own=()=>JSON.stringify(w.calls.filter(x=>x[0]!='claude-chat-sync'));if(own()!='[]')out.push('ran while hidden: '+own());w.show(1);await wait(50);const c=own();if(c!='[["claude-target",101]]')out.push('shown page ran: '+c);
     w.document.querySelectorAll('.tab')[1].click();await wait(50);const z=w.calls[w.calls.length-1];if(z.join()!='claude-front,102')out.push('tap: '+z);}
   }
   f.remove();}
