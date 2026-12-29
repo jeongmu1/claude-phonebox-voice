@@ -181,6 +181,17 @@ class Install(unittest.TestCase):
         self.install("--uninstall")
         self.assertEqual([name for name in os.listdir(self.scripts) if "words" in name], [])
 
+    def test_broken_language_file_without_words_of_the_new_language(self):
+        self.install("--lang", "en")
+        with open(self.words_file, "w") as f:
+            json.dump({"wake": ["computer"]}, f)
+        with open(os.path.join(self.scripts, "claude-lang.json"), "w") as f:
+            f.write("{ broken")
+        self.install("--lang", "ja")
+        for name in ("", ".unknown"):  # still in use, and safe from later language changes
+            with open(self.words_file + name) as f:
+                self.assertEqual(json.load(f)["wake"], ["computer"])
+
     def test_page_without_the_chat_widget_is_still_ours(self):
         self.install("--lang", "en")
         voice = self.page("voice")

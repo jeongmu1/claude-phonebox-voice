@@ -380,9 +380,11 @@ def save_language(lang, old_code):
     if old_code and old_code != code and os.path.exists(words):
         os.replace(words, words + "." + old_code)
     stored = words + "." + code
-    if old_code is None and os.path.exists(words) and os.path.exists(stored):
-        # The language file is lost, so the current words belong to some other language. Keep them too
-        os.replace(words, unused_backup(words))
+    if old_code is None and os.path.exists(words):
+        # The language file is lost, so nobody knows which language these words belong to. Keep a copy
+        shutil.copy(words, unused_backup(words))
+        if os.path.exists(stored):
+            os.replace(stored, words)
     if not os.path.exists(words):
         if os.path.exists(stored):
             os.replace(stored, words)
