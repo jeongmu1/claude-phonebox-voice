@@ -112,9 +112,22 @@ class Mask(SyncTest):
             with self.subTest(original):
                 self.assertEqual(self.sync.mask(original), masked)
 
+    def test_hides_secrets_after_many_spaces(self):
+        for count in (11, 5000):
+            for name in (
+                "password:",
+                "password" + " " * count + ":",
+                "password is",
+                "--password",
+                "--password =",
+            ):
+                with self.subTest(name, count=count):
+                    before = name + " " * count
+                    self.assertEqual(self.sync.mask(before + "abc123"), before + "[hidden]")
+
     def test_is_fast_with_long_runs_of_spaces(self):
         start = time.time()
-        for name in ("password:", "password is", "--password"):
+        for name in ("password", "password:", "password is", "--password"):
             self.sync.mask(name + " " * 50000 + "unknown")
         self.assertLess(time.time() - start, 1)
 
