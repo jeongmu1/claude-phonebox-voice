@@ -83,9 +83,12 @@ class Setup(unittest.TestCase):
 
     def test_runs_nothing_when_cut_off(self):
         with open(os.path.join(ROOT, "setup.sh")) as f:
-            length = len(f.read())
-        for cut in (length // 2, length - len('main "$@"\n')):
-            self.assertNotIn("options:", self.run_setup(cut=cut).stdout)
+            script = f.read().rstrip("\n")
+        last_line = script.rindex("\n") + 1
+        # Every place in the last line counts: a cut after "main" would lose --uninstall and install instead
+        for cut in (len(script) // 2, *range(last_line, len(script))):
+            with self.subTest(end=script[last_line:cut]):
+                self.assertNotIn("options:", self.run_setup("--uninstall", cut=cut).stdout)
 
 
 if __name__ == "__main__":

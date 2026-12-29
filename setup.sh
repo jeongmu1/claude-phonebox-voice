@@ -41,7 +41,8 @@ latest_version() {
   esac
 }
 
-# Everything is in a function that is called on the last line, so a download that stops half way runs nothing
+# Everything is in a function that is called on the last line, so a download that stops half way runs nothing.
+# The braces there make bash wait for the whole line, so no option gets lost.
 main() {
   check_mac
 
@@ -61,4 +62,4 @@ main() {
   "$folder/release/install-claude-phonebox-voice" "$@"
 }
 
-main "$@"
+{ main "$@"; }
