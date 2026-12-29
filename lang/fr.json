@@ -2,6 +2,7 @@
   "lang": "fr",
   "locale": "fr-FR",
   "spaces": true,
+  "end_not_after": "",
   "words": {
     "wake": [
       "dis Claude",
@@ -9,6 +10,7 @@
       "dis Clode",
       "dis Cloud",
       "hey Claude",
+      "hey Cloud",
       "hé Claude"
     ],
     "send_after_pause": [
@@ -16,11 +18,11 @@
       "message terminé"
     ],
     "send_now": [
-      "envoie ce message maintenant"
+      "envoie ce message maintenant",
+      "envoi ce message maintenant"
     ],
     "cancel": [
-      "annule ce message",
-      "annuler ce message"
+      "annule ce message"
     ],
     "chime": true,
     "lower_music": true,
@@ -80,30 +82,31 @@
     "never_learn": []
   },
   "wake_suffix": "",
-  "switch": "^(?:pass(?:e|es|er|ez|é)|bascul(?:e|es|er|ez|é)|vas?|retourne)\\s+(?:à|a|sur|vers|dans)\\s+(?:la\\s+|ma\\s+|une\\s+|l['’]\\s*)?(?=sessions?\\s+\\S|(?:prochaine|autre)\\s+session$)(?:sessions?\\s+)?(\\S+(?:\\s+\\S+){0,3}?)(?:\\s+session)?$",
+  "switch": "^(?:chang(?:e|es|er|ez|é)\\s+de\\s+(session)|(?:pass(?:e|es|er|ez|é)|bascul(?:e|es|er|ez|é)|vas?|retourne|reviens)\\s+(?:à|a|sur|vers|dans)\\s+(?:(?:la\\s+|ma\\s+)?sessions?\\s+(?:de\\s+l['’]\\s*|(?:du|des|de\\s+la|de)\\s+)?(?!(?:du|des|de)\\s)(\\S+(?:\\s+\\S+){0,3}?)|(?:la\\s+|une\\s+|l['’]\\s*)?(prochaine|autre)\\s+session))(?:,?\\s+s['’]\\s*il\\s+(?:te|vous)\\s+pla[iî]t)?$",
   "switch_max": 60,
   "next": [
     "suivante",
     "prochaine",
     "autre",
     "d'après",
-    "d’après"
+    "d’après",
+    "session"
   ],
   "speak_replace": [
     [
-      "\\b(dis|dit|hey|hé)\\s*(claude|clode|cloud)\\b",
+      "\\b(dis|dit|hey|hé)[\\s,]*(claude|clode|cloud)\\b",
       "l’assistant"
     ],
     [
-      "\\bannuler?\\s+ce\\s+message\\b",
+      "\\bannuler?[\\s,]+ce[\\s,]+message\\b",
       "annulation"
     ],
     [
-      "\\benvoie\\s+ce\\s+message\\s+maintenant\\b",
+      "\\benvoie?[\\s,]+ce[\\s,]+message[\\s,]+maintenant\\b",
       "envoi immédiat"
     ],
     [
-      "\\b(fin\\s+de\\s+transmission|message\\s+terminé)\\b",
+      "\\b(fin[\\s,]+de[\\s,]+transmission|message[\\s,]+terminé)\\b",
       "terminé"
     ]
   ],
@@ -116,8 +119,9 @@
     "canceled": "Annulé",
     "pick_session": "Choisissez d’abord une session sur votre téléphone",
     "too_long": "Trop long. La limite est de 1 000 caractères",
-    "save_fail": "Impossible d’enregistrer votre message",
+    "save_fail": "Impossible de sauvegarder votre message",
     "send_fail": "Échec de l’envoi à la session. Choisissez-la à nouveau sur votre téléphone",
+    "waiting": "Non envoyé. Claude attend votre accord ou votre réponse. Choisissez dans le Terminal",
     "searching": "Recherche de la session « {0} »",
     "not_found": "Session « {0} » introuvable. Disponibles : {1}",
     "open_fail": "Impossible d’ouvrir la fenêtre de la session",
@@ -165,10 +169,10 @@
     "words_open": "Modifiez les mots dans la fenêtre sur votre Mac"
   },
   "dialog": {
-    "title": "Mots vocaux de Claude",
+    "title": "Commandes vocales de Claude",
     "wake": "Mots qui commencent un message. Séparez-les par des virgules.",
     "end": "Mots qui envoient le message après une courte pause. Séparez-les par des virgules.",
-    "cancel": "Mots qui abandonnent le message. Séparez-les par des virgules.",
+    "cancel": "Mots qui abandonnent le message après une courte pause. Séparez-les par des virgules.",
     "too_short": "« {0} » est trop court. Il faut au moins 3 lettres, ou 2 caractères en coréen, japonais ou chinois.",
     "duplicate": "« {0} » est utilisé deux fois. Chaque mot ne doit avoir qu’un seul rôle.",
     "save": "Enregistrer",
@@ -183,7 +187,7 @@
     "claude-target": "Session Claude cible",
     "claude-send": "Envoyer la dictée à Claude",
     "claude-listen": "Écoute Claude",
-    "claude-learn-toggle": "Apprentissage des mots Claude oui/non",
+    "claude-learn-toggle": "Apprentissage des mots Claude",
     "claude-words": "Mots de début et de fin Claude"
   },
   "plist": {
@@ -195,6 +199,7 @@
     "no_phonebox": "Connexion à PhoneBox impossible. Installez et lancez PhoneBox, puis réessayez.",
     "untested": "Testé uniquement avec PhoneBox {0}, et vous avez la version {1}. Cherchez une version plus récente de ce module, ou ajoutez `--any-version` pour l’installer quand même.",
     "page_taken": "PhoneBox contient déjà une autre page avec l’identifiant « {0} ». Changez cet identifiant, puis réessayez.",
+    "broken_words": "{0} n’est pas un JSON valide ({1}). Corrigez ou supprimez le fichier, puis relancez. Rien n’a été modifié.",
     "save_fail": "Impossible d’enregistrer les réglages de PhoneBox ({0}). Fermez l’écran des réglages et réessayez.",
     "backup": "Anciens réglages enregistrés dans : {0}",
     "removed": "Ce module a été supprimé. PhoneBox reste installé. Si l’écoute était activée, arrêtez-la avec `pkill -x ClaudeListen`.",

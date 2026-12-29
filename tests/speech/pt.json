@@ -10,5 +10,16 @@
   ["Ei Claude, revisa a migration.", "capture|revisa a migration"],
   ["Ei Claude corrige o cálculo da taxa de câmbio", "capture|corrige o cálculo da taxa de câmbio"],
   ["Ei Claude abre um pool request no git hub câmbio desligo", "send|abre um pull request no GitHub"],
-  ["Eu usei Cloud Run ontem. Câmbio desligo.", "none"]
+  ["Eu usei Cloud Run ontem. Câmbio desligo.", "none"],
+  ["Hey Clod roda o lint câmbio desligo", "send|roda o lint"],
+  ["Ei, Claude, roda o build. Câmbio, desligo.", "send|roda o build"],
+  ["Ei Claude troque para a sessão frontend câmbio desligo", "switch|frontend"],
+  ["Ei Claude volta para a minha sessão da API, por favor. Câmbio desligo.", "switch|API"],
+  ["Ei Claude muda pra seção backend câmbio desligo", "switch|backend"],
+  ["Ei Claude vai para outra sessão câmbio desligo", "switch|outra"],
+  ["Ei Claude muda para a sessão seguinte câmbio desligo", "switch|seguinte"],
+  ["Ei Claude passa a sessão para o middleware câmbio desligo", "send|passa a sessão para o middleware"],
+  ["Ei Claude troca a sessão por um token câmbio desligo", "send|troca a sessão por um token"],
+  ["Ei Claude muda para a sessão expirar em uma hora câmbio desligo", "send|muda para a sessão expirar em uma hora"],
+  ["Ei Claude muda para a próxima versão câmbio desligo", "send|muda para a próxima versão"]
 ]

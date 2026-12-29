@@ -10,5 +10,14 @@
   ["Oye Claude, revisa la migración.", "capture|revisa la migración"],
   ["Oye Claude explícame este cambio y deja el resto fuera", "capture|explícame este cambio y deja el resto fuera"],
   ["Oye Claude abre una pool request en git hub cambio y fuera", "send|abre una pull request en GitHub"],
-  ["Súbelo a Google Cloud. Cambio y fuera.", "none"]
+  ["Súbelo a Google Cloud. Cambio y fuera.", "none"],
+  ["Hola, Claude, haz un deploy a staging. Cambio y corto.", "send|haz un deploy a staging"],
+  ["Oye Claude cambia de sesión cambio y fuera", "switch|de sesión"],
+  ["Oye Claude, pásate a la otra sesión, por favor. Cambio y fuera.", "switch|otra"],
+  ["Oye Claude andá a la sesión de los tests cambio y fuera", "switch|tests"],
+  ["Oye Claude vuelve a la sesión del backend por favor cambio y fuera", "switch|backend"],
+  ["Oye Claude ve a la sesión del usuario y comprueba por qué caduca cambio y fuera", "send|ve a la sesión del usuario y comprueba por qué caduca"],
+  ["Oye Claude cambia de sesión al usuario cuando caduque el token cambio y fuera", "send|cambia de sesión al usuario cuando caduque el token"],
+  ["Oye Claude cambia la sesión de usuario para que caduque antes cambio y fuera", "send|cambia la sesión de usuario para que caduque antes"],
+  ["Oye Claude pasa a la siguiente tarea cambio y fuera", "send|pasa a la siguiente tarea"]
 ]

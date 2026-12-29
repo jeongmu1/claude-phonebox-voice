@@ -6,8 +6,20 @@
   ["Hey Claude, wechsle zur Session Frontend. Ende der Durchsage.", "switch|Frontend"],
   ["Hallo Claude, wechsle zur nächsten Sitzung. Ende und aus.", "switch|nächsten"],
   ["Hey Claude, öffne den Pull Request auf Git Hub. Ende der Durchsage.", "send|öffne den Pull Request auf GitHub"],
-  ["Hey Claude, ach nein, Nachricht verwerfen.", "cancel"],
+  ["Hey Claude, ach nein, Diktat abbrechen.", "cancel"],
   ["Hey Claude, warum schlägt der Build fehl?", "capture|warum schlägt der Build fehl"],
   ["Hey Claude, spiel am Ende der Durchsage einen Ton ab.", "capture|spiel am Ende der Durchsage einen Ton ab"],
-  ["Deploy das in die Google Cloud. Ende der Durchsage.", "none"]
+  ["Deploy das in die Google Cloud. Ende der Durchsage.", "none"],
+  ["OK Claude, starte den Build neu. Ende und aus.", "send|starte den Build neu"],
+  ["Hey Claude, wechsle zurück zur Backend-Session. Ende der Durchsage.", "switch|Backend"],
+  ["Hey Claude, geh mal in meine Frontend-Session. Ende der Durchsage.", "switch|Frontend"],
+  ["Hey Claude, wechsel bitte zur Session Login Test. Ende der Durchsage.", "switch|Login Test"],
+  ["Hey Claude, zur nächsten Session wechseln. Ende der Durchsage.", "switch|nächsten"],
+  ["Hey Claude, bitte zur Session Frontend wechseln. Ende der Durchsage.", "switch|Frontend"],
+  ["Hey Claude, wechsle zu einer anderen Session. Ende der Durchsage.", "switch|anderen"],
+  ["Hey Claude, geh in die Session und logge dich aus. Ende der Durchsage.", "send|geh in die Session und logge dich aus"],
+  ["Hey Claude, geh zur Login-Session und lösche die Session. Ende der Durchsage.", "send|geh zur Login-Session und lösche die Session"],
+  ["Hey Claude, wechsle zur Session-Verwaltung. Ende der Durchsage.", "send|wechsle zur Session-Verwaltung"],
+  ["Hey Claude, wechsle zum Branch Main. Ende der Durchsage.", "send|wechsle zum Branch Main"],
+  ["Hey Claude, der Consumer soll jede ungültige Nachricht verwerfen. Ende der Durchsage.", "send|der Consumer soll jede ungültige Nachricht verwerfen"]
 ]

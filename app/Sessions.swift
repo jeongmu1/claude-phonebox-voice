@@ -1,28 +1,74 @@
 // Claude sessions known to PhoneBox, and finding one by a spoken name
+
 import Foundation
 
-struct Session { let id: String, pid: Int, title: String, project: String }
+struct Session {
+    let id: String
+    let pid: Int
+    let title: String
+    let project: String
+    /// Claude shows a question, for example whether it may run a command
+    let isWaiting: Bool
+}
+
+/// Reads the answer of PhoneBox's /work
 func sessions(_ data: Data) -> [Session] {
-    let all = ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any])?["sessions"] as? [[String: Any]] ?? []
-    return all.compactMap {
-        guard $0["tool"] as? String == "claude", let id = $0["id"] as? String, let pid = $0["pid"] as? Int else { return nil }
-        return Session(id: id, pid: pid, title: ($0["title"] ?? $0["name"]) as? String ?? "", project: $0["project"] as? String ?? "")
+    let answer = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+    let all = answer?["sessions"] as? [[String: Any]] ?? []
+    return all.compactMap { item in
+        guard item["tool"] as? String == "claude",
+            let id = item["id"] as? String,
+            let pid = item["pid"] as? Int
+        else { return nil }
+        return Session(
+            id: id,
+            pid: pid,
+            title: (item["title"] ?? item["name"]) as? String ?? "",
+            project: item["project"] as? String ?? "",
+            isWaiting: item["waitingFor"] is String || item["status"] as? String == "waiting"
+        )
     }
 }
 
-func pick(_ name: String, from list: [Session], current: Int?) -> Session? {
-    if (lang["next"] as? [String] ?? []).contains(name.lowercased()) {
-        guard list.count > 1 else { return nil }
-        return list[((list.firstIndex { $0.pid == current } ?? -1) + 1) % list.count]
+/// Finds the session with the most similar name, or nil if none is clearly the best.
+/// Speech rarely matches a name exactly, so this compares how many pairs of letters they share
+func pick(_ name: String, from open: [Session], current: Int?) -> Session? {
+    let nextWords = lang["next"] as? [String] ?? []
+    if nextWords.contains(name.lowercased()) {
+        return next(in: open, after: current)
     }
-    let q = plain(name)
-    func pairs(_ c: [Character]) -> Set<String> { c.count < 2 ? Set(c.map { String($0) }) : Set((0..<c.count - 1).map { String(c[$0...$0 + 1]) }) }
-    let want = pairs(q)
-    guard !want.isEmpty else { return nil }
-    let scored = list.map { s -> (Session, Double) in
-        let have = q.count < 2 ? Set(plain(s.title + s.project).map { String($0) }) : pairs(plain(s.title)).union(pairs(plain(s.project)))
-        return (s, Double(want.intersection(have).count) / Double(want.count))
-    }.sorted { $0.1 > $1.1 }
-    guard let best = scored.first, best.1 >= 0.5, scored.count < 2 || scored[1].1 < best.1 else { return nil }
-    return best.0
+
+    let spoken = plain(name)
+    let wanted = pairs(spoken)
+    guard !wanted.isEmpty else { return nil }
+
+    let scored = open.map { session -> (session: Session, score: Double) in
+        // A single letter has no pairs, so compare letters
+        let has =
+            spoken.count < 2
+            ? letters(plain(session.title + session.project))
+            : pairs(plain(session.title)).union(pairs(plain(session.project)))
+        return (session, Double(wanted.intersection(has).count) / Double(wanted.count))
+    }
+    let ranked = scored.sorted { $0.score > $1.score }
+    guard let best = ranked.first, best.score >= 0.5 else { return nil }
+    let tied = ranked.count > 1 && ranked[1].score == best.score
+    return tied ? nil : best.session
+}
+
+/// Goes around, so saying "next" again and again reaches every session
+private func next(in open: [Session], after current: Int?) -> Session? {
+    guard open.count > 1 else { return nil }
+    let index = open.firstIndex { $0.pid == current } ?? -1
+    return open[(index + 1) % open.count]
+}
+
+private func letters(_ text: [Character]) -> Set<String> {
+    Set(text.map { String($0) })
+}
+
+/// "abcd" becomes "ab", "bc", "cd"
+private func pairs(_ text: [Character]) -> Set<String> {
+    guard text.count > 1 else { return letters(text) }
+    return Set(zip(text, text.dropFirst()).map { String([$0, $1]) })
 }

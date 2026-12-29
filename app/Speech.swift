@@ -1,89 +1,234 @@
 // Understands what was said. No audio or network here, so tests can cover all of it
+
 import Foundation
 
-// The recognizer may insert spaces, so allow them between letters, and a comma where the phrase has a space ("Hey, Claude").
-// Latin words must not match inside longer words
-func pattern(_ l: [String]) -> String {
-    let latin = "A-Za-z0-9À-ÖØ-öø-ÿ"
-    func isLatin(_ c: Character?) -> Bool { c.map { String($0).range(of: "[\(latin)]", options: .regularExpression) != nil } ?? false }
-    return "(?:" + l.map { w in
-        let words = w.split(whereSeparator: { $0.isWhitespace })
-        let body = words.map { $0.map { NSRegularExpression.escapedPattern(for: String($0)) }.joined(separator: "\\s*") }.joined(separator: "[\\s,、，]*")
-        return (isLatin(words.first?.first) ? "(?<![\(latin)])" : "") + body + (isLatin(words.last?.last) ? "(?![\(latin)])" : "")
-    }.joined(separator: "|") + ")"
-}
+// MARK: - Words to listen for
+
 let punctuation = ",.!?。、，！？¿¡"
 let marks = CharacterSet(charactersIn: punctuation + " \n")
-let wakeWords = list("wake"), lastWords = list("send_after_pause")
-let finishWords = list("send_now"), cancelWords = list("cancel")
-let wake = pattern(wakeWords) + (lang["wake_suffix"] as? String ?? ""), finish = pattern(finishWords), cancel = pattern(cancelWords)
-// Languages such as Japanese have no spaces between words, so the end word may follow directly
-let last = (lang["spaces"] as? Bool ?? true ? "(?:^|[\\s\(punctuation)])" : "") + pattern(lastWords) + "[\\s\(punctuation)]*$"
 
-// Words the recognizer should expect, and fixes for words it keeps getting wrong
-let vocabulary = list("vocabulary")
-let corrections = ((words["corrections"] ?? (lang["words"] as? [String: Any])?["corrections"]) as? [String: String] ?? [:])
-    .filter { $0.key.contains { !$0.isWhitespace } }.sorted { ($0.key.count, $0.key) > ($1.key.count, $1.key) }
-func correct(_ s: String) -> String {
-    corrections.reduce(s) { $0.replacingOccurrences(of: pattern([$1.key]), with: NSRegularExpression.escapedTemplate(for: $1.value), options: [.regularExpression, .caseInsensitive]) }
+let wakeWords = list("wake")
+let lastWords = list("send_after_pause")
+let finishWords = list("send_now")
+let cancelWords = list("cancel")
+
+let wake = pattern(wakeWords) + (lang["wake_suffix"] as? String ?? "")
+let finish = pattern(finishWords)
+let cancel = pattern(cancelWords) + atEnd
+let last = lastPattern()
+/// The user cancels and starts again without a pause
+private let cancelThenWake = pattern(cancelWords) + "[\\s\(punctuation)]*(?=\(wake))"
+
+/// Nothing but spaces and punctuation may follow
+private let atEnd = "[\\s\(punctuation)]*$"
+
+/// Matches any of the phrases, however the recognizer writes them.
+/// It may insert spaces, so allow them between letters, and a comma where the phrase has a space ("Hey, Claude")
+func pattern(_ phrases: [String]) -> String {
+    "(?:" + phrases.map(phrasePattern).joined(separator: "|") + ")"
 }
 
-func find(_ p: String, in s: String) -> Range<String.Index>? { s.range(of: p, options: [.regularExpression, .caseInsensitive]) }
+/// Languages such as Japanese have no spaces between words
+private let hasSpaces = lang["spaces"] as? Bool ?? true
 
-// Joins the recognizer's partial results into one text
+private let latin = "A-Za-z0-9À-ÖØ-öø-ÿ"
+
+private func phrasePattern(_ phrase: String) -> String {
+    let words = phrase.split(whereSeparator: { $0.isWhitespace })
+    let wordPatterns = words.map { word in
+        word.map { NSRegularExpression.escapedPattern(for: String($0)) }.joined(separator: "\\s*")
+    }
+    // Latin words must not match inside longer words
+    let before = isLatin(words.first?.first) ? "(?<![\(latin)])" : ""
+    let after = isLatin(words.last?.last) ? "(?![\(latin)])" : ""
+    return before + wordPatterns.joined(separator: "[\\s,、，]*") + after
+}
+
+private func isLatin(_ character: Character?) -> Bool {
+    guard let character else { return false }
+    return String(character).range(of: "[\(latin)]", options: .regularExpression) != nil
+}
+
+/// The end word counts only at the end of the text, and not after what the language excludes,
+/// such as numbers in Japanese: "80%以上" means "80% or more"
+private func lastPattern() -> String {
+    // Without spaces between words, the end word may follow directly
+    let before = hasSpaces ? "(?:^|[\\s\(punctuation)])" : ""
+    let notAfter = lang["end_not_after"] as? String ?? ""
+    // The exclusion is made for the default words. Words the user chose always count
+    let defaults = defaultList("send_after_pause")
+    let phrases = lastWords.map { (defaults.contains($0) ? notAfter : "") + phrasePattern($0) }
+    return before + "(?:" + phrases.joined(separator: "|") + ")" + atEnd
+}
+
+func find(_ pattern: String, in text: String) -> Range<String.Index>? {
+    text.range(of: pattern, options: [.regularExpression, .caseInsensitive])
+}
+
+// MARK: - Corrections
+
+/// Words the recognizer should expect
+let vocabulary = list("vocabulary")
+
+/// Fixes for words it keeps getting wrong, longest first
+let corrections = loadCorrections()
+
+private func loadCorrections() -> [(key: String, value: String)] {
+    let defaults = (lang["words"] as? [String: Any])?["corrections"]
+    let all = (words["corrections"] ?? defaults) as? [String: String] ?? [:]
+    return
+        all
+        .filter { wrong, _ in wrong.contains { !$0.isWhitespace } }
+        .sorted { ($0.key.count, $0.key) > ($1.key.count, $1.key) }
+}
+
+/// Replaces words the recognizer got wrong
+func correct(_ text: String) -> String {
+    var text = text
+    for (wrong, right) in corrections {
+        text = text.replacingOccurrences(
+            of: pattern([wrong]),
+            with: NSRegularExpression.escapedTemplate(for: right),
+            options: [.regularExpression, .caseInsensitive]
+        )
+    }
+    return text
+}
+
+// MARK: - Joining results
+
+/// Joins the recognizer's partial results into one text
 struct Dictation {
-    var committed = "", current = "", capturing = false
-    private var finished = "", finishedAt = Date.distantPast
+    /// Parts that are finished
+    var committed = ""
+    /// The part the recognizer may still change
+    var current = ""
+    /// The wake word was said
+    var capturing = false
+    /// Also true while the last message is being sent and nobody has acted on the new one yet
+    var hasStarted: Bool { capturing || find(wake, in: all) != nil }
+    private var finished = ""
+    private var finishedAt = Date.distantPast
+
     var all: String { committed + current }
 
-    // After a pause the recognizer drops earlier text and starts over, so keep finished parts separately
+    /// After a pause the recognizer drops earlier text and starts over, so keep finished parts separately
     mutating func commit() {
-        if capturing || find(wake, in: current) != nil { committed += current + " " } else { committed = "" }
+        if hasStarted {
+            committed += current + " "
+        } else {
+            committed = ""
+        }
         current = ""
     }
+
+    /// Takes a partial result, which usually repeats the current part with more words
     mutating func hear(_ result: String, at now: Date = Date()) {
-        var t = result
+        var text = result
         // The recognizer can repeat a part right after finishing it. That part is already in committed
-        if !finished.isEmpty, now.timeIntervalSince(finishedAt) < 1.5, t.hasPrefix(finished) { t = String(t.dropFirst(finished.count)).trimmingCharacters(in: marks) }
-        guard !t.isEmpty else { return }
-        // Same beginning means the recognizer rewrote the text, for example spoken numbers into digits, not a new start
-        if t.count * 2 < current.count, !current.hasPrefix(t), t.prefix(2) != current.prefix(2) { commit() }
-        current = t
+        let justFinished = !finished.isEmpty && now.timeIntervalSince(finishedAt) < 1.5
+        if justFinished, repeatsFinished(text) {
+            text = String(text.dropFirst(finished.count)).trimmingCharacters(in: marks)
+        }
+        guard !text.isEmpty else { return }
+        if startsOver(text) { commit() }
+        current = text
     }
+
+    private func repeatsFinished(_ text: String) -> Bool {
+        guard text.hasPrefix(finished) else { return false }
+        // "add" is not repeated in "address"
+        let next = text.dropFirst(finished.count).first
+        let goesOn = next.map { $0.isLetter || $0.isNumber } ?? false
+        return !(goesOn && hasSpaces)
+    }
+
+    /// Much shorter text means a new start. The same beginning means the recognizer rewrote the text,
+    /// for example spoken numbers into digits
+    private func startsOver(_ text: String) -> Bool {
+        let muchShorter = text.count * 2 < current.count
+        let sameBeginning = current.hasPrefix(text) || text.prefix(2) == current.prefix(2)
+        return muchShorter && !sameBeginning
+    }
+
+    /// Call after the last result before a pause
     mutating func end(at now: Date = Date()) {
-        if !current.isEmpty { finished = current; finishedAt = now }
+        if !current.isEmpty {
+            finished = current
+            finishedAt = now
+        }
         commit()
     }
 }
-// Punctuation and spacing may still change after the end word, so compare only letters and digits
-func same(_ a: String, _ b: String) -> Bool { plain(a) == plain(b) }
 
-func plain(_ s: String) -> [Character] { Array(s.lowercased().filter { $0.isLetter || $0.isNumber }) }
+/// Punctuation and spacing may still change after the end word, so compare only letters and digits
+func same(_ first: String, _ second: String) -> Bool {
+    plain(first) == plain(second)
+}
+
+/// Only the letters and digits, in lower case
+func plain(_ text: String) -> [Character] {
+    Array(text.lowercased().filter { $0.isLetter || $0.isNumber })
+}
+
+// MARK: - Meaning
 
 /// What the text heard so far means
 enum Meaning: Equatable {
-    case nothing                // no wake word yet
-    case canceled
+    /// No wake word yet
+    case nothing
+    /// The cancel word was said: discard if silence follows
+    case canceling(String)
     case dictating(String)
-    case ending(String)         // the end word was said: send if silence follows
-    case finished(String)       // send right away
+    /// The end word was said: send if silence follows
+    case ending(String)
+    /// Send right away
+    case finished(String)
 }
+
+/// Looks at the whole text every time, because the recognizer may rewrite earlier words
 func meaning(of all: String) -> Meaning {
-    guard let w = find(wake, in: all) else { return .nothing }
-    let rest = String(all[w.upperBound...])
-    if find(cancel, in: rest) != nil { return .canceled }
-    if let end = find(finish, in: rest) { return .finished(rest[..<end.lowerBound].trimmingCharacters(in: marks)) }
+    guard let start = find(wake, in: all) else { return .nothing }
+    let rest = String(all[start.upperBound...])
+    if let canceled = find(cancelThenWake, in: rest) {
+        return meaning(of: String(rest[canceled.upperBound...]))
+    }
     let body = rest.trimmingCharacters(in: marks)
-    if let end = find(last, in: body) { return .ending(body[..<end.lowerBound].trimmingCharacters(in: marks)) }
+    // Before the end words, because the cancel word may end with one of them
+    if isCanceled(body) {
+        return .canceling(body)
+    }
+    if let end = find(finish, in: body) {
+        let message = body[..<end.lowerBound].trimmingCharacters(in: marks)
+        return isCanceled(message) ? .canceling(message) : .finished(message)
+    }
+    if let end = find(last, in: body) {
+        let message = body[..<end.lowerBound].trimmingCharacters(in: marks)
+        return isCanceled(message) ? .canceling(message) : .ending(message)
+    }
     return .dictating(body)
+}
+
+/// The cancel word may also be part of the message ("add a cancel message button"), so it counts only at the end
+private func isCanceled(_ message: String) -> Bool {
+    find(cancel, in: message) != nil
 }
 
 /// Returns "backend" for "switch to the backend session", or nil if it is not a switch command
 func switchName(_ body: String) -> String? {
     let said = body.trimmingCharacters(in: marks)
-    guard said.count <= lang["switch_max"] as? Int ?? 30, let p = lang["switch"] as? String,
-          let m = (try? NSRegularExpression(pattern: p, options: .caseInsensitive))?.firstMatch(in: said, range: NSRange(said.startIndex..., in: said)),
-          let r = (1..<m.numberOfRanges).lazy.compactMap({ Range(m.range(at: $0), in: said) }).first else { return nil }
-    let name = said[r].trimmingCharacters(in: marks)
-    return name.isEmpty ? nil : name
+    let maxLength = lang["switch_max"] as? Int ?? 30
+    guard said.count <= maxLength,
+        let pattern = lang["switch"] as? String,
+        let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
+        let match = regex.firstMatch(in: said, range: NSRange(said.startIndex..., in: said))
+    else { return nil }
+
+    // The pattern has one group per way to say it. Use the first one that matched
+    for group in 1..<match.numberOfRanges {
+        guard let range = Range(match.range(at: group), in: said) else { continue }
+        let name = said[range].trimmingCharacters(in: marks)
+        return name.isEmpty ? nil : name
+    }
+    return nil
 }

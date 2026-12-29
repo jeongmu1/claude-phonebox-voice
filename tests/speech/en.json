@@ -4,8 +4,18 @@
   ["hey cloud fix the login bug end message", "send|fix the login bug"],
   ["Hey Claude switch to the backend session over and out", "switch|backend"],
   ["Hey Claude go to next session over and out", "switch|next"],
+  ["Hey Claude, can you switch back to the backend session, please? Over and out.", "switch|backend"],
+  ["Hey Claude switch to another session over and out", "switch|another"],
+  ["Hey Claude next session over and out", "switch|next"],
+  ["Hey Claude change to a cookie based session over and out", "send|change to a cookie based session"],
+  ["Hey Claude can you go to the login page and check the session over and out", "send|can you go to the login page and check the session"],
+  ["Hey Claude fix the next session bug over and out", "send|fix the next session bug"],
   ["Hey Claude never mind cancel message", "cancel"],
   ["Hey Claude let's start over", "capture|let's start over"],
   ["They Claude it over and out", "none"],
-  ["deploy to Google Cloud over and out", "none"]
+  ["deploy to Google Cloud over and out", "none"],
+  ["Hey Claude show a cancel message to the user over and out", "send|show a cancel message to the user"],
+  ["Hey Claude add a cancel message button", "capture|add a cancel message button"],
+  ["Hey Claude never mind cancel message over and out", "cancel"],
+  ["Hey Claude delete the logs, cancel message. Hey Claude, list files, over and out", "send|list files"]
 ]

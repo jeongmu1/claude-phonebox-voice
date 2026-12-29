@@ -2,6 +2,7 @@
   "lang": "en",
   "locale": "en-US",
   "spaces": true,
+  "end_not_after": "",
   "words": {
     "wake": [
       "hey Claude",
@@ -62,7 +63,11 @@
       "Python",
       "React",
       "Docker",
-      "README"
+      "README",
+      "repo",
+      "regex",
+      "npm",
+      "localhost"
     ],
     "corrections": {
       "phone box": "PhoneBox",
@@ -74,7 +79,7 @@
     "never_learn": []
   },
   "wake_suffix": "",
-  "switch": "^(?:please\\s+)?(?:switch|go|change|move)\\s+to\\s+(?:the\\s+|my\\s+)?(.+?)\\s+session$",
+  "switch": "^(?:(?:please|can you|could you),?\\s+)*(?:(?:switch|go|change|move)\\s+(?:back\\s+|over\\s+)?to\\s+(?:the\\s+|my\\s+|(?!an?\\s))(.+?)(?<!\\s(?:the|a|my|this))|(?:the\\s+)?(next))\\s+session(?:,?\\s+please)?$",
   "switch_max": 60,
   "next": [
     "next",
@@ -83,19 +88,19 @@
   ],
   "speak_replace": [
     [
-      "\\b(hey|okay|ok)\\s+(claude|claud|clod|cloud)\\b",
+      "\\b(hey|okay|ok)[\\s,]+(claude|claud|clod|cloud)\\b",
       "the assistant"
     ],
     [
-      "\\b(cancel|end)\\s+message\\b",
+      "\\b(cancel|end)[\\s,]+message\\b",
       "that message"
     ],
     [
-      "\\bsend message now\\b",
+      "\\bsend[\\s,]+message[\\s,]+now\\b",
       "send it"
     ],
     [
-      "\\bover and out\\b",
+      "\\bover[\\s,]+and[\\s,]+out\\b",
       "done"
     ]
   ],
@@ -110,6 +115,7 @@
     "too_long": "Too long. The limit is 1,000 characters",
     "save_fail": "Could not save your message",
     "send_fail": "Could not send to the session. Pick it again on your phone",
+    "waiting": "Not sent. Claude is waiting for your approval or answer. Choose in Terminal",
     "searching": "Looking for the “{0}” session",
     "not_found": "No “{0}” session. Available: {1}",
     "open_fail": "Could not open the session window",
@@ -129,7 +135,7 @@
     "latest": "↓ Latest",
     "waiting": "● Waiting for your approval or answer",
     "working": "✻ Working…",
-    "no_session": "No Claude session running",
+    "no_session": "No Claude sessions running",
     "no_chat": "No messages yet",
     "loading": "Loading messages…",
     "running": "Running…",
@@ -142,7 +148,7 @@
     "g3d": "Send",
     "g4d": "Discard",
     "g5": "“Switch to … session”",
-    "g5d": "Change session",
+    "g5d": "Switch sessions",
     "m_start": "Starting…",
     "m_listen": "🎙 Listening · say “{wake}”",
     "m_capture": "● Go ahead · end with “{end}”",
@@ -158,11 +164,11 @@
   },
   "dialog": {
     "title": "Claude voice words",
-    "wake": "Words that start a message. Separate several with commas.",
-    "end": "Words that send a message after a short pause. Separate several with commas.",
-    "cancel": "Words that discard a message. Separate several with commas.",
+    "wake": "Words that start a message. Separate multiple phrases with commas.",
+    "end": "Words that send a message after a short pause. Separate multiple phrases with commas.",
+    "cancel": "Words that discard a message after a short pause. Separate multiple phrases with commas.",
     "too_short": "“{0}” is too short. Use at least 3 letters, or 2 characters in Korean, Japanese or Chinese.",
-    "duplicate": "“{0}” is used twice. Every word needs one job.",
+    "duplicate": "“{0}” is used twice. Each phrase can only do one thing.",
     "save": "Save",
     "close": "Cancel"
   },
@@ -185,12 +191,13 @@
   "install": {
     "mac_only": "This only works on macOS.",
     "no_phonebox": "Cannot connect to PhoneBox. Install and start PhoneBox, then try again.",
-    "untested": "This has been tested with PhoneBox {0} only, and you have {1}. Look for a newer version of this add-on, or add `--any-version` to install anyway.",
+    "untested": "This add-on has only been tested with PhoneBox {0}, but you have {1}. Look for a newer version of the add-on, or use `--any-version` to install anyway.",
     "page_taken": "PhoneBox already has another page with the id '{0}'. Change that id, then try again.",
+    "broken_words": "{0} is not valid JSON ({1}). Fix or delete the file, then run this again. Nothing was changed.",
     "save_fail": "Could not save PhoneBox settings ({0}). Close the settings screen and try again.",
     "backup": "Previous settings saved to: {0}",
     "removed": "Removed this add-on. PhoneBox is still installed. If listening was on, stop it with `pkill -x ClaudeListen`.",
     "installed": "Installed. Open the '{0}' page on your phone and tap the listening button.",
-    "rebuilt": "The voice app was rebuilt. If listening was on, turn it off and on again, and allow any permission prompts."
+    "rebuilt": "The voice app was rebuilt. If listening was on, turn it off and on again, and allow any permissions it asks for."
   }
 }

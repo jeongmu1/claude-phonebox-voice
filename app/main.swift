@@ -1,35 +1,54 @@
 // Listens to the Mac microphone while the PhoneBox voice button is on.
-// Sends what is said between the wake word and the end word to the chosen Claude session. Words and text come from the language file.
+// Sends what is said between the wake word and the end word to the chosen Claude session.
+// Words and text come from the language file.
 // Recognition runs on this Mac only. Speech before the wake word is never stored or sent.
+
 import AppKit
 
-// For tests: print what the speech means and exit.
-// Speech is split by "|" into recognizer results. A result ending in "#" is the last one before a pause
-if parsing {
+/// For tests: print what the speech means.
+/// Speech is split by "|" into recognizer results. A result ending in "#" is the last one before a pause
+func printMeaning(of speech: String) {
     var heard = Dictation()
-    for part in CommandLine.arguments[4].split(separator: "|") {
-        heard.hear(part.hasSuffix("#") ? String(part.dropLast()) : String(part))
+    for part in speech.split(separator: "|") {
+        let isLast = part.hasSuffix("#")
+        heard.hear(String(isLast ? part.dropLast() : part))
         if meaning(of: heard.all) != .nothing { heard.capturing = true }
-        if part.hasSuffix("#") { heard.end() }
+        if isLast { heard.end() }
     }
     switch meaning(of: heard.all) {
-    case .nothing: print("none")
-    case .canceled: print("cancel")
-    case .dictating(let body): print("capture|" + body)
+    case .nothing:
+        print("none")
+    case .canceling:
+        print("cancel")
+    case .dictating(let body):
+        print("capture|" + body)
     case .ending(let body), .finished(let body):
         let text = correct(body)
-        print(switchName(text).map { "switch|" + $0 } ?? "send|" + text)
+        if let name = switchName(text) {
+            print("switch|" + name)
+        } else {
+            print("send|" + text)
+        }
     }
+}
+
+if parsing {
+    printMeaning(of: CommandLine.arguments[4])
     exit(0)
 }
 
-unduck()  // restore the volume if the last run ended abnormally
+// The last run may have ended abnormally: restore the volume and delete an unsent message
+unduck()
+try? FileManager.default.removeItem(at: script(".claude-voice-text"))
+
+// The voice button stops the app with SIGTERM. Restore the volume before quitting
 signal(SIGTERM, SIG_IGN)
 let term = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
-term.setEventHandler { unduck(); exit(0) }
+term.setEventHandler { quitApp() }
 term.resume()
+
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
-let listener = Listener()
+let listener = Listener()  // keep it in a variable, because the app holds its delegate weakly
 app.delegate = listener
 app.run()

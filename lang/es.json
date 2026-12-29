@@ -2,6 +2,7 @@
   "lang": "es",
   "locale": "es-ES",
   "spaces": true,
+  "end_not_after": "",
   "words": {
     "wake": [
       "oye Claude",
@@ -36,6 +37,7 @@
       "conflicto",
       "rebase",
       "cherry-pick",
+      "deploy",
       "despliegue",
       "rollback",
       "hotfix",
@@ -79,43 +81,46 @@
     "never_learn": []
   },
   "wake_suffix": "",
-  "switch": "^(?:por\\s+favor,?\\s+)?(?:c[aá]mbi(?:a|á|e|ar)(?:te|me)?|ve|vete|vaya|ir|pasa|pasar|vuelve)\\s+a\\s+(?:la\\s+|mi\\s+)?(?:sesi[oó]n\\s+(?:(?:de\\s+la|del|de)\\s+)?|(?=(?:siguiente|pr[oó]xima|otra)\\s+sesi[oó]n))(.+?)(?:\\s+sesi[oó]n)?(?:,?\\s+por\\s+favor)?$",
+  "switch": "^(?:por\\s+favor,?\\s+)?(?:c[aá]mbi(?:a|á|e|ar)(?:te|me)?\\s+(de\\s+sesi[oó]n)|(?:c[aá]mbi(?:a|á|e|ar)(?:te|me)?|ve|vete|vaya|ir|and[aá](?:te)?|p[aá]s(?:a|á|e|ar)(?:te|me)?|vuelve|volver)\\s+a\\s+(?:la\\s+|mi\\s+)?(?:sesi[oó]n\\s+(?:(?:de\\s+las?|de\\s+los|del|de)\\s+)?|(?=(?:siguiente|pr[oó]xima|otra)\\s+sesi[oó]n))(\\S+(?:\\s+\\S+){0,3}?)(?:\\s+sesi[oó]n)?)(?:,?\\s+por\\s+favor)?$",
   "switch_max": 60,
   "next": [
     "siguiente",
     "próxima",
     "proxima",
-    "otra"
+    "otra",
+    "de sesión",
+    "de sesion"
   ],
   "speak_replace": [
     [
-      "\\b(oye|hola)\\s*(claude|claud|clod|cloud)\\b",
+      "\\b(oye|hola)[\\s,]*(claude|claud|clod|cloud)\\b",
       "el asistente"
     ],
     [
-      "\\bcancelar\\s*mensaje\\b",
+      "\\bcancelar[\\s,]*mensaje\\b",
       "descartarlo"
     ],
     [
-      "\\benviar\\s*mensaje\\s*ahora\\b",
+      "\\benviar[\\s,]*mensaje[\\s,]*ahora\\b",
       "enviarlo"
     ],
     [
-      "\\bcambio\\s*y\\s*(fuera|corto)\\b",
+      "\\bcambio[\\s,]*y[\\s,]*(fuera|corto)\\b",
       "listo"
     ]
   ],
   "app": {
     "perm_check": "Comprobando permisos",
     "perm_need": "Permite el micrófono y el reconocimiento de voz en tu Mac",
-    "no_ondevice": "El reconocimiento de voz en el dispositivo no está listo para español. En tu Mac, abre Ajustes del Sistema > Teclado > Dictado, añade Español y espera a que se descargue",
+    "no_ondevice": "El reconocimiento de voz en el dispositivo no está listo para el español. En tu Mac, abre Ajustes del Sistema > Teclado > Dictado, añade Español y espera a que se descargue",
     "no_mic": "No se ha encontrado ningún micrófono",
     "mic_fail": "No se ha podido abrir el micrófono",
     "canceled": "Cancelado",
-    "pick_session": "Primero elige una sesión en el móvil",
+    "pick_session": "Primero elige una sesión en el teléfono",
     "too_long": "Demasiado largo. El límite es de 1000 caracteres",
     "save_fail": "No se ha podido guardar tu mensaje",
-    "send_fail": "No se ha podido enviar a la sesión. Vuelve a elegirla en el móvil",
+    "send_fail": "No se ha podido enviar a la sesión. Vuelve a elegirla en el teléfono",
+    "waiting": "No enviado. Claude espera tu aprobación o respuesta. Elige en Terminal",
     "searching": "Buscando la sesión “{0}”",
     "not_found": "No existe la sesión “{0}”. Disponibles: {1}",
     "open_fail": "No se ha podido abrir la ventana de la sesión",
@@ -163,10 +168,10 @@
     "words_open": "Cambia las palabras en la ventana de tu Mac"
   },
   "dialog": {
-    "title": "Palabras de voz de Claude",
+    "title": "Comandos de voz de Claude",
     "wake": "Palabras que inician un mensaje. Si hay varias, sepáralas con comas.",
     "end": "Palabras que envían el mensaje tras una breve pausa. Si hay varias, sepáralas con comas.",
-    "cancel": "Palabras que descartan el mensaje. Si hay varias, sepáralas con comas.",
+    "cancel": "Palabras que descartan el mensaje tras una breve pausa. Si hay varias, sepáralas con comas.",
     "too_short": "“{0}” es demasiado corto. Usa al menos 3 letras, o 2 caracteres en coreano, japonés o chino.",
     "duplicate": "“{0}” está repetido. Cada palabra debe tener una sola función.",
     "save": "Guardar",
@@ -193,10 +198,11 @@
     "no_phonebox": "No se puede conectar con PhoneBox. Instala y abre PhoneBox, y vuelve a intentarlo.",
     "untested": "Solo se ha probado con PhoneBox {0} y tienes la versión {1}. Busca una versión más reciente de este complemento o añade `--any-version` para instalarlo de todos modos.",
     "page_taken": "PhoneBox ya tiene otra página con el id '{0}'. Cambia ese id y vuelve a intentarlo.",
+    "broken_words": "{0} no es un JSON válido ({1}). Corrige o elimina el archivo y vuelve a ejecutar esto. No se ha cambiado nada.",
     "save_fail": "No se ha podido guardar la configuración de PhoneBox ({0}). Cierra la pantalla de ajustes y vuelve a intentarlo.",
     "backup": "Configuración anterior guardada en: {0}",
     "removed": "Se ha eliminado este complemento. PhoneBox sigue instalado. Si la escucha estaba activada, detenla con `pkill -x ClaudeListen`.",
-    "installed": "Instalado. Abre la página '{0}' en el móvil y toca el botón de escucha.",
+    "installed": "Instalado. Abre la página '{0}' en el teléfono y toca el botón de escucha.",
     "rebuilt": "Se ha recompilado la app de voz. Si la escucha estaba activada, desactívala y vuelve a activarla, y acepta los permisos que se soliciten."
   }
 }

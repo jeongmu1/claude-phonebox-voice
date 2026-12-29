@@ -9,5 +9,15 @@
   ["Dis Claude, non, laisse tomber, annule ce message.", "cancel"],
   ["Dis Claude, pourquoi le build échoue ?", "capture|pourquoi le build échoue"],
   ["Dis Claude, ajoute un log à la fin de transmission des données.", "capture|ajoute un log à la fin de transmission des données"],
-  ["Claude m’a dit de relancer le serveur. Fin de transmission.", "none"]
+  ["Claude m’a dit de relancer le serveur. Fin de transmission.", "none"],
+  ["Hey Cloud, lance le linter. Message terminé.", "send|lance le linter"],
+  ["Dis Claude, relance le build. Envoi ce message maintenant.", "send|relance le build"],
+  ["Dis Claude, change de session. Fin de transmission.", "switch|session"],
+  ["Dis Claude, reviens à la session du backend, s’il te plaît. Fin de transmission.", "switch|backend"],
+  ["Dis Claude, passe à la session de l’API. Fin de transmission.", "switch|API"],
+  ["Dis Claude, passe à la session d’après. Fin de transmission.", "switch|d’après"],
+  ["Dis Claude, passe à une autre session. Fin de transmission.", "switch|autre"],
+  ["Dis Claude, passe à une session Redis. Fin de transmission.", "send|passe à une session Redis"],
+  ["Dis Claude, change de session de base de données. Fin de transmission.", "send|change de session de base de données"],
+  ["Dis Claude, ajoute un bouton pour annuler ce message.", "capture|ajoute un bouton pour annuler ce message"]
 ]

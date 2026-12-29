@@ -1,5 +1,8 @@
 #!/usr/bin/python3
-"""Check the language files and speech parsing. Needs no microphone or PhoneBox. Run: /usr/bin/python3 tests/test_languages.py"""
+"""Check the language files and speech parsing. Needs no microphone or PhoneBox.
+
+Run: /usr/bin/python3 tests/test_languages.py
+"""
 import glob
 import json
 import os
@@ -9,19 +12,37 @@ import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CASES = {}  # code -> [what is said, what it means]
-for name in sorted(os.listdir(os.path.join(ROOT, "tests", "speech"))):
-    with open(os.path.join(ROOT, "tests", "speech", name), encoding="utf-8") as f:
-        CASES[name[:-5]] = json.load(f)
 
 
-def load(code):
-    with open(os.path.join(ROOT, "lang", code + ".json"), encoding="utf-8") as f:
+def codes_in(folder):
+    """Language codes of the files in a folder: en.json is "en"."""
+    return sorted(name[: -len(".json")] for name in os.listdir(folder))
+
+
+def read_json(*path):
+    with open(os.path.join(ROOT, *path), encoding="utf-8") as f:
         return json.load(f)
 
 
-def shape(v):
-    return {k: "dict" if k == "corrections" else shape(x) for k, x in v.items()} if isinstance(v, dict) else type(v).__name__
+def load(code):
+    return read_json("lang", code + ".json")
+
+
+LANGUAGES = codes_in(os.path.join(ROOT, "lang"))
+
+# Language code -> list of [what is said, what it means]
+SPEECH = {
+    code: read_json("tests", "speech", code + ".json")
+    for code in codes_in(os.path.join(ROOT, "tests", "speech"))
+}
+
+
+def shape(value):
+    """The keys and types of a language file, without its text."""
+    if not isinstance(value, dict):
+        return type(value).__name__
+    # Every language has its own corrections, so their keys may differ
+    return {key: "dict" if key == "corrections" else shape(item) for key, item in value.items()}
 
 
 class Languages(unittest.TestCase):
@@ -29,69 +50,122 @@ class Languages(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.app = os.path.join(cls.tmp.name, "listen")
-        subprocess.run(["/usr/bin/swiftc", *glob.glob(os.path.join(ROOT, "app", "*.swift")), "-o", cls.app], check=True)
+        sources = glob.glob(os.path.join(ROOT, "app", "*.swift"))
+        subprocess.run(["/usr/bin/swiftc", *sources, "-o", cls.app], check=True)
 
     @classmethod
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
     def parse(self, code, words, said):
+        """What the voice app understands: "send|the message", "none" and so on."""
         path = os.path.join(self.tmp.name, "words.json")
         with open(path, "w", encoding="utf-8") as f:
             json.dump(words, f)
-        return subprocess.run([self.app, "--parse", os.path.join(ROOT, "lang", code + ".json"), path, said],
-                              capture_output=True, text=True, check=True).stdout.strip()
+        return subprocess.run(
+            [self.app, "--parse", os.path.join(ROOT, "lang", code + ".json"), path, said],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
 
     def test_same_keys(self):
         want = shape(load("en"))
-        for name in os.listdir(os.path.join(ROOT, "lang")):
-            with self.subTest(name):
-                self.assertEqual(shape(load(name[:-5])), want)
+        for code in LANGUAGES:
+            with self.subTest(code):
+                self.assertEqual(shape(load(code)), want)
 
     def test_every_language_has_speech_samples(self):
-        self.assertEqual({n[:-5] for n in os.listdir(os.path.join(ROOT, "lang"))}, set(CASES))
+        self.assertEqual(LANGUAGES, sorted(SPEECH))
 
     def test_page_text(self):
         used = set()
         for name in os.listdir(os.path.join(ROOT, "pages")):
             with open(os.path.join(ROOT, "pages", name), encoding="utf-8") as f:
                 used |= set(re.findall(r"\{\{(\w+)\}\}", f.read()))
-        for name in os.listdir(os.path.join(ROOT, "lang")):
-            page = load(name[:-5])["page"]
-            self.assertEqual(set(page) | {"voice", "wake", "end", "cancel"}, used)  # these are set by the installer
-            for k, v in page.items():
-                self.assertNotRegex(v, r"['\\<&\n]", (name, k))
+        set_by_installer = {"voice", "wake", "end", "cancel"}
+        for code in LANGUAGES:
+            page = load(code)["page"]
+            self.assertEqual(set(page) | set_by_installer, used)
+            for key, text in page.items():
+                self.assertNotRegex(text, r"['\\<&\n]", (code, key))
 
     def test_speech(self):
-        for code, cases in CASES.items():
+        for code, cases in SPEECH.items():
             for said, want in cases:
                 with self.subTest(said):
                     self.assertEqual(self.parse(code, load(code)["words"], said), want)
 
     def test_recognizer_results(self):
-        for said, want in [
-            ("hey claude run|hey claude run the tests#|hey claude run the tests|over and out", "send|run the tests"),  # repeats a finished part
-            ("hey claude run the tests#|over and out#|over and out", "send|run the tests"),
-            ("hey claude add one hundred twenty three thousand four hundred fifty six|hey claude add 123456 over and out", "send|add 123456"),
-            ("hey claude run the tests and the linter|fix it|fix it over and out", "send|run the tests and the linter fix it"),  # starts over after a pause
-        ]:
-            with self.subTest(said):
-                self.assertEqual(self.parse("en", load("en")["words"], said), want)
+        """The recognizer revises its result while the user speaks. # marks a finished part."""
+        english = load("en")["words"]
+
+        def check(results, want):
+            with self.subTest(results):
+                self.assertEqual(self.parse("en", english, "|".join(results)), want)
+
+        # It repeats a finished part
+        check(
+            ["hey claude run", "hey claude run the tests#", "hey claude run the tests", "over and out"],
+            "send|run the tests",
+        )
+        check(
+            ["hey claude run the tests#", "over and out#", "over and out"],
+            "send|run the tests",
+        )
+        # It rewrites numbers
+        check(
+            [
+                "hey claude add one hundred twenty three thousand four hundred fifty six",
+                "hey claude add 123456 over and out",
+            ],
+            "send|add 123456",
+        )
+        # It starts over after a pause
+        check(
+            ["hey claude run the tests and the linter", "fix it", "fix it over and out"],
+            "send|run the tests and the linter fix it",
+        )
+        # A new word begins like the finished part
+        check(["hey claude#", "add#", "address the bug over and out"], "send|add address the bug")
+
+    def test_own_words(self):
+        english = dict(load("en")["words"], send_after_pause=["send"], cancel=["never send"])
+        self.assertEqual(self.parse("en", english, "hey claude delete the logs never send"), "cancel")
+
+        japanese = dict(load("ja")["words"], send_after_pause=["送信"])
+        self.assertEqual(self.parse("ja", japanese, "クロード、ポートを8080送信"), "send|ポートを8080")
+
+        blank = dict(load("en")["words"], wake=[" "])
+        self.assertEqual(self.parse("en", blank, "run the tests over and out"), "none")
 
     def test_corrections(self):
-        words = dict(load("en")["words"], corrections={"cube control": "kubectl", "a": "b$1"})
-        self.assertEqual(self.parse("en", words, "hey claude run Cube Control again over and out"), "send|run kubectl again")
-        self.assertEqual(self.parse("en", words, "hey claude a over and out"), "send|b$1")
-        self.assertEqual(self.parse("es", dict(load("es")["words"], corrections={"comit": "commit"}), "oye Claude revisa el comité cambio y fuera"), "send|revisa el comité")
-        self.assertEqual(self.parse("ko", load("ko")["words"], "클로드 폰 박스 고쳐 줘 오버"), "send|폰박스 고쳐 줘")
+        english = dict(load("en")["words"], corrections={"cube control": "kubectl", "a": "b$1"})
+        said = "hey claude run Cube Control again over and out"
+        self.assertEqual(self.parse("en", english, said), "send|run kubectl again")
+        self.assertEqual(self.parse("en", english, "hey claude a over and out"), "send|b$1")
+
+        # Only whole words are corrected
+        spanish = dict(load("es")["words"], corrections={"comit": "commit"})
+        said = "oye Claude revisa el comité cambio y fuera"
+        self.assertEqual(self.parse("es", spanish, said), "send|revisa el comité")
+
+        korean = load("ko")["words"]
+        self.assertEqual(self.parse("ko", korean, "클로드 폰 박스 고쳐 줘 오버"), "send|폰박스 고쳐 줘")
 
     def test_read_aloud_does_not_wake(self):
-        for code in CASES:
+        for code in SPEECH:
             lang = load(code)
-            text = " / ".join(sum((lang["words"][k] for k in ("wake", "send_now", "cancel")), []))
-            for word, to in lang["speak_replace"]:
-                text = re.sub(word, to, text, flags=re.I)
+            commands = lang["words"]["wake"] + lang["words"]["send_now"] + lang["words"]["cancel"]
+            # The app accepts a comma where a phrase has a space, as in "Hey, Claude"
+            with_commas = [command.replace(" ", ", ") for command in commands]
+            text = " / ".join(commands + with_commas)
+            for pattern, replacement in lang["speak_replace"]:
+                text = re.sub(pattern, replacement, text, flags=re.I)
             self.assertEqual(self.parse(code, lang["words"], text), "none", text)
+            for command in commands:
+                self.assertNotIn(command.lower(), text.lower())
 
 
-unittest.main()
+if __name__ == "__main__":
+    unittest.main()

@@ -1,255 +1,242 @@
-// The microphone loop: recognize, act on the meaning, report the state to the phone
-import AppKit
+// The app itself: connects the parts, follows the message being dictated and decides when to send it
+
 import AVFoundation
+import AppKit
 import Speech
 
-final class Feed {  // current recognition request, shared with the audio thread
-    private let lock = NSLock()
-    private var request: SFSpeechAudioBufferRecognitionRequest?
-    private var held: [AVAudioPCMBuffer] = []
-    func set(_ r: SFSpeechAudioBufferRecognitionRequest) { lock.lock(); request?.endAudio(); request = r; held.forEach(r.append); held = []; lock.unlock() }
-    // The recognizer stopped: keep incoming audio for the next request so no words are lost in between
-    func hold() { lock.lock(); request = nil; lock.unlock() }
-    func clear() { lock.lock(); held = []; lock.unlock() }
-    func append(_ b: AVAudioPCMBuffer) { lock.lock(); if let request { request.append(b) } else if held.count < 100 { held.append(b) }; lock.unlock() }
-}
-
+/// Everything here runs on the main thread
 final class Listener: NSObject, NSApplicationDelegate {
-    let engine = AVAudioEngine(), feed = Feed()
-    let recognizer = SFSpeechRecognizer(locale: Locale(identifier: lang["locale"] as? String ?? "en-US"))
-    var task: SFSpeechRecognitionTask?
-    var generation = 0, started = Date(), heard = Date(), phoneSeen = Date()
-    var said = Dictation(), sending = false
-    var state = "start", text = "", beat = 0, picked: [String: Any]?
+    private let expected = ExpectedWords()
+    private let phone: PhoneStatus
+    private let recognizer: SpeechRecognizer
+    private let sender: MessageSender
 
-    func applicationDidFinishLaunching(_ n: Notification) {
-        show("start", tr("perm_check"))
-        learnSessions()
-        learnWords()
-        SFSpeechRecognizer.requestAuthorization { s in
-            AVCaptureDevice.requestAccess(for: .audio) { mic in
-                DispatchQueue.main.async {
-                    guard s == .authorized, mic else { return self.fail(tr("perm_need")) }
-                    self.begin()
-                }
-            }
-        }
-        // Stop listening when the screen locks
-        DistributedNotificationCenter.default().addObserver(forName: Notification.Name("com.apple.screenIsLocked"), object: nil, queue: .main) { _ in unduck(); exit(0) }
+    private var said = Dictation()
+    private var sending = false
+    private var lastHeard = Date()
+    private var ticks = 0
+
+    private let lowerVolumeDelay = 0.25  // let the start sound play first
+    private let silenceAfterCommand = 0.8
+    private let quitAfterFailureDelay = 3.0
+    private let maxDictationSilence = 60.0  // then drop a message nobody finishes
+    private let maxRequestAge = 50.0  // start a new request before it gets slow or stops
+    private let quietBeforeRefresh = 2.0  // but not while somebody is talking
+
+    // MARK: - Start
+
+    override init() {
+        phone = PhoneStatus(expected: expected)
+        recognizer = SpeechRecognizer(expected: expected)
+        sender = MessageSender(phone: phone)
+        super.init()
+
+        phone.isBusy = { self.said.hasStarted || self.sending }
+        recognizer.onMicrophoneReady = { self.startListening() }
+        recognizer.onFailure = { problem in self.fail(problem) }
+        recognizer.onText = { text, ended in self.hear(text, ended: ended) }
+        recognizer.onInterruption = { error in self.keepWords(interruptedBy: error) }
+        sender.onDone = { message, ok in self.finishSending(message, ok: ok) }
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        phone.show(.start, tr("perm_check"))
+        expected.learnSessionNames()
+        expected.learnWords()
+        askPermissions()
+        quitWhenScreenLocks()
         Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in self.tick() }
-        NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { _ in note("audio device changed, capturing=\(self.said.capturing)"); self.begin() }
+        restartWhenAudioDeviceChanges()
     }
 
-    func begin(tries: Int = 5) {
-        guard let recognizer, recognizer.supportsOnDeviceRecognition else { return fail(tr("no_ondevice")) }
-        engine.stop()
-        let input = engine.inputNode
-        input.removeTap(onBus: 0)
-        let format = input.outputFormat(forBus: 0)
-        guard format.sampleRate > 0 else { return again(tries, tr("no_mic")) }
-        feed.clear()  // held audio may have the old format
-        input.installTap(onBus: 0, bufferSize: 2048, format: format) { [feed] b, _ in feed.append(b) }
-        do { try engine.start() } catch { return again(tries, tr("mic_fail")) }
-        if said.capturing { said.commit(); listen() } else { reset(); show("listen", "") }  // keep what was already said
-    }
-
-    // The microphone can be gone for a moment while audio devices switch
-    func again(_ tries: Int, _ problem: String) {
-        guard tries > 0 else { return fail(problem) }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.begin(tries: tries - 1) }
-    }
-
-    func reset() { unduck(); said = Dictation(); listen() }
-
-    func listen() {
-        generation += 1
-        let mine = generation
-        task?.cancel()
-        let r = SFSpeechAudioBufferRecognitionRequest()
-        r.shouldReportPartialResults = true
-        r.requiresOnDeviceRecognition = true
-        r.taskHint = .dictation
-        // Apple advises keeping this list to about 100 phrases
-        r.contextualStrings = Array((wakeWords + lastWords + finishWords + cancelWords + sessionNames + vocabulary + corrections.map { $0.value } + learned).prefix(100))
-        feed.set(r)
-        started = Date()
-        task = recognizer?.recognitionTask(with: r) { result, error in
-            DispatchQueue.main.async {
-                guard mine == self.generation else { return }
-                if let result { self.heardText(result.bestTranscription.formattedString, ended: result.isFinal || result.speechRecognitionMetadata != nil) }
-                guard mine == self.generation else { return }
-                if error != nil || result?.isFinal == true {
-                    if let e = error as NSError? { note("recognizer restarted: \(e.domain) \(e.code), capturing=\(self.said.capturing)") }
-                    self.said.commit()
-                    self.feed.hold()
-                    self.generation += 1
-                    let next = self.generation
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { if next == self.generation { self.listen() } }
+    private func askPermissions() {
+        SFSpeechRecognizer.requestAuthorization { speech in
+            AVCaptureDevice.requestAccess(for: .audio) { microphone in
+                DispatchQueue.main.async {
+                    guard speech == .authorized, microphone else {
+                        return self.fail(tr("perm_need"))
+                    }
+                    self.recognizer.startMicrophone()
                 }
             }
         }
     }
 
-    func heardText(_ t: String, ended: Bool) {
-        if !t.isEmpty { said.hear(t); heard = Date() }
-        judge()
+    private func quitWhenScreenLocks() {
+        DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name("com.apple.screenIsLocked"),
+            object: nil,
+            queue: .main
+        ) { _ in
+            quitApp()
+        }
+    }
+
+    private func restartWhenAudioDeviceChanges() {
+        NotificationCenter.default.addObserver(
+            forName: .AVAudioEngineConfigurationChange,
+            object: recognizer.engine,
+            queue: .main
+        ) { _ in
+            note("audio device changed, capturing=\(self.said.capturing)")
+            self.recognizer.startMicrophone()
+        }
+    }
+
+    private func fail(_ problem: String) {
+        unduck()
+        phone.show(.error, problem)
+        after(quitAfterFailureDelay) { exit(1) }
+    }
+
+    // MARK: - Listening
+
+    /// The microphone starts at launch, and again when the audio device changes
+    private func startListening() {
+        if said.hasStarted {
+            // Keep what was already said
+            said.commit()
+            recognizer.listen()
+        } else {
+            reset()
+            phone.show(.listen, "")
+        }
+    }
+
+    /// Forgets what was said and waits for the wake word
+    private func reset() {
+        unduck()
+        said = Dictation()
+        recognizer.listen()
+    }
+
+    private func hear(_ text: String, ended: Bool) {
+        if !text.isEmpty {
+            said.hear(text)
+            lastHeard = Date()
+        }
+        actOnWhatWasSaid()
         if ended { said.end() }
     }
 
-    func judge() {
+    private func keepWords(interruptedBy error: Error?) {
+        if let error = error as NSError? {
+            note("recognizer restarted: \(error.domain) \(error.code), capturing=\(said.capturing)")
+        }
+        said.commit()
+    }
+
+    // MARK: - Acting on what was said
+
+    private func actOnWhatWasSaid() {
         guard !sending else { return }
-        let all = said.all, meaning = meaning(of: all)
-        if meaning == .nothing { return }
+        let all = said.all
+        let meaning = meaning(of: all)
+        if meaning == .nothing { return stopCapturing() }
         if !said.capturing { startCapturing() }
+
         switch meaning {
-        case .nothing: break
-        case .canceled: show("cancel", tr("canceled")); reset()
-        case .dictating(let body): show("capture", body)
-        case .ending(let body): show("capture", body); waitThenSend(body, after: all)
-        case .finished(let body): sendOrDrop(body)
+        case .nothing:
+            break
+        case .canceling(let body):
+            phone.show(.capture, body)
+            afterSilence(whole: all) { self.discard() }
+        case .dictating(let body):
+            phone.show(.capture, body)
+        case .ending(let body):
+            phone.show(.capture, body)
+            afterSilence(whole: all) { self.sendOrDrop(body) }
+        case .finished(let body):
+            sendOrDrop(body)
         }
     }
 
-    func startCapturing() {
+    private func startCapturing() {
         said.capturing = true
         chime("Tink")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { if self.said.capturing { duck() } }
-    }
-
-    // Send only if nothing follows the end word for 0.8 seconds
-    func waitThenSend(_ body: String, after whole: String) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-            if self.said.capturing, !self.sending, same(self.said.all, whole) { self.sendOrDrop(body) }
+        after(lowerVolumeDelay) {
+            if self.said.capturing { duck() }
         }
     }
 
-    func sendOrDrop(_ body: String) {
-        if body.isEmpty { show("listen", ""); reset() } else { send(body) }
+    /// The recognizer changed its mind: it was not the wake word
+    private func stopCapturing() {
+        guard said.capturing else { return }
+        said.capturing = false
+        unduck()
+        phone.show(.listen, "")
     }
 
-    func send(_ spoken: String) {
-        let body = correct(spoken)
-        sending = true
+    /// The end and cancel words may also be part of the message, so act only if nothing follows them
+    private func afterSilence(whole: String, _ action: @escaping () -> Void) {
+        after(silenceAfterCommand) {
+            if self.said.capturing, !self.sending, same(self.said.all, whole) {
+                action()
+            }
+        }
+    }
+
+    private func discard() {
+        phone.show(.cancel, tr("canceled"))
         reset()
-        let raw = (try? String(contentsOf: script(".claude-voice-target"), encoding: .utf8)) ?? ""
-        let pid = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard Int(pid) != nil else { return sent(tr("pick_session"), ok: false) }
-        guard body.count <= 1000 else { return sent(tr("too_long"), ok: false) }
-        if let name = switchName(body) { return change(to: name, from: Int(pid)) }
-        show("sending", body)
-        // Type straight into the target session without changing the visible tab
-        let file = script(".claude-voice-text")
-        guard FileManager.default.createFile(atPath: file.path, contents: Data(body.utf8), attributes: [.posixPermissions: 0o600]) else { return sent(tr("save_fail"), ok: false) }
-        api("/run/claude-send", ["value": pid]) { code, _ in
-            guard code == 200 else {
-                try? FileManager.default.removeItem(at: file)
-                return self.sent(tr("send_fail") + " (\(code))", ok: false)
-            }
-            self.confirm(file, body, tries: 25)
+    }
+
+    private func sendOrDrop(_ body: String) {
+        if body.isEmpty {
+            phone.show(.listen, "")
+            reset()
+        } else {
+            send(body)
         }
     }
 
-    // PhoneBox returns 200 even if the script fails. The script deletes the file only on success, so check that
-    func confirm(_ file: URL, _ body: String, tries: Int) {
-        if !FileManager.default.fileExists(atPath: file.path) { return sent(body, ok: true) }
-        if tries == 0 {
-            try? FileManager.default.removeItem(at: file)
-            return sent(tr("send_fail"), ok: false)
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { self.confirm(file, body, tries: tries - 1) }
+    private func send(_ body: String) {
+        sending = true
+        // Listen again before sending, so the next message can already be said meanwhile
+        reset()
+        sender.send(correct(body))
     }
 
-    func change(to name: String, from pid: Int?) {
-        show("sending", tr("searching", name))
-        api("/work", method: "GET") { _, data in
-            let list = sessions(data)
-            guard let s = pick(name, from: list, current: pid) else {
-                return self.sent(tr("not_found", name, list.map { $0.title }.joined(separator: ", ")), ok: false)
-            }
-            api("/run/claude-front", ["value": String(s.pid)]) { code, _ in  // this also stores the pid as the new target
-                guard code == 200 else { return self.sent(tr("open_fail"), ok: false) }
-                self.picked = ["id": s.id, "at": Int(Date().timeIntervalSince1970)]
-                self.sent(tr("switched", s.title), ok: true)
-            }
-        }
-    }
-
-    func sent(_ t: String, ok: Bool) {
+    private func finishSending(_ message: String, ok: Bool) {
         sending = false
         chime(ok ? "Pop" : "Basso")
-        show(ok ? "sent" : "error", t)
-        judge()  // a new message may have started while the last one was being sent
+        phone.show(ok ? .sent : .error, message)
+        actOnWhatWasSaid()  // a new message may have started meanwhile
     }
 
-    func fail(_ t: String) {
-        show("error", t)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { exit(1) }
-    }
+    // MARK: - Every second
 
-    func show(_ s: String, _ t: String) {
-        if s == state, t == text { return }
-        state = s; text = t; push()
-    }
-
-    var learning = true
-    func push() {
-        beat += 1
-        let now = loadJSON(wordsFile), on = now["learn"] as? Bool ?? true
-        if !now.isEmpty, !said.capturing, !sending, !sameWords(now, words) { return restart() }
-        if on != learning { learning = on; learnWords() }  // switched on the phone or in the file
-        api("/push/claude-voice", ["ttl": "25"], json: ["state": state, "text": text, "n": beat, "pick": picked ?? NSNull(), "learn": on])
-    }
-
-    // The user changed the words, on the phone or in the file. They are read once, at start
-    func sameWords(_ a: [String: Any], _ b: [String: Any]) -> Bool {
-        var a = a, b = b
-        a["learn"] = nil; b["learn"] = nil
-        return NSDictionary(dictionary: a).isEqual(to: b)
-    }
-    func restart() {
-        note("words changed, restarting")
-        unduck()
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/bin/sh")
-        p.arguments = ["-c", "sleep 1; exec /usr/bin/open -g \"$0\"", Bundle.main.bundlePath]
-        try? p.run()
-        exit(0)
-    }
-
-    // Unusual words found in recent sessions. The script decides what is safe to learn
-    var learned: [String] = []
-    func learnWords() {
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
-        p.arguments = [script("claude-learn.py").path]
-        p.qualityOfService = .background
-        p.terminationHandler = { _ in
-            let found = loadJSON(script("claude-voice-learned.json"))["words"] as? [String] ?? []
-            DispatchQueue.main.async { self.learned = found }
-        }
-        try? p.run()
-    }
-
-    // Names of open sessions are worth expecting too
-    var sessionNames: [String] = []
-    func learnSessions() {
-        api("/work", method: "GET") { _, data in self.sessionNames = Array(Set(sessions(data).flatMap { [$0.project, $0.title] }.filter { !$0.isEmpty && $0.count <= 40 })).sorted() }
-    }
-
-    var ticks = 0
-    func tick() {
+    private func tick() {
         ticks += 1
-        if ticks % 10 == 0 { push() }
-        if ["sent", "error", "cancel"].contains(state), !sending, ticks % 5 == 0, task != nil { show("listen", "") }
-        if said.capturing, Date().timeIntervalSince(heard) > 60 { show("cancel", tr("idle_cancel")); reset() }
-        if !said.capturing, !sending, Date().timeIntervalSince(started) > 50, Date().timeIntervalSince(heard) > 2, task != nil { reset() }
+        if ticks % 10 == 0 { phone.push() }
+        if ticks % 5 == 0 { clearOldMessage() }
+        dropUnfinishedMessage()
+        refreshRecognizer()
         if ticks % 30 == 0 {
-            learnSessions()
-            api("/phones", method: "GET") { code, data in
-                let list = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] ?? []
-                if let last = list.compactMap({ $0["lastSeen"] as? Double }).max() { self.phoneSeen = max(self.phoneSeen, Date(timeIntervalSince1970: last / 1000)) }
-                if Date().timeIntervalSince(self.phoneSeen) > 300 { unduck(); exit(0) }  // stop if the phone has been gone for 5 minutes
-            }
+            expected.learnSessionNames()
+            phone.quitIfPhoneIsGone()
+        }
+    }
+
+    private func clearOldMessage() {
+        let isOld = [.sent, .error, .cancel].contains(phone.state)
+        if isOld, !sending, recognizer.hasListened {
+            phone.show(.listen, "")
+        }
+    }
+
+    private func dropUnfinishedMessage() {
+        if said.capturing, seconds(since: lastHeard) > maxDictationSilence {
+            phone.show(.cancel, tr("idle_cancel"))
+            reset()
+        }
+    }
+
+    private func refreshRecognizer() {
+        guard !said.capturing, !sending, recognizer.hasListened else { return }
+        let isOld = seconds(since: recognizer.requestStarted) > maxRequestAge
+        if isOld, seconds(since: lastHeard) > quietBeforeRefresh {
+            reset()
         }
     }
 }

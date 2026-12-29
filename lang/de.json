@@ -2,6 +2,7 @@
   "lang": "de",
   "locale": "de-DE",
   "spaces": true,
+  "end_not_after": "",
   "words": {
     "wake": [
       "hey Claude",
@@ -9,7 +10,8 @@
       "hey Clod",
       "hey Klaut",
       "hallo Claude",
-      "okay Claude"
+      "okay Claude",
+      "ok Claude"
     ],
     "send_after_pause": [
       "Ende der Durchsage",
@@ -19,7 +21,7 @@
       "Nachricht jetzt senden"
     ],
     "cancel": [
-      "Nachricht verwerfen"
+      "Diktat abbrechen"
     ],
     "chime": true,
     "lower_music": true,
@@ -79,7 +81,7 @@
     "never_learn": []
   },
   "wake_suffix": "",
-  "switch": "^(?:bitte\\s+)?(?:wechs(?:le|el|ele|eln)|geh|gehe|spring|springe)\\s+(?:bitte\\s+)?(?:zur|zu\\s+(?:der|einer|meiner)|zu(?!\\s+(?:der|einer|meiner)\\s)|in\\s+(?:die|eine)|auf\\s+(?:die|eine))\\s+(?=(?:session|sitzung)\\s+\\S|.*\\S[\\s-]*(?:session|sitzung)$)(?:(?:session|sitzung)\\s+)?(\\S+?(?:\\s+\\S+?){0,3}?)(?:[\\s-]*(?:session|sitzung))?$",
+  "switch": "^(?!.*\\bund\\b)(?:(?:bitte|mal|jetzt|zurück)\\s+)*(?:(?:wechs(?:le|el|ele|eln)|gehe?|springe?)\\s+(?:(?:bitte|mal|jetzt|zurück)\\s+)*(?:zur|zu\\s+(?:der|einer|meiner)|zu(?!\\s+(?:der|einer|meiner)\\s)|in\\s+(?:die|eine|meine)|auf\\s+(?:die|eine|meine))\\s+(?:(?:session|sitzung)\\s+(\\S+(?:\\s+\\S+){0,3}?)|(\\S+?(?:\\s+\\S+?){0,3}?)[\\s-]*(?:session|sitzung))|(?:zur|zu\\s+(?:der|einer|meiner)|zu(?!\\s+(?:der|einer|meiner)\\s)|in\\s+(?:die|eine|meine)|auf\\s+(?:die|eine|meine))\\s+(?:(?:session|sitzung)\\s+(\\S+(?:\\s+\\S+){0,3}?)|(\\S+?(?:\\s+\\S+?){0,3}?)[\\s-]*(?:session|sitzung))\\s+(?:(?:bitte|mal|jetzt|zurück)\\s+)*(?:zurück)?(?:wechseln|gehen|springen))$",
   "switch_max": 60,
   "next": [
     "nächste",
@@ -91,19 +93,19 @@
   ],
   "speak_replace": [
     [
-      "\\b(hey|hallo|okay)\\s*(claude|cloud|clod|klaut)\\b",
+      "\\b(hey|hallo|okay|ok)[\\s,]*(claude|cloud|clod|klaut)\\b",
       "der Assistent"
     ],
     [
-      "\\bNachricht\\s+verwerfen\\b",
-      "Abbrechen"
+      "\\bDiktat[\\s,]+abbrechen\\b",
+      "verwerfen"
     ],
     [
-      "\\bNachricht\\s+jetzt\\s+senden\\b",
+      "\\bNachricht[\\s,]+jetzt[\\s,]+senden\\b",
       "sofort abschicken"
     ],
     [
-      "\\bEnde\\s+(der\\s+Durchsage|und\\s+aus)\\b",
+      "\\bEnde[\\s,]+(der[\\s,]+Durchsage|und[\\s,]+aus)\\b",
       "fertig"
     ]
   ],
@@ -118,6 +120,7 @@
     "too_long": "Zu lang. Maximal 1.000 Zeichen",
     "save_fail": "Deine Nachricht konnte nicht gespeichert werden",
     "send_fail": "Senden an die Session fehlgeschlagen. Wähle sie auf deinem Handy neu aus",
+    "waiting": "Nicht gesendet. Claude wartet auf deine Freigabe oder Antwort. Wähle im Terminal",
     "searching": "Suche Session „{0}“",
     "not_found": "Keine Session „{0}“. Verfügbar: {1}",
     "open_fail": "Session-Fenster konnte nicht geöffnet werden",
@@ -158,9 +161,9 @@
     "m_sent": "✓ Gesendet",
     "m_cancel": "Abgebrochen",
     "m_error": "Problem",
-    "m_off": "🎙 Tippen, um Zuhören zu starten",
-    "learn_on": "Wörterlernen ist an",
-    "learn_off": "Wörterlernen ist aus. Gelernte Wörter wurden gelöscht",
+    "m_off": "🎙 Tippen zum Starten",
+    "learn_on": "Lernt neue Wörter",
+    "learn_off": "Lernt keine neuen Wörter mehr. Gelernte Wörter wurden gelöscht",
     "quote": "„{0}“",
     "words_open": "Ändere die Wörter im Fenster auf deinem Mac"
   },
@@ -168,7 +171,7 @@
     "title": "Sprachbefehle für Claude",
     "wake": "Wörter, die eine Nachricht beginnen. Mehrere mit Komma trennen.",
     "end": "Wörter, die eine Nachricht nach kurzer Pause senden. Mehrere mit Komma trennen.",
-    "cancel": "Wörter, die eine Nachricht verwerfen. Mehrere mit Komma trennen.",
+    "cancel": "Wörter, die eine Nachricht nach kurzer Pause verwerfen. Mehrere mit Komma trennen.",
     "too_short": "„{0}“ ist zu kurz. Nimm mindestens 3 Buchstaben oder 2 Zeichen bei Koreanisch, Japanisch oder Chinesisch.",
     "duplicate": "„{0}“ kommt doppelt vor. Jedes Wort darf nur eine Aufgabe haben.",
     "save": "Sichern",
@@ -176,29 +179,30 @@
   },
   "names": {
     "claude": "Claude",
-    "voice": "Claude Sprache",
+    "voice": "Claude Voice",
     "claude-chat-sync": "Claude-Chat-Sync",
     "claude-voice-toggle": "Claude vorlesen lassen",
     "claude-front": "Claude-Terminal nach vorn",
     "claude-target": "Claude-Zielsession",
     "claude-send": "Gesprochenes an Claude senden",
     "claude-listen": "Claude hört zu",
-    "claude-learn-toggle": "Claude-Wörterlernen an/aus",
-    "claude-words": "Claude-Start- und Endwörter"
+    "claude-learn-toggle": "Claude: Wörter lernen an/aus",
+    "claude-words": "Claude-Start- und -Endwörter"
   },
   "plist": {
-    "NSMicrophoneUsageDescription": "Hört auf „Hey Claude“, solange die Sprachtaste in PhoneBox eingeschaltet ist.",
+    "NSMicrophoneUsageDescription": "Hört auf „Hey Claude“, solange die Mikrofontaste in PhoneBox eingeschaltet ist.",
     "NSSpeechRecognitionUsageDescription": "Wandelt deine Sprache auf diesem Mac in Text um und sendet ihn an deine Claude-Session."
   },
   "install": {
     "mac_only": "Das funktioniert nur unter macOS.",
     "no_phonebox": "Keine Verbindung zu PhoneBox. Installiere und starte PhoneBox und versuche es dann erneut.",
-    "untested": "Nur mit PhoneBox {0} getestet, installiert ist aber {1}. Such nach einer neueren Version dieses Add-ons oder häng `--any-version` an, um trotzdem zu installieren.",
+    "untested": "Nur mit PhoneBox {0} getestet, installiert ist aber {1}. Suche nach einer neueren Version dieses Add-ons oder hänge `--any-version` an, um trotzdem zu installieren.",
     "page_taken": "PhoneBox hat bereits eine andere Seite mit der ID „{0}“. Ändere diese ID und versuche es dann erneut.",
+    "broken_words": "{0} ist kein gültiges JSON ({1}). Korrigiere oder lösche die Datei und versuche es erneut. Es wurde nichts geändert.",
     "save_fail": "Die PhoneBox-Einstellungen konnten nicht gespeichert werden ({0}). Schließe die Einstellungen und versuche es erneut.",
     "backup": "Vorherige Einstellungen gesichert unter: {0}",
     "removed": "Dieses Add-on wurde entfernt. PhoneBox bleibt installiert. Falls das Zuhören noch an war, beende es mit `pkill -x ClaudeListen`.",
-    "installed": "Installiert. Öffne die Seite „{0}“ auf deinem Handy und tippe auf die Zuhören-Taste.",
+    "installed": "Installiert. Öffne die Seite „{0}“ auf deinem Handy und tippe auf die Mikrofontaste.",
     "rebuilt": "Die Sprach-App wurde neu gebaut. Falls das Zuhören an war, schalte es aus und wieder ein und erlaube alle angefragten Berechtigungen."
   }
 }

@@ -2,6 +2,7 @@
   "lang": "zh",
   "locale": "zh-CN",
   "spaces": false,
+  "end_not_after": "",
   "words": {
     "wake": [
       "克劳德",
@@ -55,6 +56,7 @@
       "接口",
       "API",
       "JSON",
+      "YAML",
       "SQL",
       "缓存",
       "token",
@@ -63,7 +65,8 @@
       "TypeScript",
       "Python",
       "React",
-      "Docker"
+      "Docker",
+      "README"
     ],
     "corrections": {
       "phone box": "PhoneBox",
@@ -71,21 +74,23 @@
       "get hub": "GitHub",
       "给特hub": "GitHub",
       "杰森格式": "JSON 格式",
-      "瑞贝斯": "rebase",
+      "jason格式": "JSON 格式",
       "read me": "README"
     },
     "learn": true,
     "never_learn": []
   },
   "wake_suffix": "",
-  "switch": "^(?:请|麻烦)?(?:帮我)?(?:切换|切|换|转)到\\s*(?:我的|那个)?\\s*(.+?)\\s*的?\\s*(?:会话|对话|session)\\s*(?:里|上)?(?:去|吧)?$",
+  "switch": "^(?:请|麻烦)?你?(?:帮我|给我)?\\s*(?:(?:切换|切|换|转)\\s*(?:到|至|回)|(?:切换|切|换)\\s*(?=下一?个|另外?一个))\\s*(?:我的|那个)?\\s*(.+?)\\s*的?\\s*(?:那个)?\\s*(?:会话|绘画|对话|session)\\s*(?:里|上)?(?:去|吧)?$",
   "switch_max": 40,
   "next": [
     "下一个",
     "下个",
     "另一个",
     "另外一个",
+    "另外",
     "其他",
+    "其它",
     "别"
   ],
   "speak_replace": [
@@ -113,6 +118,7 @@
     "too_long": "内容太长，最多 1,000 个字符",
     "save_fail": "无法保存消息",
     "send_fail": "无法发送到该会话，请在手机上重新选择",
+    "waiting": "未发送。Claude 正在等待你批准或回答，请在终端中选择",
     "searching": "正在查找“{0}”会话",
     "not_found": "没有“{0}”会话。当前会话：{1}",
     "open_fail": "无法打开会话窗口",
@@ -125,7 +131,7 @@
     "more": "。其余内容请看屏幕。",
     "cut": "…（已截断）",
     "hidden": "[已隐藏]",
-    "paused": "你说话时暂停朗读",
+    "paused": "你正在说话，朗读已暂停",
     "voice_off": "朗读已关闭"
   },
   "page": {
@@ -162,8 +168,8 @@
   "dialog": {
     "title": "Claude 语音口令",
     "wake": "用来开始一条消息的口令。多个口令用逗号隔开。",
-    "end": "说完后稍作停顿即发送消息的口令。多个口令用逗号隔开。",
-    "cancel": "用来放弃消息的口令。多个口令用逗号隔开。",
+    "end": "用来发送消息的口令，说出后稍停片刻即发送。多个口令用逗号隔开。",
+    "cancel": "用来放弃消息的口令，说出后稍停片刻即放弃。多个口令用逗号隔开。",
     "too_short": "“{0}”太短。中文、日文、韩文至少 2 个字，其他语言至少 3 个字母。",
     "duplicate": "“{0}”重复了。每个口令只能有一个用途。",
     "save": "保存",
@@ -176,7 +182,7 @@
     "claude-voice-toggle": "Claude 朗读",
     "claude-front": "Claude 终端置于最前",
     "claude-target": "Claude 目标会话",
-    "claude-send": "向 Claude 发送语音",
+    "claude-send": "向 Claude 发送口述内容",
     "claude-listen": "Claude 聆听",
     "claude-learn-toggle": "Claude 词汇学习开/关",
     "claude-words": "Claude 开始和结束口令"
@@ -190,6 +196,7 @@
     "no_phonebox": "无法连接 PhoneBox。请安装并启动 PhoneBox，然后重试。",
     "untested": "此插件仅在 PhoneBox {0} 上测试过，而你安装的是 {1}。请查看此插件是否有新版本，或加上 `--any-version` 继续安装。",
     "page_taken": "PhoneBox 中已有 id 为“{0}”的其他页面。请修改那个 id，然后重试。",
+    "broken_words": "{0} 不是有效的 JSON（{1}）。请修正或删除该文件，然后重新运行。未做任何更改。",
     "save_fail": "无法保存 PhoneBox 设置（{0}）。请关闭设置界面，然后重试。",
     "backup": "原有设置已备份到：{0}",
     "removed": "已移除此插件。PhoneBox 仍保留。如果聆听仍在运行，请用 `pkill -x ClaudeListen` 停止。",

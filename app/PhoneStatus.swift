@@ -1,0 +1,72 @@
+// Tells the phone what the app is doing, and notices when the phone is gone
+
+import Foundation
+
+final class PhoneStatus {
+    /// The phone page knows these names
+    enum State: String {
+        case start
+        case listen
+        case capture
+        case sending
+        case sent
+        case error
+        case cancel
+    }
+
+    /// Whether a message is being dictated or sent. Restarting then would lose it
+    var isBusy: () -> Bool = { false }
+    /// The session chosen by voice, so the phone can show it
+    var picked: [String: Any]?
+
+    private(set) var state = State.start
+    private var text = ""
+    private var beat = 0
+    private var lastSeen = Date()
+    private let goneAfter = 300.0
+    private let expected: ExpectedWords
+
+    init(expected: ExpectedWords) {
+        self.expected = expected
+    }
+
+    func show(_ newState: State, _ newText: String) {
+        if newState == state, newText == text { return }
+        state = newState
+        text = newText
+        push()
+    }
+
+    /// Sends the status, even if it is the same, so the phone knows the app is running.
+    /// This is also when changes to the words file are noticed
+    func push() {
+        beat += 1
+        let saved = loadJSON(wordsFile)
+        if wordsChanged(in: saved), !isBusy() {
+            note("words changed, restarting")
+            return restartApp()
+        }
+        let learn = saved["learn"] as? Bool ?? true
+        expected.setLearning(learn)
+
+        let report: [String: Any] = [
+            "state": state.rawValue,
+            "text": text,
+            "n": beat,
+            "pick": picked ?? NSNull(),
+            "learn": learn,
+        ]
+        api("/push/claude-voice", ["ttl": "25"], json: report)
+    }
+
+    /// The voice button is on the phone, so do not keep the microphone on without it
+    func quitIfPhoneIsGone() {
+        api("/phones", method: "GET") { _, data in
+            let phones = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] ?? []
+            if let milliseconds = phones.compactMap({ $0["lastSeen"] as? Double }).max() {
+                self.lastSeen = max(self.lastSeen, Date(timeIntervalSince1970: milliseconds / 1000))
+            }
+            if seconds(since: self.lastSeen) > self.goneAfter { quitApp() }
+        }
+    }
+}

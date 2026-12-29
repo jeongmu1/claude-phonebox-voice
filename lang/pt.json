@@ -2,6 +2,7 @@
   "lang": "pt",
   "locale": "pt-BR",
   "spaces": true,
+  "end_not_after": "",
   "words": {
     "wake": [
       "ei Claude",
@@ -9,6 +10,8 @@
       "ei Clod",
       "ei Cloud",
       "hey Claude",
+      "hey Claud",
+      "hey Clod",
       "hey Cloud"
     ],
     "send_after_pause": [
@@ -79,7 +82,7 @@
     "never_learn": []
   },
   "wake_suffix": "",
-  "switch": "^(?:por\\s+favor,?\\s+)?(?:mud(?:a|e|ar)|troc(?:a|ue|ar)|vai|v[aá]|ir|pass(?:a|e|ar)|volt(?:a|e|ar))\\s+(?:para|pra|à|a)\\s+(?:a\\s+|minha\\s+)?(?:sess[aã]o\\s+(?:d[aeo]\\s+)?|(?=(?:pr[oó]xima|outra)\\s+sess[aã]o))(.+?)(?:\\s+sess[aã]o)?(?:,?\\s+por\\s+favor)?$",
+  "switch": "^(?:por\\s+favor,?\\s+)?(?:mud(?:a|e|ar)|tro(?:ca|que|car)|vai|v[aá]|ir|pass(?:a|e|ar)|volt(?:a|e|ar))\\s+(?:para|pra|à)\\s+(?:a\\s+)?(?:(pr[oó]xima|outra)\\s+(?:sess[aã]o|se[cç][aã]o)|(?:minha\\s+)?(?:sess[aã]o|se[cç][aã]o)\\s+(?:d[aeo]\\s+)?(?!(?:n[aã]o|expirar|durar|ficar|ser|ter|usar)\\s)(.+?))(?:,?\\s+por\\s+favor)?$",
   "switch_max": 60,
   "next": [
     "próxima",
@@ -89,19 +92,19 @@
   ],
   "speak_replace": [
     [
-      "\\b(ei|hey)\\s*(claude|claud|clod|cloud)\\b",
+      "\\b(ei|hey)[\\s,]*(claude|claud|clod|cloud)\\b",
       "o assistente"
     ],
     [
-      "\\bcancelar\\s*mensagem\\b",
+      "\\bcancelar[\\s,]*mensagem\\b",
       "descartar"
     ],
     [
-      "\\benviar\\s*mensagem\\s*agora\\b",
+      "\\benviar[\\s,]*mensagem[\\s,]*agora\\b",
       "enviar"
     ],
     [
-      "\\bcâmbio\\s*(e\\s*)?desligo\\b",
+      "\\bcâmbio[\\s,]*(e\\s*)?desligo\\b",
       "pronto"
     ]
   ],
@@ -116,6 +119,7 @@
     "too_long": "Longo demais. O limite é de 1.000 caracteres",
     "save_fail": "Não foi possível salvar sua mensagem",
     "send_fail": "Não foi possível enviar para a sessão. Escolha de novo no celular",
+    "waiting": "Não enviado. O Claude aguarda sua aprovação ou resposta. Escolha no Terminal",
     "searching": "Procurando a sessão “{0}”",
     "not_found": "Não há sessão “{0}”. Disponíveis: {1}",
     "open_fail": "Não foi possível abrir a janela da sessão",
@@ -157,16 +161,16 @@
     "m_cancel": "Cancelado",
     "m_error": "Problema",
     "m_off": "🎙 Toque para começar a ouvir",
-    "learn_on": "Aprender palavras: ativado",
-    "learn_off": "Aprender palavras: desativado. O que foi aprendido foi apagado",
+    "learn_on": "Aprendizado de palavras ativado",
+    "learn_off": "Aprendizado desativado. Palavras aprendidas apagadas",
     "quote": "“{0}”",
-    "words_open": "Altere as palavras na janela do seu Mac"
+    "words_open": "Altere as palavras na janela aberta no Mac"
   },
   "dialog": {
-    "title": "Palavras de voz do Claude",
+    "title": "Comandos de voz do Claude",
     "wake": "Palavras que iniciam uma mensagem. Se houver várias, separe com vírgulas.",
     "end": "Palavras que enviam a mensagem após uma breve pausa. Se houver várias, separe com vírgulas.",
-    "cancel": "Palavras que descartam a mensagem. Se houver várias, separe com vírgulas.",
+    "cancel": "Palavras que descartam a mensagem após uma breve pausa. Se houver várias, separe com vírgulas.",
     "too_short": "“{0}” é curto demais. Use pelo menos 3 letras, ou 2 caracteres em coreano, japonês ou chinês.",
     "duplicate": "“{0}” está repetido. Cada palavra deve ter uma única função.",
     "save": "Salvar",
@@ -185,7 +189,7 @@
     "claude-words": "Claude: palavras de início e fim"
   },
   "plist": {
-    "NSMicrophoneUsageDescription": "Espera ouvir \"Ei Claude\" enquanto o botão de voz do PhoneBox está ativado.",
+    "NSMicrophoneUsageDescription": "Usa o microfone para detectar \"Ei Claude\" enquanto o botão de voz do PhoneBox está ativado.",
     "NSSpeechRecognitionUsageDescription": "Converte sua fala em texto neste Mac e envia para a sua sessão do Claude."
   },
   "install": {
@@ -193,6 +197,7 @@
     "no_phonebox": "Não foi possível conectar ao PhoneBox. Instale e abra o PhoneBox e tente de novo.",
     "untested": "Testado apenas com o PhoneBox {0}, e você tem a versão {1}. Procure uma versão mais recente deste complemento ou adicione `--any-version` para instalar mesmo assim.",
     "page_taken": "O PhoneBox já tem outra página com o id '{0}'. Altere esse id e tente de novo.",
+    "broken_words": "{0} não é um JSON válido ({1}). Corrija ou apague o arquivo e execute de novo. Nada foi alterado.",
     "save_fail": "Não foi possível salvar as configurações do PhoneBox ({0}). Feche a tela de configurações e tente de novo.",
     "backup": "Configurações anteriores salvas em: {0}",
     "removed": "Este complemento foi removido. O PhoneBox continua instalado. Se a escuta estava ativada, encerre com `pkill -x ClaudeListen`.",
