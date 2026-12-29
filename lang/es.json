@@ -81,7 +81,7 @@
     "never_learn": []
   },
   "wake_suffix": "",
-  "switch": "^(?!.*\\s(?:para\\s+que|cuando|porque|y\\s+\\S+\\s+(?:el|la|los|las|lo|un|una|por|que|qué|si|me))\\s)(?:por\\s+favor,?\\s+)?(?:c[aá]mbi(?:a|á|e|ar)(?:te|me)?\\s+(de\\s+sesi[oó]n)|(?:c[aá]mbi(?:a|á|e|ar)(?:te|me)?|ve|vete|vaya|ir|and[aá](?:te)?|p[aá]s(?:a|á|e|ar)(?:te|me)?|vuelve|volver)\\s+a\\s+(?:la\\s+|mi\\s+)?(?:sesi[oó]n\\s+(?:(?:de\\s+las?|de\\s+los|del|de)\\s+)?|(?=(?:siguiente|pr[oó]xima|otra)\\s+sesi[oó]n))(\\S+(?:\\s+\\S+){0,6}?)(?:\\s+sesi[oó]n)?)(?:,?\\s+por\\s+favor)?$",
+  "switch": "^(?!.*\\s(?:para\\s+(?:que|\\S+[aei]r(?:l[aeo]s?|me)?)|cuando|porque|y\\s+(?:luego|después|ahora)|y\\s+\\S+\\s+(?:el|la|los|las|lo|un|una|por|que|qué|si|me|mi|su|tod[ao]s?|est[aeo]|eso))\\s)(?:por\\s+favor,?\\s+)?(?:c[aá]mbi(?:a|á|e|ar)(?:te|me)?\\s+(de\\s+sesi[oó]n)|(?:c[aá]mbi(?:a|á|e|ar)(?:te|me)?|ve|vete|vaya|ir|and[aá](?:te)?|p[aá]s(?:a|á|e|ar)(?:te|me)?|vuelve|volver)\\s+a\\s+(?:la\\s+|mi\\s+)?(?:sesi[oó]n\\s+(?:(?:de\\s+las?|de\\s+los|del|de)\\s+)?|(?=(?:siguiente|pr[oó]xima|otra)\\s+sesi[oó]n))(\\S+(?:\\s+\\S+)*?)(?:\\s+sesi[oó]n)?)(?:,?\\s+por\\s+favor)?$",
   "switch_max": 60,
   "next": [
     "siguiente",
