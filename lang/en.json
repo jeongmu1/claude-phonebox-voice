@@ -185,6 +185,7 @@
   "install": {
     "mac_only": "This only works on macOS.",
     "no_phonebox": "Cannot connect to PhoneBox. Install and start PhoneBox, then try again.",
+    "untested": "This has been tested with PhoneBox {0} only, and you have {1}. Look for a newer version of this add-on, or add `--any-version` to install anyway.",
     "page_taken": "PhoneBox already has another page with the id '{0}'. Change that id, then try again.",
     "save_fail": "Could not save PhoneBox settings ({0}). Close the settings screen and try again.",
     "backup": "Previous settings saved to: {0}",

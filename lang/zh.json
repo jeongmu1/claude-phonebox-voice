@@ -188,6 +188,7 @@
   "install": {
     "mac_only": "仅支持 macOS。",
     "no_phonebox": "无法连接 PhoneBox。请安装并启动 PhoneBox，然后重试。",
+    "untested": "此插件仅在 PhoneBox {0} 上测试过，而你安装的是 {1}。请查看此插件是否有新版本，或加上 `--any-version` 继续安装。",
     "page_taken": "PhoneBox 中已有 id 为“{0}”的其他页面。请修改那个 id，然后重试。",
     "save_fail": "无法保存 PhoneBox 设置（{0}）。请关闭设置界面，然后重试。",
     "backup": "原有设置已备份到：{0}",

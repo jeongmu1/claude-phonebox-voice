@@ -16,12 +16,12 @@ PhoneBox、Anthropicとは関係のない個人プロジェクトです。
 
 - 使用する言語のデバイス上の音声認識が使えるMac (以前のmacOSとIntel Macでは未確認)。準備できていない場合は、**システム設定 > キーボード > 音声入力**で言語を追加し、ダウンロードが終わるまで待ちます。
 - 標準のターミナルアプリで実行しているClaude Code。iTerm2とtmux内のセッションには対応していません。
-- Macとスマホの両方にインストールして接続した[PhoneBox](https://github.com/ersinkoc/phonebox)
+- Macとスマホの両方にインストールして接続した[PhoneBox](https://github.com/ersinkoc/phonebox) 0.13。Apple SiliconのMacとAndroidスマホ、0.13.7で確認
 - Xcode Command Line Tools (`xcode-select --install`)
 
 ## インストール
 
-PhoneBoxを起動した状態で、このフォルダに移動して実行します。
+[最新リリース](https://github.com/jeongmu1/claude-phonebox-voice/releases/latest)からソースコードをダウンロードして展開します。PhoneBoxを起動した状態で、そのフォルダに移動して実行します。
 
 ```sh
 /usr/bin/python3 install.py --lang ja
@@ -30,8 +30,9 @@ PhoneBoxを起動した状態で、このフォルダに移動して実行しま
 1. スマホで`Claude 音声`ページを開きます。
 2. 音声待機ボタンを押します。
 3. Macにマイク、音声認識、ターミナル制御の確認が出たら許可します。
+4. 回答を音声で聞くには、PhoneBoxの**Settings > General > Display > Let notifications speak**をオンにします。
 
-`--lang`には`en`、`zh`、`es`、`fr`、`de`、`pt`、`ja`、`ko`を指定できます。省略すると、インストール済みの言語を維持し、初回はMacの言語に従います。更新や言語の変更も、もう一度実行するだけです。画面の配置と呼びかけの設定は維持されます。
+`--lang`には`en`、`zh`、`es`、`fr`、`de`、`pt`、`ja`、`ko`を指定できます。省略すると、インストール済みの言語を維持し、初回はMacの言語に従います。更新や言語の変更も、もう一度実行するだけです。画面の配置と呼びかけの設定は維持されます。未確認のPhoneBoxのバージョンではインストールを中止します。そのまま続ける場合は`--any-version`を付けてください。
 
 以前のPhoneBoxの設定は`~/Library/Application Support/PhoneBox/settings-backup-*.json`に保存されます。個人の設定が含まれるため、共有しないでください。
 
@@ -79,7 +80,7 @@ PhoneBoxを起動した状態で、このフォルダに移動して実行しま
 |---|---|
 | 読み取り | `~/.claude/projects`のClaude Codeセッション記録、PhoneBoxのセッション一覧と設定、音声待機がオンの間のマイク |
 | 保存 | スクリプト、呼びかけの言葉、学習した言葉、選んだセッション、送信中のメッセージ(一時的)、音声待機が中断した時刻と理由(発話内容は除く)をPhoneBoxの`scripts`フォルダに保存。設定のバックアップはPhoneBoxのフォルダに保存。スマホに送った最近の会話はPhoneBox自身の`data.json`に残るため、このファイルは共有しないでください |
-| 送信 | PhoneBox経由でペアリング済みのスマホに会話と状態を送る以外、Macの外には送信しません。話した内容はClaude Codeに入力され、その後はClaude Codeの通常の動作と同じです |
+| 送信 | PhoneBox経由でペアリング済みのスマホに会話と状態を送る以外、Macの外には送信しません。回答はスマホで選んだ音声合成エンジンが読み上げ、エンジンによってはインターネットを使用します。読み上げは🔊ボタンでオフにできます。話した内容はClaude Codeに入力され、その後はClaude Codeの通常の動作と同じです |
 
 ## セキュリティ
 

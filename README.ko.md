@@ -16,12 +16,12 @@ PhoneBox, Anthropic과 관련 없는 개인 프로젝트입니다.
 
 - 사용할 언어의 기기 내 음성 인식이 되는 Mac (이전 macOS와 Intel Mac은 확인하지 않음). 준비되지 않았다면 **시스템 설정 > 키보드 > 받아쓰기**에서 언어를 추가하고 다운로드를 기다립니다.
 - 기본 터미널 앱에서 실행한 Claude Code. iTerm2와 tmux 안의 세션은 지원하지 않습니다.
-- 맥과 폰에 설치해 연결한 [PhoneBox](https://github.com/ersinkoc/phonebox)
+- 맥과 폰에 설치해 연결한 [PhoneBox](https://github.com/ersinkoc/phonebox) 0.13. Apple Silicon Mac과 Android 폰, 0.13.7에서 확인
 - Xcode Command Line Tools (`xcode-select --install`)
 
 ## 설치
 
-PhoneBox를 켠 상태에서 이 폴더로 이동해 실행합니다.
+[최신 릴리스](https://github.com/jeongmu1/claude-phonebox-voice/releases/latest)에서 소스 코드를 받아 압축을 풉니다. PhoneBox를 켠 상태에서 그 폴더로 이동해 실행합니다.
 
 ```sh
 /usr/bin/python3 install.py --lang ko
@@ -30,8 +30,9 @@ PhoneBox를 켠 상태에서 이 폴더로 이동해 실행합니다.
 1. 폰에서 `Claude 음성` 페이지를 엽니다.
 2. 듣기 버튼을 누릅니다.
 3. 맥에 마이크, 음성 인식, 터미널 제어 권한 창이 뜨면 허용합니다.
+4. 답변을 소리로 들으려면 PhoneBox의 **Settings > General > Display > Let notifications speak**를 켭니다.
 
-`--lang`에는 `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja`, `ko`를 쓸 수 있습니다. 생략하면 설치된 언어를 유지하고, 처음이면 맥의 언어를 따릅니다. 업데이트하거나 언어를 바꿀 때도 다시 실행합니다. 폰 화면 배치와 호출어 설정은 유지됩니다.
+`--lang`에는 `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja`, `ko`를 쓸 수 있습니다. 생략하면 설치된 언어를 유지하고, 처음이면 맥의 언어를 따릅니다. 업데이트하거나 언어를 바꿀 때도 다시 실행합니다. 폰 화면 배치와 호출어 설정은 유지됩니다. 확인하지 않은 PhoneBox 버전에서는 설치를 멈춥니다. 그래도 설치하려면 `--any-version`을 붙입니다.
 
 이전 PhoneBox 설정은 `~/Library/Application Support/PhoneBox/settings-backup-*.json`에 백업합니다. 개인 설정이 들어 있으니 공유하지 마세요.
 
@@ -79,7 +80,7 @@ PhoneBox를 켠 상태에서 이 폴더로 이동해 실행합니다.
 |---|---|
 | 읽기 | `~/.claude/projects`의 Claude Code 세션 기록, PhoneBox의 세션 목록과 설정, 듣기가 켜져 있는 동안의 마이크 |
 | 저장 | 스크립트, 호출어, 배운 단어, 고른 세션, 전송 중인 말(잠깐), 듣기가 끊긴 시각과 이유(말한 내용은 제외)를 PhoneBox의 `scripts` 폴더에 저장. 설정 백업은 PhoneBox 폴더에 저장. 폰에 보낸 최근 대화는 PhoneBox가 자체 `data.json`에 보관하므로 이 파일을 공유하지 마세요 |
-| 전송 | PhoneBox를 통해 연결된 폰으로 대화와 상태를 보내는 것 외에는 맥 밖으로 보내지 않음. 말한 내용은 Claude Code에 입력되며, 이후는 Claude Code의 평소 동작과 같음 |
+| 전송 | PhoneBox를 통해 연결된 폰으로 대화와 상태를 보내는 것 외에는 맥 밖으로 보내지 않음. 답변은 폰에서 고른 음성 합성 엔진이 읽으며, 일부 엔진은 인터넷을 사용함. 🔊 버튼으로 읽어주기를 끌 수 있음. 말한 내용은 Claude Code에 입력되며, 이후는 Claude Code의 평소 동작과 같음 |
 
 ## 보안
 

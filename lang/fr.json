@@ -193,6 +193,7 @@
   "install": {
     "mac_only": "Fonctionne uniquement sous macOS.",
     "no_phonebox": "Connexion à PhoneBox impossible. Installez et lancez PhoneBox, puis réessayez.",
+    "untested": "Testé uniquement avec PhoneBox {0}, et vous avez la version {1}. Cherchez une version plus récente de ce module, ou ajoutez `--any-version` pour l’installer quand même.",
     "page_taken": "PhoneBox contient déjà une autre page avec l’identifiant « {0} ». Changez cet identifiant, puis réessayez.",
     "save_fail": "Impossible d’enregistrer les réglages de PhoneBox ({0}). Fermez l’écran des réglages et réessayez.",
     "backup": "Anciens réglages enregistrés dans : {0}",

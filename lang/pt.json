@@ -191,6 +191,7 @@
   "install": {
     "mac_only": "Só funciona no macOS.",
     "no_phonebox": "Não foi possível conectar ao PhoneBox. Instale e abra o PhoneBox e tente de novo.",
+    "untested": "Testado apenas com o PhoneBox {0}, e você tem a versão {1}. Procure uma versão mais recente deste complemento ou adicione `--any-version` para instalar mesmo assim.",
     "page_taken": "O PhoneBox já tem outra página com o id '{0}'. Altere esse id e tente de novo.",
     "save_fail": "Não foi possível salvar as configurações do PhoneBox ({0}). Feche a tela de configurações e tente de novo.",
     "backup": "Configurações anteriores salvas em: {0}",

@@ -193,6 +193,7 @@
   "install": {
     "mac_only": "Das funktioniert nur unter macOS.",
     "no_phonebox": "Keine Verbindung zu PhoneBox. Installiere und starte PhoneBox und versuche es dann erneut.",
+    "untested": "Nur mit PhoneBox {0} getestet, installiert ist aber {1}. Such nach einer neueren Version dieses Add-ons oder häng `--any-version` an, um trotzdem zu installieren.",
     "page_taken": "PhoneBox hat bereits eine andere Seite mit der ID „{0}“. Ändere diese ID und versuche es dann erneut.",
     "save_fail": "Die PhoneBox-Einstellungen konnten nicht gespeichert werden ({0}). Schließe die Einstellungen und versuche es erneut.",
     "backup": "Vorherige Einstellungen gesichert unter: {0}",

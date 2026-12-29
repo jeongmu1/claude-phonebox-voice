@@ -16,12 +16,12 @@ This is a personal project, not affiliated with PhoneBox or Anthropic.
 
 - A Mac with on-device speech recognition for your language (older macOS versions and Intel Macs are untested). If your language is not ready, add it in **System Settings > Keyboard > Dictation** and wait for the download.
 - Claude Code running in the built-in Terminal app. iTerm2 and sessions inside tmux are not supported.
-- [PhoneBox](https://github.com/ersinkoc/phonebox) installed and connected on both the Mac and the phone
+- [PhoneBox](https://github.com/ersinkoc/phonebox) 0.13 installed and connected on both the Mac and the phone. Tested with 0.13.7 on an Apple Silicon Mac and an Android phone
 - Xcode Command Line Tools (`xcode-select --install`)
 
 ## Install
 
-With PhoneBox running, run this in the project folder:
+Download the source code from the [latest release](https://github.com/jeongmu1/claude-phonebox-voice/releases/latest) and unpack it. With PhoneBox running, run this in that folder:
 
 ```sh
 /usr/bin/python3 install.py --lang en
@@ -30,8 +30,9 @@ With PhoneBox running, run this in the project folder:
 1. Open the `Claude Voice` page on the phone.
 2. Tap the listening button.
 3. Allow microphone, speech recognition and Terminal control if your Mac asks.
+4. To hear answers read aloud, turn on **Settings > General > Display > Let notifications speak** in PhoneBox.
 
-`--lang` accepts `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja` or `ko`. Without it, the installer keeps the installed language, or uses your Mac's language the first time. Run it again to update or to change the language. Your page layout and wake words are kept.
+`--lang` accepts `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja` or `ko`. Without it, the installer keeps the installed language, or uses your Mac's language the first time. Run it again to update or to change the language. Your page layout and wake words are kept. The installer stops on PhoneBox versions it has not been tested with; add `--any-version` to try anyway.
 
 Your previous PhoneBox settings are saved to `~/Library/Application Support/PhoneBox/settings-backup-*.json`. They contain personal settings, so do not share them.
 
@@ -92,7 +93,7 @@ Set `"lower_music": false` to keep the volume unchanged while you speak.
 |---|---|
 | Reads | Claude Code session logs in `~/.claude/projects`, PhoneBox's session list and settings, and the microphone while listening is on |
 | Stores | Its scripts, your wake words, learned words, the chosen session and, for a moment, the message being sent, plus a short log of when listening was interrupted (never what was said), all in PhoneBox's `scripts` folder. Settings backups go in the PhoneBox folder. PhoneBox itself keeps the recent chat sent to the phone in its `data.json`, so do not share that file |
-| Sends | Nothing outside your Mac, except chat text and status to your paired phone through PhoneBox. What you say goes to Claude Code, which works as usual. |
+| Sends | Nothing outside your Mac, except chat text and status to your paired phone through PhoneBox. Answers are read aloud by the text-to-speech engine chosen on the phone, and some engines use the internet; the 🔊 button turns reading off. What you say goes to Claude Code, which works as usual. |
 
 ## Security
 

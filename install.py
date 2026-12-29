@@ -28,6 +28,7 @@ DEST = os.path.join(BASE, "scripts")
 WORDS, LANG = "claude-voice-words.json", "claude-lang.json"
 BUILT = ".claude-listen-build"  # fingerprint of the sources the installed app was built from
 SCRIPTS = ["claude-chat-sync.py", "claude-front.sh", "claude-target.sh", "claude-send.sh", "claude-listen.sh", "claude-learn.py", "claude-words.py"]
+TESTED = "0.13"  # PhoneBox versions this was tested with. Its settings API can change between versions
 STATE = [".claude-voice-target", ".claude-voice-text", ".claude-voice-on", ".claude-voice-log", ".claude-volume", "claude-voice-learned.json", ".claude-chat-sync.lock", BUILT]
 
 
@@ -64,8 +65,8 @@ def fill(text, values):
     return re.sub(r"\{\{(\w+)\}\}", one, text)
 
 
-def request(body=None, version=None):
-    url = "http://127.0.0.1:%d/api/settings" % int(read(BASE, "running-port"))
+def request(body=None, version=None, path="settings"):
+    url = "http://127.0.0.1:%d/api/%s" % (int(read(BASE, "running-port")), path)
     data = None if body is None else json.dumps(body, ensure_ascii=False).encode()
     headers = {"Content-Type": "application/json"}
     if version:
@@ -214,6 +215,7 @@ def main():
     parser = argparse.ArgumentParser(description="Claude Code chat and voice pages for PhoneBox")
     parser.add_argument("--lang", choices=sorted(known))
     parser.add_argument("--uninstall", action="store_true")
+    parser.add_argument("--any-version", action="store_true", help="install on a PhoneBox version that has not been tested")
     args = parser.parse_args()
     before = installed()
     lang = known.get(args.lang or before or system_language()) or known["en"]
@@ -221,9 +223,12 @@ def main():
     if sys.platform != "darwin":
         sys.exit(say["mac_only"])
     try:
+        phonebox = str(json.loads(request(path="info")[0]).get("version"))
         raw, version = request()
     except (OSError, ValueError):
         sys.exit(say["no_phonebox"])
+    if not (args.uninstall or args.any_version or phonebox.startswith(TESTED + ".")):
+        sys.exit(say["untested"].format(TESTED, phonebox))
     settings = json.loads(raw)
     if args.uninstall:
         remove(settings, lang)

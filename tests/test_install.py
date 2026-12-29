@@ -17,13 +17,13 @@ EMPTY = {"pages": [{"id": "home", "widgets": []}], "shortcuts": [{"id": "mute", 
 
 
 class FakePhoneBox(http.server.BaseHTTPRequestHandler):
-    settings, version = None, 1
+    settings, version, phonebox = None, 1, "0.13.7"
 
     def do_GET(self):
         self.send_response(200)
         self.send_header("X-Config-Version", str(FakePhoneBox.version))
         self.end_headers()
-        self.wfile.write(json.dumps(FakePhoneBox.settings).encode())
+        self.wfile.write(json.dumps({"version": FakePhoneBox.phonebox} if self.path == "/api/info" else FakePhoneBox.settings).encode())
 
     def do_PUT(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -40,7 +40,7 @@ class FakePhoneBox(http.server.BaseHTTPRequestHandler):
 
 class Install(unittest.TestCase):
     def setUp(self):
-        FakePhoneBox.settings = copy.deepcopy(EMPTY)
+        FakePhoneBox.settings, FakePhoneBox.phonebox = copy.deepcopy(EMPTY), "0.13.7"
         self.server = http.server.HTTPServer(("127.0.0.1", 0), FakePhoneBox)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.home = tempfile.TemporaryDirectory()
@@ -68,6 +68,18 @@ class Install(unittest.TestCase):
 
     def words(self):
         return os.path.join(self.scripts, "claude-voice-words.json")
+
+    def test_refuses_untested_phonebox(self):
+        for version in ("0.12.9", "0.14.0", "0.130.0"):
+            FakePhoneBox.phonebox = version
+            r = self.run_installer("--lang", "en")
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn(version, r.stderr)
+            self.assertEqual(FakePhoneBox.settings, EMPTY)
+            self.assertFalse(os.path.exists(self.scripts))
+        self.install("--lang", "en", "--any-version")
+        self.install("--uninstall")  # always possible
+        self.assertEqual(FakePhoneBox.settings, EMPTY)
 
     def test_whole_life(self):
         self.install("--lang", "en")
