@@ -28,7 +28,7 @@ DEST = os.path.join(BASE, "scripts")
 WORDS, LANG = "claude-voice-words.json", "claude-lang.json"
 BUILT = ".claude-listen-build"  # fingerprint of the sources the installed app was built from
 SCRIPTS = ["claude-chat-sync.py", "claude-front.sh", "claude-target.sh", "claude-send.sh", "claude-listen.sh", "claude-learn.py", "claude-words.py"]
-STATE = [".claude-voice-target", ".claude-voice-text", ".claude-voice-on", ".claude-voice-log", "claude-voice-learned.json", ".claude-chat-sync.lock", BUILT]
+STATE = [".claude-voice-target", ".claude-voice-text", ".claude-voice-on", ".claude-voice-log", ".claude-volume", "claude-voice-learned.json", ".claude-chat-sync.lock", BUILT]
 
 
 def read(*path):

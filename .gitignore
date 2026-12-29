@@ -9,3 +9,8 @@ agent.log
 *.pfx
 settings-backup-*.json
 .claude-*
+claude-voice-*.json*
+claude-lang.json
+claude-quota*.json
+running-port
+last-port

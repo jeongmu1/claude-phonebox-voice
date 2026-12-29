@@ -91,7 +91,7 @@ Set `"lower_music": false` to keep the volume unchanged while you speak.
 | | |
 |---|---|
 | Reads | Claude Code session logs in `~/.claude/projects`, PhoneBox's session list and settings, and the microphone while listening is on |
-| Stores | Its scripts, your wake words, learned words, the chosen session and, for a moment, the message being sent, plus a short log of when listening was interrupted (never what was said), all in PhoneBox's `scripts` folder. Settings backups go in the PhoneBox folder. |
+| Stores | Its scripts, your wake words, learned words, the chosen session and, for a moment, the message being sent, plus a short log of when listening was interrupted (never what was said), all in PhoneBox's `scripts` folder. Settings backups go in the PhoneBox folder. PhoneBox itself keeps the recent chat sent to the phone in its `data.json`, so do not share that file |
 | Sends | Nothing outside your Mac, except chat text and status to your paired phone through PhoneBox. What you say goes to Claude Code, which works as usual. |
 
 ## Security
