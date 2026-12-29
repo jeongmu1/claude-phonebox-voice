@@ -189,7 +189,7 @@
     "page_taken": "PhoneBox already has another page with the id '{0}'. Change that id, then try again.",
     "save_fail": "Could not save PhoneBox settings ({0}). Close the settings screen and try again.",
     "backup": "Previous settings saved to: {0}",
-    "removed": "Removed. If listening was on, stop it with `pkill -x ClaudeListen`.",
+    "removed": "Removed this add-on. PhoneBox is still installed. If listening was on, stop it with `pkill -x ClaudeListen`.",
     "installed": "Installed. Open the '{0}' page on your phone and tap the listening button.",
     "rebuilt": "The voice app was rebuilt. If listening was on, turn it off and on again, and allow any permission prompts."
   }

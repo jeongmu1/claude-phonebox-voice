@@ -1,0 +1,10 @@
+#!/usr/bin/python3
+"""Remove this add-on from PhoneBox. PhoneBox, Python and Claude Code stay installed.
+
+Run: ./uninstall-claude-phonebox-voice
+"""
+import os
+import sys
+
+INSTALLER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "install-claude-phonebox-voice")
+os.execv(sys.executable, [sys.executable, INSTALLER, "--uninstall"])

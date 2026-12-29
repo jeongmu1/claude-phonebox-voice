@@ -192,7 +192,7 @@
     "page_taken": "PhoneBox 中已有 id 为“{0}”的其他页面。请修改那个 id，然后重试。",
     "save_fail": "无法保存 PhoneBox 设置（{0}）。请关闭设置界面，然后重试。",
     "backup": "原有设置已备份到：{0}",
-    "removed": "已移除。如果聆听仍在运行，请用 `pkill -x ClaudeListen` 停止。",
+    "removed": "已移除此插件。PhoneBox 仍保留。如果聆听仍在运行，请用 `pkill -x ClaudeListen` 停止。",
     "installed": "安装完成。请在手机上打开“{0}”页面，然后点按聆听按钮。",
     "rebuilt": "语音应用已重新构建。如果聆听已开启，请先关闭再重新开启，并允许弹出的权限请求。"
   }

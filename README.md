@@ -39,7 +39,7 @@ This is a personal project, not affiliated with PhoneBox or Anthropic.
 With PhoneBox running, paste this into Terminal:
 
 ```sh
-git clone https://github.com/jeongmu1/claude-phonebox-voice && cd claude-phonebox-voice && /usr/bin/python3 install.py
+git clone https://github.com/jeongmu1/claude-phonebox-voice && cd claude-phonebox-voice && ./install-claude-phonebox-voice
 ```
 
 Or ask Claude Code to do it:
@@ -59,17 +59,17 @@ Or ask Claude Code to do it:
 To update, run this in the same folder:
 
 ```sh
-git pull && /usr/bin/python3 install.py
+git pull && ./install-claude-phonebox-voice
 ```
 
 The installer asks no questions. It uses your Mac's language the first time and keeps it afterwards; add `--lang` to choose another: `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja` or `ko`. Your page layout and wake words are kept. The installer stops on PhoneBox versions it has not been tested with; add `--any-version` to try anyway.
 
 Your previous PhoneBox settings are saved to `~/Library/Application Support/PhoneBox/settings-backup-*.json`. They contain personal settings, so do not share them.
 
-To uninstall:
+To remove this add-on, run this in the same folder. Turn listening off first. It deletes the add-on's pages, buttons, voice app and saved words. PhoneBox and your other pages stay.
 
 ```sh
-/usr/bin/python3 install.py --uninstall
+./uninstall-claude-phonebox-voice
 ```
 
 ## What to say

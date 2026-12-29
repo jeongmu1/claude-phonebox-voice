@@ -195,7 +195,7 @@
     "page_taken": "O PhoneBox já tem outra página com o id '{0}'. Altere esse id e tente de novo.",
     "save_fail": "Não foi possível salvar as configurações do PhoneBox ({0}). Feche a tela de configurações e tente de novo.",
     "backup": "Configurações anteriores salvas em: {0}",
-    "removed": "Removido. Se a escuta estava ativada, encerre com `pkill -x ClaudeListen`.",
+    "removed": "Este complemento foi removido. O PhoneBox continua instalado. Se a escuta estava ativada, encerre com `pkill -x ClaudeListen`.",
     "installed": "Instalado. Abra a página '{0}' no celular e toque no botão de escuta.",
     "rebuilt": "O app de voz foi recompilado. Se a escuta estava ativada, desative e ative de novo, e aceite os pedidos de permissão."
   }

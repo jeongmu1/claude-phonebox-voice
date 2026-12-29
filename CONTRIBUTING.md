@@ -17,7 +17,7 @@ You need a Mac with the Xcode Command Line Tools. There are no other dependencie
 sh tests/run.sh
 ```
 
-The tests use a temporary home folder and a fake PhoneBox. They do not touch your own setup. `install.py` does change your PhoneBox, and saves a backup first.
+The tests use a temporary home folder and a fake PhoneBox. They do not touch your own setup. `install-claude-phonebox-voice` does change your PhoneBox, and saves a backup first.
 
 ## How it fits together
 
@@ -38,7 +38,8 @@ Claude session logs -> claude-chat-sync.py -> PhoneBox -> pages/ on the phone
 | `scripts/claude-learn.py` | Picks unusual words to help recognition |
 | `pages/chat.html`, `pages/listen.html` | Phone pages. `chat.html` serves both pages; the voice parts are in `startVoice()` |
 | `lang/*.json` | All text, wake words and speech patterns |
-| `install.py` | Puts everything in place, and removes it |
+| `install-claude-phonebox-voice` | Puts everything in place. Also holds the removal code |
+| `uninstall-claude-phonebox-voice` | Removes the add-on by calling `install-claude-phonebox-voice` |
 
 The app, scripts and pages talk through small files in PhoneBox's `scripts` folder and through PhoneBox's push keys `claude-voice`, `claude-chat` and `claude-chat-<session>`.
 

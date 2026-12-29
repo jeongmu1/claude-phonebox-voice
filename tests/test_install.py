@@ -56,7 +56,7 @@ class Install(unittest.TestCase):
         self.home.cleanup()
 
     def run_installer(self, *args):
-        return subprocess.run(["/usr/bin/python3", os.path.join(ROOT, "install.py"), *args], capture_output=True, text=True,
+        return subprocess.run(["/usr/bin/python3", os.path.join(ROOT, "install-claude-phonebox-voice"), *args], capture_output=True, text=True,
                               env=dict(os.environ, HOME=self.home.name))
 
     def install(self, *args):
@@ -112,7 +112,8 @@ class Install(unittest.TestCase):
         FakePhoneBox.settings["pages"].append({"id": "voice", "title": "Mine", "widgets": []})
         before = copy.deepcopy(FakePhoneBox.settings)
         self.assertNotEqual(self.run_installer("--lang", "en").returncode, 0)
-        self.install("--uninstall")
+        r = subprocess.run([os.path.join(ROOT, "uninstall-claude-phonebox-voice")], cwd="/", env=dict(os.environ, HOME=self.home.name))
+        self.assertEqual(r.returncode, 0)
         self.assertEqual(FakePhoneBox.settings, before)
 
 

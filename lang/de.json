@@ -197,7 +197,7 @@
     "page_taken": "PhoneBox hat bereits eine andere Seite mit der ID „{0}“. Ändere diese ID und versuche es dann erneut.",
     "save_fail": "Die PhoneBox-Einstellungen konnten nicht gespeichert werden ({0}). Schließe die Einstellungen und versuche es erneut.",
     "backup": "Vorherige Einstellungen gesichert unter: {0}",
-    "removed": "Entfernt. Falls das Zuhören noch an war, beende es mit `pkill -x ClaudeListen`.",
+    "removed": "Dieses Add-on wurde entfernt. PhoneBox bleibt installiert. Falls das Zuhören noch an war, beende es mit `pkill -x ClaudeListen`.",
     "installed": "Installiert. Öffne die Seite „{0}“ auf deinem Handy und tippe auf die Zuhören-Taste.",
     "rebuilt": "Die Sprach-App wurde neu gebaut. Falls das Zuhören an war, schalte es aus und wieder ein und erlaube alle angefragten Berechtigungen."
   }

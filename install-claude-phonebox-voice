@@ -1,8 +1,8 @@
 #!/usr/bin/python3
 """Install or remove the Claude chat and voice pages in PhoneBox.
 
-Install:   /usr/bin/python3 install.py [--lang en|ko|ja]
-Uninstall: /usr/bin/python3 install.py --uninstall
+Install:   ./install-claude-phonebox-voice [--lang en|ko|ja]
+Uninstall: ./uninstall-claude-phonebox-voice
 
 Run it again to update. Page layout and wake words are kept.
 Without --lang it uses the installed language, then the Mac language, then English.

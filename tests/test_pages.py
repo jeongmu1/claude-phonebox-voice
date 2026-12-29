@@ -8,11 +8,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from importlib.machinery import SourceFileLoader
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-sys.path.insert(0, ROOT)
-import install  # noqa: E402
+install = SourceFileLoader("install", os.path.join(ROOT, "install-claude-phonebox-voice")).load_module()
 
 # A stand-in for what PhoneBox gives a Custom HTML widget
 FRAME = """<!doctype html><meta charset=utf-8><style>html,body{margin:0;height:100%;overflow:hidden;background:#15181d;color:#ddd}</style><script>
