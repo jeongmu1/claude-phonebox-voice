@@ -133,7 +133,7 @@ SECRET_NAME = (
     "密码|令牌|验证码"
     ")"
 )
-IS = r"(?:=|:|：|\||은|는|이|가|は|是|\b(?:is|es|est|ist|é)\b)(?:\s*:)?"  # "|" is the next cell of a table
+IS = r"(?:=>|:=|=|:|：|\||은|는|이|가|は|是|\b(?:is|es|est|ist|é)\b)(?:\s*:)?"  # "|" is the next cell of a table
 # A run of spaces always counts as a whole. If it could be split up, a long one would take minutes
 SPACES = r"\s+(?!\s)"
 MARKS = r"(?:" + SPACES + r"|[\"'`*_|]){0,10}"  # quotes and Markdown around the name and the value

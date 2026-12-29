@@ -95,6 +95,9 @@ class Mask(SyncTest):
         for original, masked in (
             ("password: abc123", "password: [hidden]"),
             ('api_key = "abc123"', 'api_key = "[hidden]"'),
+            ("password => abc123", "password => [hidden]"),
+            (":password => 'abc123'", ":password => '[hidden]'"),
+            ("password := abc123", "password := [hidden]"),
             ("비밀번호는 abc123", "비밀번호는 [hidden]"),
             ("パスワードは abc123", "パスワードは [hidden]"),
             ("la contraseña es abc123", "la contraseña es [hidden]"),
