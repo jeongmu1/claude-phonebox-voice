@@ -1,38 +1,362 @@
-// Runs inside headless Chrome, see test_pages.py. Resizes every page and reports what is cut off or jumps
-const P=__PAGES__, out=[], wait=ms=>new Promise(r=>setTimeout(r,ms));
-const long='A fairly long answer with **bold** and `code_that_is_long_enough_to_wrap_somewhere/in/the/middle.swift`. 한국어 문장도 섞어서 길게 써 봅니다. 日本語の文章も混ぜます。\n\n| a | b |\n|---|---|\n| 1 | long cell text here |\n\n```\nlet x = "'+'x'.repeat(120)+'"\n```';
-function feed(w,state,text){
-  if(w.H.work)w.H.work({sessions:[1,2,3,4].map(i=>({tool:'claude',id:'claude:s'+i,pid:100+i,title:'Session with a long title '+i,status:i==1?'busy':'idle'}))});
-  w.H.push({items:{'claude-chat':{data:{n:1,voice:true,words:{wake:'my own word',end:'end word',cancel:'cancel word'}}},'claude-chat-s1':{data:{items:Array.from({length:30},(_,i)=>({i:i+1,k:i%3==0?'u':i%3==1?'a':'t',t:i%3==2?'Bash':long,s:'ok',d:i%3==2?'run tests':undefined})),queue:[]}},'claude-voice':{data:{n:Math.random(),state:state||'listen',text:text||'',learn:true}}}});
+// Runs inside headless Chrome, see test_pages.py. Resizes every page in every language and reports
+// what is cut off or jumps. The result is written into <pre id="r">.
+
+// { language: { chat: html, 'voice-chat': html, listen: html } }, filled in by test_pages.py
+const PAGES = __PAGES__;
+
+const FIRST_SIZE = [560, 380];
+const CHAT_SIZES = [[560, 380], [900, 700], [320, 240], [220, 160], [240, 640], [1100, 300], [560, 380]];
+const LISTEN_SIZES = [
+  [280, 190], [400, 300], [200, 140], [160, 110], [280, 150], [600, 90], [140, 400], [280, 190],
+];
+const READING_SIZES = [[320, 240], [900, 700], [560, 380]];
+const LISTEN_STATES = ['start', 'capture', 'sending', 'sent', 'cancel', 'error'];
+const LISTEN_STATE_SIZES = [[280, 190], [160, 110]];
+
+// The pages catch up with a new size once a second, so wait a little longer than that
+const LOAD_TIME = 1200;
+const RESIZE_TIME = 1300;
+
+const problems = [];
+let checks = 0;
+
+function check(name, isRight, problem) {
+  checks++;
+  if (!isRight) problems.push(name + ' ' + problem);
 }
-function check(tag,w){
-  const d=w.document,W=w.innerWidth,Hh=w.innerHeight,bad=[];
-  if(d.body.scrollWidth>W+1)bad.push('body-x '+d.body.scrollWidth);
-  if(d.body.scrollHeight>Hh+1)bad.push('body-y '+d.body.scrollHeight);
-  for(const id of ['log','guide','said','step','mic','speak','head','learn','words']){const e=d.getElementById(id);if(!e||e.hidden)continue;const r=e.getBoundingClientRect();
-    if(r.bottom>Hh+1||r.right>W+1||r.top<-1)bad.push(id+' outside');
-    if(id!='step'&&!(id=='log'&&w.getComputedStyle(e).overflowX=='hidden')&&e.scrollWidth>e.clientWidth+1)bad.push(id+' x-clip '+e.scrollWidth+'>'+e.clientWidth);
-    if(id=='mic'&&e.scrollHeight>e.clientHeight+2)bad.push(id+' y-clip '+e.scrollHeight+'>'+e.clientHeight);
-    if(id=='log'&&r.height<50)bad.push('log h='+r.height);}
-  const g=d.getElementById('guide');if(g&&!g.hidden)for(const c of [g.children[0]]){const r=c.getBoundingClientRect(),q=g.getBoundingClientRect();if(r.top<d.getElementById('mic').getBoundingClientRect().bottom-1||(r.bottom>Hh+1&&Hh>=110)){bad.push('guide row clipped');break;}}
-  if(bad.length)out.push(tag+' '+W+'x'+Hh+': '+bad.join('; '));
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// ---- Sample data ----
+
+const LONG_TEXT = [
+  'A fairly long answer with **bold** and `code_that_is_long_enough_to_wrap_somewhere/in/the/middle.swift`.'
+    + ' 한국어 문장도 섞어서 길게 써 봅니다. 日本語の文章も混ぜます。',
+  '',
+  '| a | b |',
+  '|---|---|',
+  '| 1 | long cell text here |',
+  '',
+  '```',
+  'let x = "' + 'x'.repeat(120) + '"',
+  '```',
+  '<img src="x" onerror="document.title = 1">',
+].join('\n');
+const MESSAGES = 30;
+
+function sampleSession(number) {
+  return {
+    tool: 'claude',
+    id: 'claude:s' + number,
+    pid: 100 + number,
+    title: 'Session with a long title ' + number,
+    status: number === 1 ? 'busy' : 'idle',
+  };
 }
-(async()=>{let n=0;
- for(const l in P)for(const p in P[l]){
-  const f=document.createElement('iframe');f.style.cssText='width:560px;height:380px;border:0';document.body.append(f);
-  await new Promise(r=>{f.onload=r;f.srcdoc=P[l][p]});const w=f.contentWindow;feed(w);await wait(1200);
-  const sizes=p=='listen'?[[280,190],[400,300],[200,140],[160,110],[280,150],[600,90],[140,400],[280,190]]:[[560,380],[900,700],[320,240],[220,160],[240,640],[1100,300],[560,380]];
-  for(const [W,H] of sizes){f.style.width=W+'px';f.style.height=H+'px';await wait(1300);n++;check(l+'/'+p,w);
-   const g=w.document.getElementById('log');if(g&&g.scrollHeight-g.scrollTop-g.clientHeight>4)out.push(l+'/'+p+' '+W+'x'+H+': not at bottom');}
-  if(p=='listen'){if(!w.document.getElementById('wake').textContent.includes('my own word')||!w.document.getElementById('mic').textContent.includes('my own word'))out.push(l+' does not show the user\'s words');
-   for(const s of ['start','capture','sending','sent','cancel','error'])for(const [W,H] of [[280,190],[160,110]]){f.style.width=W+'px';f.style.height=H+'px';feed(w,s,long);await wait(300);n++;check(l+'/listen:'+s,w);}}
-  else{ // reading older messages while resizing: the message at the top must stay
-   const g=w.document.getElementById('log'),top=()=>[...g.children].find(e=>e.offsetTop+e.offsetHeight>g.scrollTop+1).dataset.i;
-   g.dispatchEvent(new w.WheelEvent('wheel'));g.scrollTop=g.scrollHeight*.5;await wait(200);const a=top();
-   for(const [W,H] of [[320,240],[900,700],[560,380]]){f.style.width=W+'px';f.style.height=H+'px';await wait(1300);n++;if(top()!==a)out.push(l+'/'+p+' reading jumped '+a+'->'+top()+' at '+W+'x'+H);}
-   if(p=='voice-chat'){const own=()=>JSON.stringify(w.calls.filter(x=>x[0]!='claude-chat-sync'));if(own()!='[]')out.push('ran while hidden: '+own());w.show(1);await wait(50);const c=own();if(c!='[["claude-target",101]]')out.push('shown page ran: '+c);
-    w.document.querySelectorAll('.tab')[1].click();await wait(50);const z=w.calls[w.calls.length-1];if(z.join()!='claude-front,102')out.push('tap: '+z);}
+
+// User message, answer and tool call in turn
+function sampleMessage(index) {
+  const kind = ['u', 'a', 't'][index % 3];
+  const isTool = kind === 't';
+  return {
+    i: index + 1,
+    k: kind,
+    t: isTool ? 'Bash' : LONG_TEXT,
+    s: 'ok',
+    d: isTool ? 'run tests' : undefined,
+  };
+}
+
+function feedSessions(page, numbers) {
+  if (page.H.work) page.H.work({ sessions: numbers.map(sampleSession) });
+}
+
+// Send a page what PhoneBox would send it. page is the window of the frame
+function feed(page, state = 'listen', text = '', messages = MESSAGES) {
+  feedSessions(page, [1, 2, 3, 4]);
+  const status = {
+    n: 1,
+    voice: true,
+    words: { wake: 'my own word', end: 'end word', cancel: 'cancel word' },
+  };
+  const chat = { items: Array.from({ length: messages }, (_, index) => sampleMessage(index)), queue: [] };
+  const voice = { n: Math.random(), state, text, learn: true };
+  page.H.push({
+    items: {
+      'claude-chat': { data: status },
+      'claude-chat-s1': { data: chat },
+      'claude-voice': { data: voice },
+    },
+  });
+}
+
+// ---- Frames ----
+
+async function openPage(html) {
+  const frame = document.createElement('iframe');
+  frame.style.border = '0';
+  resize(frame, FIRST_SIZE);
+  document.body.append(frame);
+  await new Promise((resolve) => {
+    frame.onload = resolve;
+    frame.srcdoc = html;
+  });
+  return frame;
+}
+
+function resize(frame, [width, height]) {
+  frame.style.width = width + 'px';
+  frame.style.height = height + 'px';
+}
+
+// ---- Clipped content ----
+
+function checkElement(page, element) {
+  const found = [];
+  const id = element.id;
+  const box = element.getBoundingClientRect();
+
+  if (box.bottom > page.innerHeight + 1 || box.right > page.innerWidth + 1 || box.top < -1) {
+    found.push(id + ' outside');
   }
-  f.remove();}
-document.body.innerHTML='<pre id=r></pre>';document.getElementById('r').textContent='checks '+n+'\n'+(out.join('\n')||'all ok');
-})().catch(e=>{document.body.innerHTML='<pre id=r></pre>';document.getElementById('r').textContent='ERR '+e.stack});
+
+  // The status line may end in "...", and the log hides what is too wide on purpose
+  const mayClip = id === 'step' || (id === 'log' && page.getComputedStyle(element).overflowX === 'hidden');
+  if (!mayClip && element.scrollWidth > element.clientWidth + 1) {
+    found.push(id + ' x-clip ' + element.scrollWidth + '>' + element.clientWidth);
+  }
+
+  if (id === 'mic' && element.scrollHeight > element.clientHeight + 2) {
+    found.push(id + ' y-clip ' + element.scrollHeight + '>' + element.clientHeight);
+  }
+  if (id === 'log' && box.height < 50) found.push('log h=' + box.height);
+  return found;
+}
+
+// The guide may scroll, but its first row must be visible. Very low tiles may cut it at the bottom
+function isGuideClipped(page) {
+  const guide = page.document.getElementById('guide');
+  if (!guide || guide.hidden) return false;
+  const firstRow = guide.children[0].getBoundingClientRect();
+  const mic = page.document.getElementById('mic').getBoundingClientRect();
+  const underMic = firstRow.top < mic.bottom - 1;
+  const belowPage = firstRow.bottom > page.innerHeight + 1 && page.innerHeight >= 110;
+  return underMic || belowPage;
+}
+
+function checkClipping(name, page) {
+  const found = [];
+  const body = page.document.body;
+  if (body.scrollWidth > page.innerWidth + 1) found.push('body-x ' + body.scrollWidth);
+  if (body.scrollHeight > page.innerHeight + 1) found.push('body-y ' + body.scrollHeight);
+
+  for (const id of ['log', 'guide', 'said', 'step', 'mic', 'speak', 'head', 'learn', 'words']) {
+    const element = page.document.getElementById(id);
+    if (element && !element.hidden) found.push(...checkElement(page, element));
+  }
+  if (isGuideClipped(page)) found.push('guide row clipped');
+
+  checks++;
+  if (found.length) {
+    problems.push(name + ' ' + page.innerWidth + 'x' + page.innerHeight + ': ' + found.join('; '));
+  }
+}
+
+async function checkSizes(name, frame, sizes) {
+  const page = frame.contentWindow;
+  for (const size of sizes) {
+    resize(frame, size);
+    await wait(RESIZE_TIME);
+    checkClipping(name, page);
+    const log = page.document.getElementById('log');
+    if (log && log.scrollHeight - log.scrollTop - log.clientHeight > 4) {
+      problems.push(name + ' ' + size.join('x') + ': not at bottom');
+    }
+  }
+}
+
+// ---- Listen page ----
+
+async function checkListenPage(language, frame) {
+  const page = frame.contentWindow;
+  const shows = (id) => page.document.getElementById(id).textContent.includes('my own word');
+  if (!shows('wake') || !shows('mic')) problems.push(language + ' does not show the user\'s words');
+
+  // The first tap turns the app off, and a double tap must not turn it on again
+  feed(page);
+  page.document.getElementById('mic').click();
+  page.document.getElementById('mic').click();
+  check(language + '/listen', page.calls.join() === 'claude-listen', 'mic ran: ' + page.calls);
+
+  for (const state of LISTEN_STATES) {
+    for (const size of LISTEN_STATE_SIZES) {
+      resize(frame, size);
+      feed(page, state, LONG_TEXT);
+      await wait(300);
+      const said = page.document.getElementById('said');
+      check(language + '/listen:' + state, said.textContent === LONG_TEXT, 'does not show the text');
+      checkClipping(language + '/listen:' + state, page);
+    }
+  }
+}
+
+// ---- Chat pages ----
+
+function checkMessages(name, page) {
+  const count = (selector) => page.document.querySelectorAll('#log ' + selector).length;
+  check(name, count('.row') === MESSAGES, 'shows ' + count('.row') + ' messages');
+  for (const tag of ['strong', 'code', 'table', 'pre']) check(name, count(tag) > 0, 'has no <' + tag + '>');
+  check(name, count('img') === 0, 'runs HTML from a message');
+  check(name, page.document.getElementById('step').textContent !== '', 'has no status line');
+}
+
+function checkMarkdown(name, page) {
+  const show = (text) => page.markdown(page.document.createElement('div'), text);
+  const code = show('````\n```\ninside\n```\n````\nafter');
+  check(name, code.querySelector('pre').textContent === '```\ninside\n```', 'splits nested code');
+  check(name, show('```one line```\nafter').textContent.includes('one line'), 'loses one-line code');
+  const cells = show('| a | b |\n|---|---|\n| x \\| y | z |').querySelectorAll('td');
+  check(name, cells.length === 2 && cells[0].textContent === 'x | y', 'splits a cell at an escaped pipe');
+}
+
+function touch(page, type, target, y) {
+  const event = new page.Event(type, { bubbles: true });
+  event.targetTouches = [{ clientY: y }];
+  target.dispatchEvent(event);
+}
+
+// The old chat may still be moving, or have a finger on it, when the session changes
+async function checkTouch(name, page) {
+  const log = page.document.getElementById('log');
+  const tabs = () => page.document.querySelectorAll('.tab');
+  tabs()[0].click();
+  log.scrollTop = 500;
+  touch(page, 'touchstart', log.children[5], 100);
+  touch(page, 'touchmove', log.children[5], 60);
+  check(name, log.scrollTop === 540, 'does not scroll by touch');
+  tabs()[1].click();
+  tabs()[0].click();
+  feed(page, 'listen', '', MESSAGES + 1);
+  await wait(50);
+  check(name, log.querySelectorAll('.row').length === MESSAGES + 1, 'stays frozen after a switch');
+}
+
+// PhoneBox may leave out a session for a moment
+async function checkMissingSession(name, page) {
+  const shown = () => {
+    const tab = page.document.querySelector('.tab.on');
+    return tab && tab.textContent.slice(-1);
+  };
+  page.document.querySelectorAll('.tab')[1].click();
+  feedSessions(page, [1, 3]);
+  await wait(3000);
+  feedSessions(page, [1, 2, 3]);
+  check(name, shown() === '2', 'left the session after a short gap: ' + shown());
+  feedSessions(page, [1, 3]);
+  await wait(12000);
+  check(name, shown() === '1', 'waits for a session that ended: ' + shown());
+
+  // The clock of the phone may be wrong, so only the times from the Mac count
+  const at = 1000;
+  page.H.push({ 'claude-voice': { at: at * 1000 + 500, data: { pick: { id: 'claude:s3', at } } } });
+  check(name, shown() === '3', 'ignores a switch by voice: ' + shown());
+}
+
+// Reading older messages while resizing: the message at the top must stay
+async function checkReading(name, frame) {
+  const page = frame.contentWindow;
+  const log = page.document.getElementById('log');
+  const topMessage = () => {
+    const isVisible = (row) => row.offsetTop + row.offsetHeight > log.scrollTop + 1;
+    return [...log.children].find(isVisible).dataset.i;
+  };
+
+  log.dispatchEvent(new page.WheelEvent('wheel'));
+  log.scrollTop = log.scrollHeight * 0.5;
+  await wait(200);
+  const before = topMessage();
+  feed(page, 'listen', '', MESSAGES + 1);
+  check(name, topMessage() === before, 'reading jumped when a message arrived');
+
+  for (const size of READING_SIZES) {
+    resize(frame, size);
+    await wait(RESIZE_TIME);
+    checks++;
+    const after = topMessage();
+    if (after !== before) {
+      problems.push(name + ' reading jumped ' + before + '->' + after + ' at ' + size.join('x'));
+    }
+  }
+}
+
+// The voice page may only choose the speech target while it is visible.
+// A tap brings the session to the front
+async function checkVoicePage(page) {
+  const calls = () => JSON.stringify(page.calls.filter((call) => call[0] !== 'claude-chat-sync'));
+  if (calls() !== '[]') problems.push('ran while hidden: ' + calls());
+
+  page.show(1);
+  await wait(50);
+  if (calls() !== '[["claude-target",101]]') problems.push('shown page ran: ' + calls());
+
+  page.document.querySelectorAll('.tab')[1].click();
+  await wait(50);
+  const lastCall = page.calls[page.calls.length - 1];
+  if (lastCall.join() !== 'claude-front,102') problems.push('tap: ' + lastCall);
+}
+
+// The page starts the sync script when it is silent, but not while the Mac is away
+async function checkSyncStart(name, page) {
+  const isStarted = () => page.calls.some((call) => call[0] === 'claude-chat-sync');
+  page.H.online(false);
+  await wait(46000);
+  check(name, !isStarted(), 'starts the sync script while the Mac is away');
+  page.H.online(true);
+  await wait(1100);
+  check(name, isStarted(), 'never starts the sync script');
+}
+
+// ---- Run and report ----
+
+async function checkPage(language, kind, html) {
+  const name = language + '/' + kind;
+  const frame = await openPage(html);
+  const page = frame.contentWindow;
+  feed(page);
+  await wait(LOAD_TIME);
+
+  if (kind === 'listen') {
+    await checkSizes(name, frame, LISTEN_SIZES);
+    await checkListenPage(language, frame);
+  } else {
+    await checkSizes(name, frame, CHAT_SIZES);
+    checkMessages(name, page);
+    checkMarkdown(name, page);
+    await checkReading(name, frame);
+    page.document.getElementById('down').click();
+    const log = page.document.getElementById('log');
+    check(name, log.scrollHeight - log.scrollTop - log.clientHeight < 4, 'button does not go to the newest');
+    if (kind === 'voice-chat') await checkVoicePage(page);
+    await checkTouch(name, page);
+    await checkMissingSession(name, page);
+    await checkSyncStart(name, page);
+  }
+  for (const error of page.errors) problems.push(name + ' error: ' + error);
+  frame.remove();
+}
+
+function report(text) {
+  const result = document.createElement('pre');
+  result.id = 'r';
+  result.textContent = text;
+  document.body.replaceChildren(result);
+}
+
+async function run() {
+  for (const [language, pages] of Object.entries(PAGES)) {
+    for (const [kind, html] of Object.entries(pages)) await checkPage(language, kind, html);
+  }
+  report('checks ' + checks + '\n' + (problems.join('\n') || 'all ok'));
+}
+
+run().catch((error) => report('ERR ' + error.stack));
