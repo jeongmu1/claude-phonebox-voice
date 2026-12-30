@@ -1,5 +1,6 @@
 {
   "lang": "fr",
+  "name": "Français",
   "locale": "fr-FR",
   "spaces": true,
   "end_not_after": "",
@@ -196,6 +197,9 @@
     "NSSpeechRecognitionUsageDescription": "Convertit vos paroles en texte sur ce Mac et les envoie à votre session Claude."
   },
   "install": {
+    "choose_language": "Choisissez une langue :",
+    "language_number": "Numéro (Retour pour {0}) : ",
+    "wrong_number": "Saisissez un numéro de 1 à {0}.",
     "mac_only": "Fonctionne uniquement sous macOS.",
     "no_phonebox": "Connexion à PhoneBox impossible. Installez et lancez PhoneBox, puis réessayez.",
     "untested": "Testé uniquement avec PhoneBox {0}, et vous avez la version {1}. Cherchez une version plus récente de ce module, ou ajoutez `--any-version` pour l’installer quand même.",

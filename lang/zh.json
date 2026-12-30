@@ -1,5 +1,6 @@
 {
   "lang": "zh",
+  "name": "简体中文",
   "locale": "zh-CN",
   "spaces": false,
   "end_not_after": "",
@@ -193,6 +194,9 @@
     "NSSpeechRecognitionUsageDescription": "在这台 Mac 上将你的语音转换为文字，并发送到 Claude 会话。"
   },
   "install": {
+    "choose_language": "请选择语言：",
+    "language_number": "编号（直接按 Return 键使用{0}）：",
+    "wrong_number": "请输入 1 到 {0} 之间的编号。",
     "mac_only": "仅支持 macOS。",
     "no_phonebox": "无法连接 PhoneBox。请安装并启动 PhoneBox，然后重试。",
     "untested": "此插件仅在 PhoneBox {0} 上测试过，而你安装的是 {1}。请查看此插件是否有新版本，或加上 `--any-version` 继续安装。",

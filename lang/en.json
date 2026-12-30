@@ -1,5 +1,6 @@
 {
   "lang": "en",
+  "name": "English",
   "locale": "en-US",
   "spaces": true,
   "end_not_after": "",
@@ -190,6 +191,9 @@
     "NSSpeechRecognitionUsageDescription": "Turns your speech into text on this Mac and sends it to your Claude session."
   },
   "install": {
+    "choose_language": "Choose a language:",
+    "language_number": "Number (Return for {0}): ",
+    "wrong_number": "Enter a number from 1 to {0}.",
     "mac_only": "This only works on macOS.",
     "no_phonebox": "Cannot connect to PhoneBox. Install and start PhoneBox, then try again.",
     "untested": "This add-on has only been tested with PhoneBox {0}, but you have {1}. Look for a newer version of the add-on, or use `--any-version` to install anyway.",

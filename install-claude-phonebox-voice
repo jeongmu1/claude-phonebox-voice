@@ -5,7 +5,8 @@ Install:   ./install-claude-phonebox-voice [--lang CODE]   (a file name in lang/
 Uninstall: ./uninstall-claude-phonebox-voice
 
 Run it again to update. Page layout and wake words are kept.
-Without --lang it uses the installed language, then the Mac language, then English.
+Without --lang it keeps the installed language. The first time it asks, and suggests the Mac language.
+If nobody can answer, for example in a script, it uses the Mac language, or English if that is missing.
 """
 import argparse
 import glob
@@ -102,6 +103,36 @@ def system_language():
     preferred = subprocess.run(command, capture_output=True, text=True).stdout
     found = re.search(r"[a-z]{2,3}", preferred)
     return found.group(0) if found else "en"
+
+
+def ask_language(known, suggested):
+    """Let the user pick a language by number. Return alone picks the suggested one."""
+    if not sys.stdout.isatty():
+        return suggested  # nobody sees the question
+    try:
+        # Not the standard input: in "curl ... | bash" that is the rest of setup.sh
+        terminal = open("/dev/tty", encoding="utf-8", errors="replace")
+    except OSError:
+        return suggested
+    messages = suggested["install"]
+    choices = list(known.values())
+    with terminal:
+        print(messages["choose_language"])
+        for number, lang in enumerate(choices, 1):
+            print("  {}. {}".format(number, lang["name"]))
+        while True:
+            print(messages["language_number"].format(suggested["name"]), end="", flush=True)
+            line = terminal.readline()
+            answer = line.strip()
+            if not line:
+                print()  # Control-D leaves the cursor behind the question
+            if not answer:
+                return suggested
+            if answer in known:
+                return known[answer]
+            if answer.isdecimal() and 1 <= int(answer) <= len(choices):
+                return choices[int(answer) - 1]
+            print(messages["wrong_number"].format(len(choices)))
 
 
 # --- What is added to the PhoneBox settings ---
@@ -474,8 +505,13 @@ def main():
         return
     if not (options.any_version or phonebox.startswith(TESTED + ".")):
         sys.exit(messages["untested"].format(TESTED, phonebox))
+    if not options.lang and old_code not in known:
+        lang = ask_language(known, lang)
     install(lang, old_code, known, before, version)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit("")

@@ -60,7 +60,7 @@ Claude Code에 맡겨도 됩니다.
 
 업데이트할 때는 설치 명령을 다시 붙여 넣습니다.
 
-설치 중에 따로 묻지 않습니다. 언어를 고르려면 `bash` 뒤에 `-s -- --lang ko`를 붙입니다. `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja`, `ko`를 쓸 수 있습니다. 생략하면 설치된 언어를 유지하고, 처음이면 맥의 언어를 따릅니다. 폰 화면 배치와 호출어 설정은 유지됩니다. 확인하지 않은 PhoneBox 버전에서는 설치를 멈춥니다. 그래도 설치하려면 같은 방법으로 `--any-version`을 붙입니다.
+처음 설치할 때 언어를 묻고, 업데이트할 때는 고른 언어를 유지합니다. 나중에 바꾸거나 질문을 건너뛰려면 `bash` 뒤에 `-s -- --lang ko`를 붙입니다. `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja`, `ko`를 쓸 수 있습니다. 폰 화면 배치와 호출어 설정은 유지됩니다. 확인하지 않은 PhoneBox 버전에서는 설치를 멈춥니다. 그래도 설치하려면 같은 방법으로 `--any-version`을 붙입니다.
 
 이전 PhoneBox 설정은 `~/Library/Application Support/PhoneBox/settings-backup-*.json`에 백업합니다. 개인 설정이 들어 있으니 공유하지 마세요.
 
@@ -123,7 +123,7 @@ Claude가 승인이나 답변을 기다리는 동안에는 보내지 않습니�
 ## 언어 추가
 
 1. `lang/en.json`을 `lang/it.json`처럼 언어 코드 이름으로 복사합니다.
-2. 문구를 번역하고 `lang`, `locale`, 호출어, `switch` 패턴을 바꿉니다. 띄어쓰기가 없는 언어는 `spaces`를 false로 둡니다. `switch`의 캡처 그룹에는 세션 이름이 잡혀야 합니다.
+2. 문구를 번역하고 `lang`, `name`(설치할 때 표시되는 이름), `locale`, 호출어, `switch` 패턴을 바꿉니다. 띄어쓰기가 없는 언어는 `spaces`를 false로 둡니다. `switch`의 캡처 그룹에는 세션 이름이 잡혀야 합니다.
 3. `tests/speech/it.json`에 예문을 추가하고 `sh tests/run.sh`를 실행합니다.
 
 ## 기여

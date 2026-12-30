@@ -60,7 +60,7 @@ Or ask Claude Code to do it:
 
 To update, paste the install line again.
 
-The installer asks no questions. It uses your Mac's language the first time and keeps it afterward; to choose another, put `-s -- --lang ja` after `bash`. The languages are `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja` and `ko`. Your page layout and wake words are kept. The installer stops on PhoneBox versions it has not been tested with; add `--any-version` in the same way to try anyway.
+The installer asks for your language the first time and keeps it afterward. To change it later, or to skip the question, put `-s -- --lang ja` after `bash`. The languages are `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja` and `ko`. Your page layout and wake words are kept. The installer stops on PhoneBox versions it has not been tested with; add `--any-version` in the same way to try anyway.
 
 Your previous PhoneBox settings are saved to `~/Library/Application Support/PhoneBox/settings-backup-*.json`. They contain personal settings, so do not share them.
 
@@ -136,7 +136,7 @@ Set `"lower_music": false` to keep the volume unchanged while you speak.
 ## Add a language
 
 1. Copy `lang/en.json` to a new file named with the language code, such as `lang/it.json`.
-2. Translate the text, and set `lang`, `locale`, the wake words and the `switch` pattern. Set `spaces` to false if the language has no spaces between words. The capture group that matches in `switch` must contain the session name. `switch_not` finds sentences that go on with another instruction, which are sent as a message; it may be empty.
+2. Translate the text, and set `lang`, `name` (shown in the installer), `locale`, the wake words and the `switch` pattern. Set `spaces` to false if the language has no spaces between words. The capture group that matches in `switch` must contain the session name. `switch_not` finds sentences that go on with another instruction, which are sent as a message; it may be empty.
 3. Add sample phrases to `tests/speech/it.json` and run `sh tests/run.sh`.
 
 ## Contributing
