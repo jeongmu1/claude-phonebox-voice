@@ -7,6 +7,7 @@ import glob
 import os
 import subprocess
 import tempfile
+import threading
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -51,18 +52,26 @@ class App(unittest.TestCase):
         buttons = ["send", "discard", "again"]
         pipe = subprocess.PIPE
         with subprocess.Popen([self.app, "--buttons"], stdin=pipe, stdout=pipe, text=True) as app:
-            self.addCleanup(app.kill)
-            self.assertEqual(app.stdout.readline(), "starting\n")
-            for button in buttons:  # too early: ignored, and the app keeps running
-                self.assertEqual(self.press(button, app.pid), 0)
-            app.stdin.write("\n")
-            app.stdin.flush()
-            self.assertEqual(app.stdout.readline(), "ready\n")
-            for button in buttons:
-                self.press(button, app.pid)
-                self.assertEqual(app.stdout.readline(), button + "\n")
-            self.assertEqual(self.press("unknown", app.pid), 2)
-            app.kill()
+            # Ends a test that hangs or fails. Leaving the block would wait for the app forever
+            stop = threading.Timer(60, app.kill)
+            stop.start()
+            try:
+                self.check_buttons(app, buttons)
+            finally:
+                stop.cancel()
+                app.kill()
+
+    def check_buttons(self, app, buttons):
+        self.assertEqual(app.stdout.readline(), "starting\n")
+        for button in buttons:  # too early: ignored, and the app keeps running
+            self.assertEqual(self.press(button, app.pid), 0)
+        app.stdin.write("\n")
+        app.stdin.flush()
+        self.assertEqual(app.stdout.readline(), "ready\n")
+        for button in buttons:
+            self.press(button, app.pid)
+            self.assertEqual(app.stdout.readline(), button + "\n")
+        self.assertEqual(self.press("unknown", app.pid), 2)
 
 
 if __name__ == "__main__":
