@@ -162,7 +162,10 @@
     "learn_off": "Word learning is off. Learned words were deleted",
     "quote": "“{0}”",
     "words_open": "Change the words in the window on your Mac",
-    "again": "Send again"
+    "again": "Send again",
+    "label_learn": "Learn words",
+    "label_words": "Change wake and end words",
+    "label_speak": "Read aloud"
   },
   "dialog": {
     "title": "Claude voice words",

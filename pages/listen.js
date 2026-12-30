@@ -84,6 +84,7 @@ function drawButtons() {
   wordsButton.hidden = dictating;
   learnButton.hidden = dictating || !isOn();
   learnButton.className = learning ? 'on' : '';
+  learnButton.setAttribute('aria-pressed', learning);
 }
 
 function drawGuideWords() {

@@ -165,7 +165,10 @@
     "learn_off": "词汇学习已关闭，学到的词已删除",
     "quote": "“{0}”",
     "words_open": "请在 Mac 上弹出的窗口中修改",
-    "again": "重新发送"
+    "again": "重新发送",
+    "label_learn": "学习词汇",
+    "label_words": "更改开始和结束口令",
+    "label_speak": "朗读"
   },
   "dialog": {
     "title": "Claude 语音口令",

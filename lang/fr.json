@@ -168,7 +168,10 @@
     "learn_off": "Apprentissage des mots désactivé. Mots appris supprimés",
     "quote": "« {0} »",
     "words_open": "Modifiez les mots dans la fenêtre sur votre Mac",
-    "again": "Renvoyer"
+    "again": "Renvoyer",
+    "label_learn": "Apprendre les mots",
+    "label_words": "Modifier les mots de début et de fin",
+    "label_speak": "Lecture à voix haute"
   },
   "dialog": {
     "title": "Commandes vocales de Claude",

@@ -545,6 +545,7 @@ setInterval(function () {
 function drawSpeakButton() {
   speakButton.textContent = readAloud ? '🔊' : '🔇';
   speakButton.className = readAloud ? 'on' : '';
+  speakButton.setAttribute('aria-pressed', readAloud);
 }
 
 // The voice page can also read aloud and choose the session that receives speech

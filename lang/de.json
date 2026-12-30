@@ -167,7 +167,10 @@
     "learn_off": "Lernt keine neuen Wörter mehr. Gelernte Wörter wurden gelöscht",
     "quote": "„{0}“",
     "words_open": "Ändere die Wörter im Fenster auf deinem Mac",
-    "again": "Erneut senden"
+    "again": "Erneut senden",
+    "label_learn": "Wörter lernen",
+    "label_words": "Start- und Endwörter ändern",
+    "label_speak": "Vorlesen"
   },
   "dialog": {
     "title": "Sprachbefehle für Claude",

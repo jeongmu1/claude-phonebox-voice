@@ -353,6 +353,16 @@ async function checkSyncStart(name, page) {
   check(name, isStarted(), 'never starts the sync script');
 }
 
+// A screen reader would read only the emoji of these buttons
+function checkLabels(name, page) {
+  for (const button of page.document.querySelectorAll('button')) {
+    const hasWords = /\p{L}/u.test(button.textContent + (button.getAttribute('aria-label') || ''));
+    check(name, hasWords, button.id + ' has no name');
+  }
+  const toggle = page.document.querySelector('#learn, #speak:not([hidden])');
+  if (toggle) check(name, toggle.getAttribute('aria-pressed') === 'true', toggle.id + ' does not say it is on');
+}
+
 // ---- Run and report ----
 
 async function checkPage(language, kind, html) {
@@ -361,6 +371,7 @@ async function checkPage(language, kind, html) {
   const page = frame.contentWindow;
   feed(page);
   await wait(LOAD_TIME);
+  checkLabels(name, page);
 
   if (kind === 'listen') {
     await checkSizes(name, frame, LISTEN_SIZES);

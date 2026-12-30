@@ -156,7 +156,10 @@
     "learn_off": "단어 자동 학습 꺼짐. 배운 단어를 지웠음",
     "quote": "“{0}”",
     "words_open": "맥에 뜬 창에서 바꿔 주세요",
-    "again": "다시 보내기"
+    "again": "다시 보내기",
+    "label_learn": "단어 자동 학습",
+    "label_words": "호출어와 끝말 바꾸기",
+    "label_speak": "읽어주기"
   },
   "dialog": {
     "title": "Claude 호출어·끝말 설정",

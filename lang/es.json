@@ -167,7 +167,10 @@
     "learn_off": "Aprender palabras: desactivado. Lo aprendido se ha borrado",
     "quote": "“{0}”",
     "words_open": "Cambia las palabras en la ventana de tu Mac",
-    "again": "Reenviar"
+    "again": "Reenviar",
+    "label_learn": "Aprender palabras",
+    "label_words": "Cambiar palabras de inicio y fin",
+    "label_speak": "Leer en voz alta"
   },
   "dialog": {
     "title": "Comandos de voz de Claude",

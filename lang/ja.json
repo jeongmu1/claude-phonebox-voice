@@ -157,7 +157,10 @@
     "learn_off": "単語の自動学習: オフ (学習した言葉は削除しました)",
     "quote": "「{0}」",
     "words_open": "Macに表示されたウインドウで変更してください",
-    "again": "再送信"
+    "again": "再送信",
+    "label_learn": "単語の自動学習",
+    "label_words": "開始と終了の言葉を変更",
+    "label_speak": "読み上げ"
   },
   "dialog": {
     "title": "Claudeの音声コマンド",
