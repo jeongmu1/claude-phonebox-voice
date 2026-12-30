@@ -188,7 +188,9 @@
     "claude-send": "Enviar voz a Claude",
     "claude-listen": "Claude: escuchar",
     "claude-learn-toggle": "Claude: activar/desactivar aprendizaje de palabras",
-    "claude-words": "Claude: palabras de inicio y fin"
+    "claude-words": "Claude: palabras de inicio y fin",
+    "claude-message-send": "Claude: enviar mensaje dictado",
+    "claude-message-discard": "Claude: descartar mensaje dictado"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "Espera a oír \"Oye Claude\" mientras el botón de voz de PhoneBox está activado.",

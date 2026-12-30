@@ -11,7 +11,7 @@ const LISTEN_SIZES = [
 ];
 const READING_SIZES = [[320, 240], [900, 700], [560, 380]];
 const LISTEN_STATES = ['start', 'capture', 'sending', 'sent', 'cancel', 'error'];
-const LISTEN_STATE_SIZES = [[280, 190], [160, 110]];
+const LISTEN_STATE_SIZES = [[280, 190], [160, 110], [600, 90]];
 
 // The pages catch up with a new size once a second, so wait a little longer than that
 const LOAD_TIME = 1200;
@@ -126,7 +126,7 @@ function checkElement(page, element) {
     found.push(id + ' x-clip ' + element.scrollWidth + '>' + element.clientWidth);
   }
 
-  if (id === 'mic' && element.scrollHeight > element.clientHeight + 2) {
+  if (element.tagName === 'BUTTON' && element.scrollHeight > element.clientHeight + 2) {
     found.push(id + ' y-clip ' + element.scrollHeight + '>' + element.clientHeight);
   }
   if (id === 'log' && box.height < 50) found.push('log h=' + box.height);
@@ -150,9 +150,9 @@ function checkClipping(name, page) {
   if (body.scrollWidth > page.innerWidth + 1) found.push('body-x ' + body.scrollWidth);
   if (body.scrollHeight > page.innerHeight + 1) found.push('body-y ' + body.scrollHeight);
 
-  for (const id of ['log', 'guide', 'said', 'step', 'mic', 'speak', 'head', 'learn', 'words']) {
+  for (const id of ['log', 'guide', 'said', 'step', 'mic', 'speak', 'head', 'learn', 'words', 'send', 'discard']) {
     const element = page.document.getElementById(id);
-    if (element && !element.hidden) found.push(...checkElement(page, element));
+    if (element && element.offsetWidth) found.push(...checkElement(page, element));
   }
   if (isGuideClipped(page)) found.push('guide row clipped');
 
@@ -195,9 +195,26 @@ async function checkListenPage(language, frame) {
       await wait(300);
       const said = page.document.getElementById('said');
       check(language + '/listen:' + state, said.textContent === LONG_TEXT, 'does not show the text');
+      check(language + '/listen:' + state, said.clientHeight >= 14, 'text is only ' + said.clientHeight + ' high');
       checkClipping(language + '/listen:' + state, page);
     }
   }
+  checkMessageButtons(language + '/listen', page);
+}
+
+// The buttons for a message are only there while they can do something
+function checkMessageButtons(name, page) {
+  const isShown = (id) => page.document.getElementById(id).offsetWidth > 0;
+  const shown = () => ['send', 'discard'].filter(isShown).join();
+  for (const state of ['listen', ...LISTEN_STATES]) {
+    feed(page, state, 'text');
+    check(name + ':' + state, shown() === (state === 'capture' ? 'send,discard' : ''), 'shows ' + shown());
+  }
+  page.calls.length = 0;
+  feed(page, 'capture', 'text');
+  page.document.getElementById('send').click();
+  page.document.getElementById('discard').click();
+  check(name, page.calls.join() === 'claude-message-send,claude-message-discard', 'ran: ' + page.calls);
 }
 
 // ---- Chat pages ----

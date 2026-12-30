@@ -189,7 +189,9 @@
     "claude-send": "Envoyer la dictée à Claude",
     "claude-listen": "Écoute Claude",
     "claude-learn-toggle": "Apprentissage des mots Claude",
-    "claude-words": "Mots de début et de fin Claude"
+    "claude-words": "Mots de début et de fin Claude",
+    "claude-message-send": "Claude : envoyer le message dicté",
+    "claude-message-discard": "Claude : abandonner le message dicté"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "Écoute « Dis Claude » tant que le bouton vocal de PhoneBox est activé.",

@@ -186,7 +186,9 @@
     "claude-send": "向 Claude 发送口述内容",
     "claude-listen": "Claude 聆听",
     "claude-learn-toggle": "Claude 词汇学习开/关",
-    "claude-words": "Claude 开始和结束口令"
+    "claude-words": "Claude 开始和结束口令",
+    "claude-message-send": "Claude 发送正在口述的内容",
+    "claude-message-discard": "Claude 放弃正在口述的内容"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "PhoneBox 语音按钮开启时，用于聆听“克劳德”口令。",

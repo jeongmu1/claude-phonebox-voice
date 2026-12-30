@@ -51,4 +51,5 @@ let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
 let listener = Listener()  // keep it in a variable, because the app holds its delegate weakly
 app.delegate = listener
+listenForButtons { listener.press($0) }
 app.run()

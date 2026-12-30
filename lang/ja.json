@@ -178,7 +178,9 @@
     "claude-send": "Claudeに音声を送信",
     "claude-listen": "Claude 音声待機",
     "claude-learn-toggle": "Claude 単語の自動学習 オン/オフ",
-    "claude-words": "Claude 開始と終了の言葉を変更"
+    "claude-words": "Claude 開始と終了の言葉を変更",
+    "claude-message-send": "Claude 話した内容を送信",
+    "claude-message-discard": "Claude 話した内容を破棄"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "PhoneBoxの音声ボタンがオンの間、「クロード」という呼びかけを聞き取ります。",

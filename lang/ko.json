@@ -177,7 +177,9 @@
     "claude-send": "Claude에 말 보내기",
     "claude-listen": "Claude 듣기 켜기/끄기",
     "claude-learn-toggle": "Claude 단어 자동 학습 켜기/끄기",
-    "claude-words": "Claude 호출어·끝말 바꾸기"
+    "claude-words": "Claude 호출어·끝말 바꾸기",
+    "claude-message-send": "Claude 받아쓴 말 보내기",
+    "claude-message-discard": "Claude 받아쓴 말 버리기"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "PhoneBox 음성 버튼이 켜져 있는 동안 \"클로드\"라고 부르는 말을 듣습니다.",

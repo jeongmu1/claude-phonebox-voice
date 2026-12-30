@@ -190,6 +190,21 @@ final class Listener: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// A button on the phone. It does what the end or cancel word does, but right away
+    func press(_ button: Button) {
+        guard said.capturing, !sending else { return }
+        switch button {
+        case .send:
+            if let body = messageToSend(meaning(of: said.all)) {
+                sendOrDrop(body)
+            } else {
+                discard()
+            }
+        case .discard:
+            discard()
+        }
+    }
+
     private func discard() {
         phone.show(.cancel, tr("canceled"))
         reset()

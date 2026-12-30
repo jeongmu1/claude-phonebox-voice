@@ -183,7 +183,9 @@
     "claude-send": "Send speech to Claude",
     "claude-listen": "Claude listening",
     "claude-learn-toggle": "Claude word learning on/off",
-    "claude-words": "Claude wake and end words"
+    "claude-words": "Claude wake and end words",
+    "claude-message-send": "Claude: send dictated message",
+    "claude-message-discard": "Claude: discard dictated message"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "Listens for \"Hey Claude\" while the PhoneBox voice button is on.",

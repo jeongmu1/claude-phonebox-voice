@@ -188,7 +188,9 @@
     "claude-send": "Gesprochenes an Claude senden",
     "claude-listen": "Claude hört zu",
     "claude-learn-toggle": "Claude: Wörter lernen an/aus",
-    "claude-words": "Claude-Start- und -Endwörter"
+    "claude-words": "Claude-Start- und -Endwörter",
+    "claude-message-send": "Claude: Diktat senden",
+    "claude-message-discard": "Claude: Diktat verwerfen"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "Hört auf „Hey Claude“, solange die Mikrofontaste in PhoneBox eingeschaltet ist.",

@@ -1,6 +1,9 @@
 var micButton = document.getElementById('mic');
 var learnButton = document.getElementById('learn');
 var wordsButton = document.getElementById('words');
+var sendButton = document.getElementById('send');
+var discardButton = document.getElementById('discard');
+var actions = document.getElementById('actions');
 var said = document.getElementById('said');
 var guide = document.getElementById('guide');
 
@@ -53,8 +56,7 @@ function isOn() {
 function draw() {
   drawMic();
   drawGuideWords();
-  learnButton.hidden = !isOn();
-  learnButton.className = learning ? 'on' : '';
+  drawButtons();
   drawText();
 }
 
@@ -67,6 +69,15 @@ function drawMic() {
   micButton.textContent = look.label.replace(/\{(\w+)\}/g, function (_, name) {
     return words[name];
   });
+}
+
+// The buttons for the message take the place of the small ones while it is dictated
+function drawButtons() {
+  var dictating = isOn() && state === 'capture';
+  actions.hidden = !dictating;
+  wordsButton.hidden = dictating;
+  learnButton.hidden = dictating || !isOn();
+  learnButton.className = learning ? 'on' : '';
 }
 
 function drawGuideWords() {
@@ -123,6 +134,15 @@ wordsButton.onclick = function () {
   wordsTappedAt = Date.now();
   phonebox.run('claude-words');
   draw();
+};
+
+// The app ignores these if the message is already gone, so a second tap does no harm
+sendButton.onclick = function () {
+  phonebox.run('claude-message-send');
+};
+
+discardButton.onclick = function () {
+  phonebox.run('claude-message-discard');
 };
 
 // ---- Data from PhoneBox ----
