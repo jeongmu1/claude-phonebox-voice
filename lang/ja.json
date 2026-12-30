@@ -157,7 +157,11 @@
     "learn_on": "単語の自動学習: オン",
     "learn_off": "単語の自動学習: オフ (学習した言葉は削除しました)",
     "quote": "「{0}」",
-    "words_open": "Macに表示されたウインドウで設定を変更してください"
+    "words_open": "Macに表示されたウインドウで設定を変更してください",
+    "again": "再送信",
+    "label_learn": "単語の自動学習",
+    "label_words": "Claude 音声入力の設定",
+    "label_speak": "読み上げ"
   },
   "dialog": {
     "title": "Claude 音声入力の設定",
@@ -192,7 +196,10 @@
     "claude-send": "Claudeに音声を送信",
     "claude-listen": "Claude 音声待機",
     "claude-learn-toggle": "Claude 単語の自動学習 オン/オフ",
-    "claude-words": "Claude 音声入力の設定"
+    "claude-words": "Claude 音声入力の設定",
+    "claude-message-send": "Claude 話した内容を送信",
+    "claude-message-discard": "Claude 話した内容を破棄",
+    "claude-message-again": "Claude 未送信の内容を再送信"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "PhoneBoxの音声ボタンがオンの間、「クロード」という呼びかけを聞き取ります。",

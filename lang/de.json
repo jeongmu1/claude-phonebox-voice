@@ -167,7 +167,11 @@
     "learn_on": "Lernt neue Wörter",
     "learn_off": "Lernt keine neuen Wörter mehr. Gelernte Wörter wurden gelöscht",
     "quote": "„{0}“",
-    "words_open": "Ändere die Einstellungen im Fenster auf deinem Mac"
+    "words_open": "Ändere die Einstellungen im Fenster auf deinem Mac",
+    "again": "Erneut senden",
+    "label_learn": "Wörter lernen",
+    "label_words": "Claude-Spracheinstellungen",
+    "label_speak": "Vorlesen"
   },
   "dialog": {
     "title": "Claude-Spracheinstellungen",
@@ -202,7 +206,10 @@
     "claude-send": "Gesprochenes an Claude senden",
     "claude-listen": "Claude hört zu",
     "claude-learn-toggle": "Claude: Wörter lernen an/aus",
-    "claude-words": "Claude-Spracheinstellungen"
+    "claude-words": "Claude-Spracheinstellungen",
+    "claude-message-send": "Claude: Diktat senden",
+    "claude-message-discard": "Claude: Diktat verwerfen",
+    "claude-message-again": "Claude: nicht gesendetes Diktat erneut senden"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "Hört auf „Hey Claude“, solange die Mikrofontaste in PhoneBox eingeschaltet ist.",

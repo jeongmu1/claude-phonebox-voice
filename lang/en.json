@@ -162,7 +162,11 @@
     "learn_on": "Word learning is on",
     "learn_off": "Word learning is off. Learned words were deleted",
     "quote": "“{0}”",
-    "words_open": "Change the settings in the window on your Mac"
+    "words_open": "Change the settings in the window on your Mac",
+    "again": "Send again",
+    "label_learn": "Learn words",
+    "label_words": "Claude voice settings",
+    "label_speak": "Read aloud"
   },
   "dialog": {
     "title": "Claude voice settings",
@@ -197,7 +201,10 @@
     "claude-send": "Send speech to Claude",
     "claude-listen": "Claude listening",
     "claude-learn-toggle": "Claude word learning on/off",
-    "claude-words": "Claude voice settings"
+    "claude-words": "Claude voice settings",
+    "claude-message-send": "Claude: send dictated message",
+    "claude-message-discard": "Claude: discard dictated message",
+    "claude-message-again": "Claude: send unsent message again"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "Listens for \"Hey Claude\" while the PhoneBox voice button is on.",

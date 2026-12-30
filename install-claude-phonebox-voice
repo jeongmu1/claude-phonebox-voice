@@ -40,6 +40,7 @@ SCRIPTS = [
     "claude-target.sh",
     "claude-send.sh",
     "claude-listen.sh",
+    "claude-button.sh",
     "claude-learn.py",
     "claude-words.py",
 ]
@@ -180,6 +181,9 @@ def shortcuts(lang):
         shortcut("claude-learn-toggle", lang, "📖", "claude-learn.py", " --toggle"),
         shortcut("claude-words", lang, "⚙️", "claude-words.py"),
         shortcut("claude-listen", lang, "🎙️", "claude-listen.sh"),
+        shortcut("claude-message-send", lang, "✅", "claude-button.sh", " send"),
+        shortcut("claude-message-discard", lang, "🗑️", "claude-button.sh", " discard"),
+        shortcut("claude-message-again", lang, "🔁", "claude-button.sh", " again"),
     ]
 
 

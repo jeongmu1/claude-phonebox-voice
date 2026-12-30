@@ -227,6 +227,17 @@ private func message<Text: StringProtocol>(_ text: Text) -> String {
     text.trimmingCharacters(in: marks).replacingOccurrences(of: pause, with: " ")
 }
 
+/// The message to send when the Send button is pressed, as if the end word had just been said.
+/// nil if the user has canceled it
+func messageToSend(_ meaning: Meaning) -> String? {
+    switch meaning {
+    case .nothing, .canceling:
+        return nil
+    case .dictating(let body), .ending(let body), .finished(let body):
+        return body
+    }
+}
+
 /// The cancel word may also be part of the message ("add a cancel message button"), so it counts only at the end
 private func isCanceled(_ message: String) -> Bool {
     find(cancel, in: message) != nil

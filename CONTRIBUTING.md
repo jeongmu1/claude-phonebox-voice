@@ -33,6 +33,7 @@ Claude session logs -> claude-chat-sync.py -> PhoneBox -> pages/ on the phone
 | `app/SpeechRecognizer.swift`, `AudioFeed.swift`, `ExpectedWords.swift` | Microphone and on-device recognition, audio between two requests, phrases to expect |
 | `app/MessageSender.swift`, `Sessions.swift` | Sends a message or switches session, finds a session by its spoken name |
 | `app/PhoneStatus.swift` | Reports the status to the phone |
+| `app/Buttons.swift`, `scripts/claude-button.sh` | Pass on the message buttons of the voice page to the running app |
 | `app/Settings.swift`, `PhoneBox.swift`, `Sound.swift`, `Support.swift` | Language and words files, local API calls, sounds and volume, small helpers |
 | `scripts/claude-send.sh` | Types a message into a session without showing its tab |
 | `scripts/claude-target.sh`, `claude-front.sh` | Choose the session that gets speech, or also bring its tab to the front |

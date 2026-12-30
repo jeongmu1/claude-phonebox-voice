@@ -10,11 +10,39 @@ body {
   font: 13px/1.35 system-ui, sans-serif;
 }
 
-/* Buttons */
+/* Buttons. The ones for a message go below the microphone button if there is no room beside it */
 #top {
   flex: none;
   display: flex;
+  flex-wrap: wrap;
   gap: 7px;
+}
+button[hidden],
+#actions[hidden] {
+  display: none;
+}
+#actions {
+  flex: 1 0 auto;
+  display: flex;
+  gap: inherit;
+}
+#top.message #mic {
+  flex: 3 1 150px;
+}
+#actions button {
+  flex: 1 0 auto;
+  min-height: 34px;
+  padding: 2px 10px;
+  border: 1px solid #888;
+  border-radius: 12px;
+  background: #ffffff10;
+  color: #fff;
+  font: 600 14px system-ui, sans-serif;
+}
+#actions #send,
+#actions #again {
+  border-color: #4ade80;
+  background: #4ade8033;
 }
 #learn,
 #words {
@@ -30,9 +58,6 @@ body {
   border-color: #d97757;
   background: #d9775733;
   opacity: 1;
-}
-#learn[hidden] {
-  display: none;
 }
 
 /* Microphone button. The class shows the state, see STATES in the script */
@@ -117,6 +142,14 @@ body {
   #words {
     display: none;
   }
+  #mic.capture,
+  #actions button {
+    font-size: 11px;
+  }
+  #actions button {
+    min-height: 28px;
+    padding: 2px 4px;
+  }
 }
 @media (max-height: 130px) {
   body {
@@ -127,5 +160,11 @@ body {
     min-height: 32px;
     padding: 2px 8px;
     font-size: 13px;
+  }
+  #top {
+    gap: 4px;
+  }
+  #actions button {
+    min-height: 26px;
   }
 }

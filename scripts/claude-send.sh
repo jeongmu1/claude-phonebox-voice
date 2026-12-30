@@ -1,6 +1,7 @@
 #!/bin/sh
 # Send .claude-voice-text to a Claude session, without bringing its tab or window to the front.
-# The file is deleted only on success. The app uses that to tell whether it worked.
+# The file is deleted only on success, and emptied once the text is typed. The app uses that to tell
+# whether it worked, and whether the message can be sent again.
 #
 # The text is always passed as an argument. Never put it into a command or script: it would run as code.
 #
@@ -21,6 +22,13 @@ pid=$1
 saved_text() {
   tr -d '\000-\037\177' < "$text_file"
 }
+
+# The app makes a new file for every message, also when it sends the same text again
+file_id() {
+  /usr/bin/stat -f '%i %Fm' "$text_file" 2> /dev/null
+}
+
+this_file=$(file_id)
 text=$(saved_text) || exit 5
 [ -n "$text" ] || exit 5
 
@@ -121,8 +129,9 @@ case "$(ps -o stat= -p "$pid")" in
 esac
 
 # The app deletes the text when it gives up waiting. Sending it after that would surprise the user
-[ "$(saved_text)" = "$text" ] || exit 5
+[ "$(file_id)" = "$this_file" ] || exit 5
 type_text "$text" || exit 7
+[ "$(file_id)" = "$this_file" ] && : > "$text_file"
 
 # Claude treats long text as a paste and does not submit it. Press Return again until it is gone
 for presses_left in 3 2 1 0; do
@@ -134,5 +143,5 @@ for presses_left in 3 2 1 0; do
 done
 
 # It may already hold the next message
-[ "$(saved_text)" = "$text" ] && rm -f "$text_file"
+[ -s "$text_file" ] || rm -f "$text_file"
 exit 0

@@ -53,7 +53,7 @@ Or ask Claude Code to do it:
 1. Start Claude Code in Terminal.
 2. Open the `Claude Voice` page on the phone.
 3. Tap the listening button.
-4. Allow microphone, speech recognition and Terminal control if your Mac asks.
+4. Allow microphone, speech recognition and Terminal control if your Mac asks. If you denied the microphone or speech recognition, the matching page of System Settings opens when you turn listening on.
 5. To hear answers read aloud, turn on **Settings > General > Display > Let notifications speak** in PhoneBox.
 
 ### Update or remove
@@ -80,7 +80,9 @@ curl -fsSL https://raw.githubusercontent.com/jeongmu1/claude-phonebox-voice/main
 | "Hey Claude, switch to the backend session, over and out" | Switches to the session with the closest title or project name, and brings its tab to the front |
 | "Hey Claude, switch to the next session, over and out" | Switches to the next session |
 
-Nothing is sent while Claude waits for your approval or an answer. Choose in Terminal instead, because sending would also press Return and accept the highlighted answer.
+If the end word is misheard, tap **Send** or **Discard** on the voice page. The buttons appear while you dictate and act right away.
+
+Nothing is sent while Claude waits for your approval or an answer. Choose in Terminal instead, because sending would also press Return and accept the highlighted answer. Then tap **Send again** on the voice page. The button appears when a message could not be sent and stays for up to 5 minutes, or until you start a new message. Until then the message is kept in memory only.
 
 Default words in each language:
 

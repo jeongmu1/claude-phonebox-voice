@@ -1,6 +1,11 @@
 var micButton = document.getElementById('mic');
 var learnButton = document.getElementById('learn');
 var wordsButton = document.getElementById('words');
+var topRow = document.getElementById('top');
+var sendButton = document.getElementById('send');
+var discardButton = document.getElementById('discard');
+var againButton = document.getElementById('again');
+var actions = document.getElementById('actions');
 var said = document.getElementById('said');
 var guide = document.getElementById('guide');
 
@@ -30,6 +35,7 @@ var heardText = '';
 var lastReport = null;
 var reportedAt = 0;
 var learning = true;
+var canSendAgain = false; // the last message could not be sent
 
 // Words to say, by the id of their element in the guide. The sync script sends the user's own words
 var words = { wake: '{{wake}}', end: '{{end}}', cancel: '{{cancel}}' };
@@ -53,8 +59,7 @@ function isOn() {
 function draw() {
   drawMic();
   drawGuideWords();
-  learnButton.hidden = !isOn();
-  learnButton.className = learning ? 'on' : '';
+  drawButtons();
   drawText();
 }
 
@@ -67,6 +72,19 @@ function drawMic() {
   micButton.textContent = look.label.replace(/\{(\w+)\}/g, function (_, name) {
     return words[name];
   });
+}
+
+// The buttons for a message. While it is dictated they take the place of the small ones
+function drawButtons() {
+  var dictating = isOn() && state === 'capture';
+  againButton.hidden = !isOn() || !canSendAgain;
+  sendButton.hidden = discardButton.hidden = !dictating;
+  actions.hidden = !dictating && againButton.hidden;
+  topRow.className = actions.hidden ? '' : 'message';
+  wordsButton.hidden = dictating;
+  learnButton.hidden = dictating || !isOn();
+  learnButton.className = learning ? 'on' : '';
+  learnButton.setAttribute('aria-pressed', learning);
 }
 
 function drawGuideWords() {
@@ -93,7 +111,8 @@ function drawText() {
   guide.hidden = !!line;
   if (line && said.textContent !== line) {
     said.textContent = line;
-    said.scrollTop = said.scrollHeight;
+    // Speech is followed to its end, but a problem is read from the start
+    said.scrollTop = state === 'error' ? 0 : said.scrollHeight;
   }
 }
 
@@ -125,6 +144,19 @@ wordsButton.onclick = function () {
   draw();
 };
 
+// The app ignores these if the message is already gone, so a second tap does no harm
+sendButton.onclick = function () {
+  phonebox.run('claude-message-send');
+};
+
+discardButton.onclick = function () {
+  phonebox.run('claude-message-discard');
+};
+
+againButton.onclick = function () {
+  phonebox.run('claude-message-again');
+};
+
 // ---- Data from PhoneBox ----
 
 // Pushed values may be wrapped in { data: ... }
@@ -145,6 +177,7 @@ function readReport(report) {
   reportedAt = Date.now();
   state = report.state;
   heardText = report.text || '';
+  canSendAgain = report.again === true;
 }
 
 phonebox.on('push', function (push) {
