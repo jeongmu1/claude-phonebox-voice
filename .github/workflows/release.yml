@@ -1,0 +1,22 @@
+# Attaches the archive that setup.sh downloads, because GitHub shows a download count only for attached files.
+name: Release
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ github.event.release.tag_name }}
+          persist-credentials: false
+      - run: git archive --prefix=claude-phonebox-voice/ -o claude-phonebox-voice.tar.gz HEAD
+      # Without --clobber, which would replace the file and start its download count again at zero
+      - run: gh release upload "$TAG" claude-phonebox-voice.tar.gz
