@@ -188,7 +188,7 @@ class Words(unittest.TestCase):
 
         with open(installer, "w") as f:
             f.write("import sys\nsys.exit('it failed')\n")
-        self.answer_windows(language, DONE, language, "English", DONE)  # nothing to install
+        self.answer_windows(language, DONE, DONE)  # nothing chosen
         self.answer_windows(language, "Français", CLOSE)  # not recognized yet
         self.assertIn("Français", self.shown[-1][0])
         code, _ = self.answer_windows(language, "日本語", KEEP, DONE)
@@ -197,8 +197,8 @@ class Words(unittest.TestCase):
 
         with open(installer, "w") as f:
             f.write("import shutil, sys\n")
-            f.write("shutil.copy(%r + sys.argv[2] + '.json', %r)\n" % (os.path.join(source, "lang", ""), installed))
-        code, _ = self.answer_windows(language, "日本語", DONE)
+            f.write("shutil.copy(%r + sys.argv[-1] + '.json', %r)\n" % (os.path.join(source, "lang", ""), installed))
+        code, _ = self.answer_windows(language, "English", language, "日本語", DONE)
         self.assertEqual(code, 0)
         with open(os.path.join(ROOT, "lang", "ja.json"), encoding="utf-8") as f:
             self.assertEqual(self.shown[-1][0], json.load(f)["dialog"]["choose"])  # the list is now in Japanese

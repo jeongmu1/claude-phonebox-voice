@@ -252,20 +252,22 @@ def read_corrections(answer, text):
     return corrections, None
 
 
-def change_language(current, text):
+def change_language(text):
     """Ask for a language and install it. The installer keeps the words of the old one."""
     names = {}
     for path in sorted(glob.glob(os.path.join(SOURCE, "lang", "*.json"))):
         lang = read_json(path)
         names[lang["name"]] = lang
     chosen = ask(CHOOSE, text["choose_language"], text["title"], text["close"], text["change"], *names)
-    if not chosen or names[chosen]["lang"] == current["lang"]:
+    if not chosen:
         return
     if speech_missing(names[chosen]["locale"]):
         ask(TELL, text["no_speech"].format(chosen), text["title"], text["close"], text["change"])
 
     installer = os.path.join(SOURCE, "install-claude-phonebox-voice")
-    command = ["/usr/bin/python3", installer, "--lang", names[chosen]["lang"]]
+    # Also for the current language, because the last change may have stopped half way.
+    # Any version, because the add-on is already in use with this PhoneBox
+    command = ["/usr/bin/python3", installer, "--any-version", "--lang", names[chosen]["lang"]]
     result = subprocess.run(command, capture_output=True, text=True)
     if result.returncode != 0:
         # The last lines say what went wrong
@@ -314,7 +316,7 @@ def change_in_windows():
         if chosen in switches:
             save_changes(switches[chosen], text)
         elif chosen == language:
-            change_language(lang, text)
+            change_language(text)
         elif chosen:
             save_changes(windows[chosen](read_json(WORDS), defaults, text), text)
         else:
