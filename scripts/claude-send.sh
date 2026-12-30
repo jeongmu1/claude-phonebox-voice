@@ -1,7 +1,8 @@
 #!/bin/sh
-# Send .claude-voice-text to a Claude session, without bringing its tab or window to the front.
-# The file is renamed to .claude-voice-typing before the text is typed, and deleted only on success. The app
-# uses that to tell whether it worked, and whether the message can be sent again.
+# Send a message to a Claude session, without bringing its tab or window to the front.
+# The app writes it to .claude-voice-text.<pid>.<id>, with a new id for every attempt. The file is renamed to
+# .claude-voice-typing.<pid>.<id> before the text is typed, and deleted only on success. The app uses that to
+# tell whether it worked, and whether the message can be sent again.
 #
 # The text is always passed as an argument. Never put it into a command or script: it would run as code.
 #
@@ -15,28 +16,24 @@
 #   7  Terminal did not take the text
 #   8  Claude shows a question, and Return would accept the highlighted answer
 #   9  the text is still in the input box
-text_file="$(dirname "$0")/.claude-voice-text"
-typing_file="$(dirname "$0")/.claude-voice-typing"
+here=$(dirname "$0")
 pid=$1
+case "$pid" in
+  '' | *[!0-9]*) exit 2 ;;
+esac
+
+# The app sends one message at a time and deletes the file when it gives up, so there is at most one
+for text_file in "$here/.claude-voice-text.$pid."*; do break; done
+typing_file="$here/.claude-voice-typing.${text_file##*/.claude-voice-text.}"
 
 # Without control characters, so the text cannot press Return, Escape or Ctrl keys
 saved_text() {
   tr -d '\000-\037\177' < "$text_file"
 }
 
-# The app makes a new file for every message, also when it sends the same text again.
-# The id stays the same when the file is renamed
-file_id() {
-  /usr/bin/stat -f '%i' "$1" 2> /dev/null
-}
-
-this_file=$(file_id "$text_file")
+[ -f "$text_file" ] || exit 5
 text=$(saved_text) || exit 5
 [ -n "$text" ] || exit 5
-
-case "$pid" in
-  '' | *[!0-9]*) exit 2 ;;
-esac
 
 process=$(ps -o comm= -p "$pid")
 [ "$(basename "$process")" = claude ] || exit 3
@@ -130,13 +127,12 @@ case "$(ps -o stat= -p "$pid")" in
   *) exit 6 ;;
 esac
 
-# The app deletes the text when it gives up waiting. Sending it after that would surprise the user
-[ "$(file_id "$text_file")" = "$this_file" ] || exit 5
-# Either this works or the app has deleted the file, so a message is never typed and also offered again
+# Either this works or the app gave up and deleted the file, so a message is never typed and also offered
+# again. Another attempt has another file name, so this never takes the file of a newer one
 mv "$text_file" "$typing_file" 2> /dev/null || exit 5
 if ! type_text "$text"; then
   # Empty tells the app that nothing was typed
-  [ "$(file_id "$typing_file")" = "$this_file" ] && : > "$typing_file"
+  [ -f "$typing_file" ] && : > "$typing_file"
   exit 7
 fi
 
@@ -149,6 +145,5 @@ for presses_left in 3 2 1 0; do
   type_text "" || exit 7
 done
 
-# It may already hold the next message
-[ "$(file_id "$typing_file")" = "$this_file" ] && rm -f "$typing_file"
+rm -f "$typing_file"
 exit 0

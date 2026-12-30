@@ -50,8 +50,6 @@ SCRIPTS = [
 # Written by the app and the scripts while they run. Listed here so that uninstalling removes them
 STATE = [
     ".claude-voice-target",
-    ".claude-voice-text",
-    ".claude-voice-typing",
     ".claude-voice-on",
     ".claude-voice-log",
     ".claude-volume",
@@ -517,8 +515,10 @@ def save_language(lang, old_code):
 
 def delete_files(language_codes):
     stored_words = [WORDS + "." + code for code in language_codes]
-    backups = glob.glob(os.path.join(glob.escape(DEST), WORDS + ".unknown*"))
-    for name in SCRIPTS + STATE + [WORDS, LANG] + stored_words + backups:  # joining a full path keeps it
+    found = []
+    for pattern in (WORDS + ".unknown*", ".claude-voice-text*", ".claude-voice-typing*"):
+        found += glob.glob(os.path.join(glob.escape(DEST), pattern))
+    for name in SCRIPTS + STATE + [WORDS, LANG] + stored_words + found:  # joining a full path keeps it
         path = os.path.join(DEST, name)
         if os.path.exists(path):
             os.remove(path)

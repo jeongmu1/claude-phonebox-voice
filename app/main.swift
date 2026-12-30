@@ -48,9 +48,7 @@ if parsing {
 
 // The last run may have ended abnormally: restore the volume and delete an unsent message
 unduck()
-for name in [".claude-voice-text", ".claude-voice-typing"] {
-    try? FileManager.default.removeItem(at: script(name))
-}
+deleteOldMessages()
 
 // The voice button stops the app with SIGTERM. Restore the volume before quitting
 signal(SIGTERM, SIG_IGN)

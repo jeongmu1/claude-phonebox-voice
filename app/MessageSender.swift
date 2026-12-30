@@ -31,6 +31,22 @@ struct UnsentMessage {
     }
 }
 
+/// The files that pass a message to claude-send.sh. Every attempt has its own names, so a script that is still
+/// busy with an earlier attempt can never take this one
+func messageFiles(for pid: String) -> (text: URL, typing: URL) {
+    let attempt = pid + "." + UUID().uuidString
+    return (script(".claude-voice-text." + attempt), script(".claude-voice-typing." + attempt))
+}
+
+/// Deletes the files of messages that an earlier run of the app left behind
+func deleteOldMessages() {
+    let files = FileManager.default
+    for name in (try? files.contentsOfDirectory(atPath: script("").path)) ?? []
+    where name.hasPrefix(".claude-voice-text") || name.hasPrefix(".claude-voice-typing") {
+        try? files.removeItem(at: script(name))
+    }
+}
+
 /// Stops waiting for claude-send.sh. The script renames the file to `typing` before it types the text.
 /// Only one side can take the file, so a message that is given up here is never typed later
 func giveUp(_ file: URL, typing: URL) -> Outcome {
@@ -98,8 +114,7 @@ final class MessageSender {
     /// Uses a script, because it can type into the session without changing the visible tab
     private func typeText(_ body: String, into pid: String) {
         // The text goes through a file only this user can read, so it never becomes part of a command
-        let file = script(".claude-voice-text")
-        let typing = script(".claude-voice-typing")
+        let (file, typing) = messageFiles(for: pid)
         let saved = FileManager.default.createFile(
             atPath: file.path,
             contents: Data(body.utf8),

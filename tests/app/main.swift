@@ -56,6 +56,10 @@ try? Data().write(to: typing)
 check("Terminal did not take it", giveUp(file, typing: typing) == .notTyped)
 check("already done", giveUp(file, typing: typing) == .failed)
 
+// A script that is still busy with an earlier attempt must not find the file of the next one
+check("new names for every attempt", messageFiles(for: "12").text != messageFiles(for: "12").text)
+check("names the session", messageFiles(for: "12").text.lastPathComponent.hasPrefix(".claude-voice-text.12."))
+
 // Problems stay longer than other results, and nothing else goes away by itself
 check("problem", PhoneStatus.State.error.showTime == 10)
 check("results", [.sent, .cancel].allSatisfy { (state: PhoneStatus.State) in state.showTime == 4 })
