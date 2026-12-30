@@ -208,6 +208,13 @@ async function checkListenPage(language, frame) {
     }
   }
   checkMessageButtons(language + '/listen', page);
+
+  const said = page.document.getElementById('said');
+  feed(page, 'capture', LONG_TEXT + ' end');
+  const end = said.scrollHeight - said.clientHeight;
+  check(language + '/listen', end > 0 && said.scrollTop > end - 2, 'does not follow the speech');
+  feed(page, 'error', LONG_TEXT);
+  check(language + '/listen', said.scrollTop === 0, 'does not show the start of a problem');
 }
 
 // The buttons for a message are only there while they can do something

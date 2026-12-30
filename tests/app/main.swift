@@ -50,4 +50,12 @@ try? Data().write(to: file)
 check("typed, but Return did not work", giveUp(file) == .failed)
 check("already done", giveUp(file) == .failed)
 
+// Problems stay longer than other results, and nothing else goes away by itself
+check("problem", PhoneStatus.State.error.showTime == 10)
+check("results", [.sent, .cancel].allSatisfy { (state: PhoneStatus.State) in state.showTime == 4 })
+check(
+    "lasting states",
+    [.start, .listen, .capture, .sending].allSatisfy { (state: PhoneStatus.State) in state.showTime == nil }
+)
+
 print(failures == 0 ? "all ok" : "\(failures) failed")

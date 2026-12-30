@@ -110,7 +110,8 @@ function drawText() {
   guide.hidden = !!line;
   if (line && said.textContent !== line) {
     said.textContent = line;
-    said.scrollTop = said.scrollHeight;
+    // Speech is followed to its end, but a problem is read from the start
+    said.scrollTop = state === 'error' ? 0 : said.scrollHeight;
   }
 }
 

@@ -12,6 +12,15 @@ final class PhoneStatus {
         case sent
         case error
         case cancel
+
+        /// How many seconds a result stays on the phone. nil for what lasts until something happens
+        var showTime: Double? {
+            switch self {
+            case .error: return 10
+            case .sent, .cancel: return 4
+            case .start, .listen, .capture, .sending: return nil
+            }
+        }
     }
 
     /// Whether a message is being dictated or sent. Restarting then would lose it
@@ -23,6 +32,7 @@ final class PhoneStatus {
 
     private(set) var state = State.start
     private var text = ""
+    private var shownAt = Date()
     private var beat = 0
     private var lastSeen = Date()
     private let goneAfter = 300.0
@@ -32,7 +42,14 @@ final class PhoneStatus {
         self.expected = expected
     }
 
+    /// Whether a result was on the phone long enough to read it
+    var isResultOld: Bool {
+        guard let showTime = state.showTime else { return false }
+        return seconds(since: shownAt) >= showTime
+    }
+
     func show(_ newState: State, _ newText: String) {
+        shownAt = Date()
         if newState == state, newText == text { return }
         state = newState
         text = newText

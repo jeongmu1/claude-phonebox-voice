@@ -254,7 +254,7 @@ final class Listener: NSObject, NSApplicationDelegate {
     private func tick() {
         ticks += 1
         if ticks % 10 == 0 { phone.push() }
-        if ticks % 5 == 0 { clearOldMessage() }
+        clearOldResult()
         dropUnfinishedMessage()
         refreshRecognizer()
         if ticks % 30 == 0 {
@@ -263,9 +263,8 @@ final class Listener: NSObject, NSApplicationDelegate {
         }
     }
 
-    private func clearOldMessage() {
-        let isOld = [.sent, .error, .cancel].contains(phone.state)
-        if isOld, !sending, recognizer.hasListened {
+    private func clearOldResult() {
+        if phone.isResultOld, !sending, recognizer.hasListened {
             phone.show(.listen, "")
         }
     }
