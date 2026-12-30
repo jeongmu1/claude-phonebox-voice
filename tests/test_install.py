@@ -305,6 +305,8 @@ chmod +x "$output"
         self.assertEqual(words["wake"], ["computer"])
         self.assertIn("corrections", words)  # settings missing from an older file are filled in
 
+        for name in (".claude-voice-text", ".claude-voice-text.12.first", ".claude-voice-typing.12.first"):
+            open(os.path.join(self.scripts, name), "w").close()  # left behind by the voice app
         self.install("--uninstall")
         self.assertEqual(FakePhoneBox.settings, EMPTY)
         self.assertEqual(os.listdir(self.scripts), [])
