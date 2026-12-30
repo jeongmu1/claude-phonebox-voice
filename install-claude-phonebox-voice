@@ -106,7 +106,10 @@ def system_language():
 
 
 def ask_language(known, suggested):
-    """Let the user pick a language by number. Return alone picks the suggested one."""
+    """Let the user pick a language by number. Return alone picks the suggested one.
+
+    The question is in English, because nobody knows yet which language the user reads.
+    """
     if not sys.stdout.isatty():
         return suggested  # nobody sees the question
     try:
@@ -114,14 +117,13 @@ def ask_language(known, suggested):
         terminal = open("/dev/tty", encoding="utf-8", errors="replace")
     except OSError:
         return suggested
-    messages = suggested["install"]
     choices = list(known.values())
     with terminal:
-        print(messages["choose_language"])
+        print("Choose your language:")
         for number, lang in enumerate(choices, 1):
             print("  {}. {}".format(number, lang["name"]))
         while True:
-            print(messages["language_number"].format(suggested["name"]), end="", flush=True)
+            print("Number (Return for {}): ".format(suggested["name"]), end="", flush=True)
             line = terminal.readline()
             answer = line.strip()
             if not line:
@@ -132,7 +134,7 @@ def ask_language(known, suggested):
                 return known[answer]
             if answer.isdecimal() and 1 <= int(answer) <= len(choices):
                 return choices[int(answer) - 1]
-            print(messages["wrong_number"].format(len(choices)))
+            print("Enter a number from 1 to {}.".format(len(choices)))
 
 
 # --- What is added to the PhoneBox settings ---

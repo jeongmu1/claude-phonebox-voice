@@ -196,9 +196,6 @@
     "NSSpeechRecognitionUsageDescription": "Wandelt deine Sprache auf diesem Mac in Text um und sendet ihn an deine Claude-Session."
   },
   "install": {
-    "choose_language": "Wähle eine Sprache:",
-    "language_number": "Nummer (Eingabetaste für {0}): ",
-    "wrong_number": "Gib eine Nummer von 1 bis {0} ein.",
     "mac_only": "Das funktioniert nur unter macOS.",
     "no_phonebox": "Keine Verbindung zu PhoneBox. Installiere und starte PhoneBox und versuche es dann erneut.",
     "untested": "Nur mit PhoneBox {0} getestet, installiert ist aber {1}. Suche nach einer neueren Version dieses Add-ons oder hänge `--any-version` an, um trotzdem zu installieren.",

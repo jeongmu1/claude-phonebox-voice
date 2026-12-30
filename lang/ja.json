@@ -186,9 +186,6 @@
     "NSSpeechRecognitionUsageDescription": "話した内容をこのMac上で文字に変換し、Claudeセッションに送信します。"
   },
   "install": {
-    "choose_language": "言語を選んでください:",
-    "language_number": "番号 (Returnキーだけで{0}): ",
-    "wrong_number": "1から{0}までの番号を入力してください。",
     "mac_only": "macOS専用です。",
     "no_phonebox": "PhoneBoxに接続できません。PhoneBoxをインストールして起動し、もう一度実行してください。",
     "untested": "動作確認済みのPhoneBoxは{0}のみですが、インストールされているのは{1}です。このアドオンの新しいバージョンを確認するか、そのまま続ける場合は`--any-version`を付けてください。",

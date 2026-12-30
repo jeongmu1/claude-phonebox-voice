@@ -161,7 +161,10 @@ class Install(unittest.TestCase):
         codes = sorted(name[:-5] for name in os.listdir(os.path.join(ROOT, "lang")))
         status, shown = self.answer_installer("99\n{}\n".format(codes.index("ja") + 1))
         self.assertEqual(status, 0, shown)
+        self.assertIn("Choose your language:", shown)
         self.assertIn(". 日本語", shown)
+        self.assertIn("Enter a number from 1 to {}.".format(len(codes)), shown)
+        self.assertIn("インストールしました", shown)  # in the chosen language from here on
         self.assertEqual(self.installed_language(), "ja")
 
         for options in ((), ("--lang", "ja"), ("--uninstall",)):  # never asked again

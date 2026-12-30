@@ -195,9 +195,6 @@
     "NSSpeechRecognitionUsageDescription": "Converte sua fala em texto neste Mac e envia para a sua sessão do Claude."
   },
   "install": {
-    "choose_language": "Escolha um idioma:",
-    "language_number": "Número (Retorno para {0}): ",
-    "wrong_number": "Digite um número de 1 a {0}.",
     "mac_only": "Só funciona no macOS.",
     "no_phonebox": "Não foi possível conectar ao PhoneBox. Instale e abra o PhoneBox e tente de novo.",
     "untested": "Testado apenas com o PhoneBox {0}, e você tem a versão {1}. Procure uma versão mais recente deste complemento ou adicione `--any-version` para instalar mesmo assim.",
