@@ -53,7 +53,7 @@ Or ask Claude Code to do it:
 1. Start Claude Code in Terminal.
 2. Open the `Claude Voice` page on the phone.
 3. Tap the listening button.
-4. Allow microphone, speech recognition and Terminal control if your Mac asks.
+4. Allow microphone, speech recognition and Terminal control if your Mac asks. If you denied the microphone or speech recognition, the matching page of System Settings opens when you turn listening on.
 5. To hear answers read aloud, turn on **Settings > General > Display > Let notifications speak** in PhoneBox.
 
 ### Update or remove

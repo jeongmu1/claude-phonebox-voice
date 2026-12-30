@@ -60,6 +60,7 @@ final class Listener: NSObject, NSApplicationDelegate {
             AVCaptureDevice.requestAccess(for: .audio) { microphone in
                 DispatchQueue.main.async {
                     guard speech == .authorized, microphone else {
+                        openPrivacySettings(speech == .authorized ? .microphone : .speechRecognition)
                         return self.fail(tr("perm_need"))
                     }
                     self.recognizer.startMicrophone()
