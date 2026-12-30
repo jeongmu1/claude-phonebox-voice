@@ -38,17 +38,23 @@ check("nothing to send again", unsent.text(at: now) == nil)
 unsent.keep("run the tests", at: now)
 check("keeps the message", unsent.text(at: now + 240) == "run the tests")
 check("does not keep it for long", unsent.text(at: now + 301) == nil)
+check("deletes an old message", unsent.text(at: now) == nil)
+unsent.keep("run the tests", at: now)
 unsent.forget()
 check("forgets the message", unsent.text(at: now) == nil)
 
-// What is left of the file tells whether the text was typed. Then sending it again would double it
+// The files tell whether the text may have been typed. Then sending it again would double it
 let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+let typing = file.appendingPathExtension("typing")
 try? Data("run the tests".utf8).write(to: file)
-check("not typed", giveUp(file) == .notTyped)
+check("not typed", giveUp(file, typing: typing) == .notTyped)
 check("deletes the text", !FileManager.default.fileExists(atPath: file.path))
-try? Data().write(to: file)
-check("typed, but Return did not work", giveUp(file) == .failed)
-check("already done", giveUp(file) == .failed)
+try? Data("run the tests".utf8).write(to: typing)
+check("may be typed", giveUp(file, typing: typing) == .failed)
+check("deletes the typed text", !FileManager.default.fileExists(atPath: typing.path))
+try? Data().write(to: typing)
+check("Terminal did not take it", giveUp(file, typing: typing) == .notTyped)
+check("already done", giveUp(file, typing: typing) == .failed)
 
 // Problems stay longer than other results, and nothing else goes away by itself
 check("problem", PhoneStatus.State.error.showTime == 10)

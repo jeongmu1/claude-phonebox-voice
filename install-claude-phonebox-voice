@@ -51,6 +51,7 @@ SCRIPTS = [
 STATE = [
     ".claude-voice-target",
     ".claude-voice-text",
+    ".claude-voice-typing",
     ".claude-voice-on",
     ".claude-voice-log",
     ".claude-volume",

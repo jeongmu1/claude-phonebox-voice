@@ -24,17 +24,20 @@ struct UnsentMessage {
         text = ""
     }
 
-    func text(at now: Date = Date()) -> String? {
-        let isTooOld = now.timeIntervalSince(keptAt) > maxAge
-        return text.isEmpty || isTooOld ? nil : text
+    /// The voice app asks at least every 10 seconds, so an old message does not stay in memory
+    mutating func text(at now: Date = Date()) -> String? {
+        if now.timeIntervalSince(keptAt) > maxAge { forget() }
+        return text.isEmpty ? nil : text
     }
 }
 
-/// Stops waiting for claude-send.sh. The script empties the file when it has typed the text
-func giveUp(_ file: URL) -> Outcome {
-    let left = (try? Data(contentsOf: file)) ?? Data()
-    try? FileManager.default.removeItem(at: file)
-    return left.isEmpty ? .failed : .notTyped
+/// Stops waiting for claude-send.sh. The script renames the file to `typing` before it types the text.
+/// Only one side can take the file, so a message that is given up here is never typed later
+func giveUp(_ file: URL, typing: URL) -> Outcome {
+    if (try? FileManager.default.removeItem(at: file)) != nil { return .notTyped }
+    let left = try? Data(contentsOf: typing)
+    try? FileManager.default.removeItem(at: typing)
+    return left?.isEmpty == true ? .notTyped : .failed  // the script empties it if Terminal did not take the text
 }
 
 /// Handles one message at a time. The caller waits for `onDone` before the next one
@@ -96,6 +99,7 @@ final class MessageSender {
     private func typeText(_ body: String, into pid: String) {
         // The text goes through a file only this user can read, so it never becomes part of a command
         let file = script(".claude-voice-text")
+        let typing = script(".claude-voice-typing")
         let saved = FileManager.default.createFile(
             atPath: file.path,
             contents: Data(body.utf8),
@@ -106,22 +110,23 @@ final class MessageSender {
         }
         api("/run/claude-send", ["value": pid]) { code, _ in
             guard code == 200 else {
-                return self.onDone(tr("send_fail") + " (\(code))", giveUp(file))
+                return self.onDone(tr("send_fail") + " (\(code))", giveUp(file, typing: typing))
             }
-            self.waitUntilTyped(body, file: file, checks: self.maxChecks)
+            self.waitUntilTyped(body, file: file, typing: typing, checks: self.maxChecks)
         }
     }
 
-    /// 200 only means that the script was started. It deletes the file on success, so check that
-    private func waitUntilTyped(_ body: String, file: URL, checks: Int) {
-        if !FileManager.default.fileExists(atPath: file.path) {
+    /// 200 only means that the script was started. It deletes the file on success, so check that.
+    /// Look at `file` first, because the script renames it to `typing`
+    private func waitUntilTyped(_ body: String, file: URL, typing: URL, checks: Int) {
+        if ![file, typing].contains(where: { FileManager.default.fileExists(atPath: $0.path) }) {
             return onDone(body, .done)
         }
         if checks == 0 {
-            return onDone(tr("send_fail"), giveUp(file))
+            return onDone(tr("send_fail"), giveUp(file, typing: typing))
         }
         after(checkDelay) {
-            self.waitUntilTyped(body, file: file, checks: checks - 1)
+            self.waitUntilTyped(body, file: file, typing: typing, checks: checks - 1)
         }
     }
 
