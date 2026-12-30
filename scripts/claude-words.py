@@ -147,7 +147,7 @@ def save(words):
 
 def split(text):
     """Turn "hey  computer, computer" into ["hey computer", "computer"]."""
-    parts = [" ".join(part.split()) for part in re.split(r"[,、，\n\u2028]", text)]
+    parts = [" ".join(part.split()) for part in re.split(r"[,、，\n]", text)]
     return [part for part in parts if part]
 
 
@@ -215,9 +215,9 @@ def change_commands(words, defaults, text):
 def change_vocabulary(words, defaults, text):
     current = "\n".join(words.get("vocabulary") or defaults["vocabulary"])
     answer = ask_list(text["vocabulary"], current, text)
-    if answer == current:
-        return {}  # a phrase with a comma, added by hand, stays whole
-    vocabulary = split(answer) or defaults["vocabulary"]  # the voice app does the same with an empty list
+    lines = [" ".join(line.split()) for line in answer.splitlines()]
+    # The voice app does the same with an empty list
+    vocabulary = [line for line in lines if line] or defaults["vocabulary"]
     return {"vocabulary": list(dict.fromkeys(vocabulary))}
 
 

@@ -28,10 +28,13 @@ with open(answers_file, encoding="utf-8") as f:
     answer, *rest = json.load(f)
 with open(answers_file, "w", encoding="utf-8") as f:
     json.dump(rest, f)
-with open(words_file, encoding="utf-8") as f:
-    words = json.load(f)
-with open(words_file, "w", encoding="utf-8") as f:
-    json.dump(dict(words, **meanwhile), f)
+with open(shown_file, encoding="utf-8") as f:
+    is_first_editor = len(f.readlines()) == 2  # the first window is the list
+if is_first_editor:
+    with open(words_file, encoding="utf-8") as f:
+        words = json.load(f)
+    with open(words_file, "w", encoding="utf-8") as f:
+        json.dump(dict(words, **meanwhile), f)
 if answer is None:
     sys.exit(1)
 print(shown if answer is True else answer)
@@ -71,9 +74,11 @@ class Words(unittest.TestCase):
 
     def answer_windows(self, *answers, meanwhile=None):
         """Run the script with a stand-in for the windows. Every answer is for one window:
-        text, KEEP to save what is shown, or CLOSE. meanwhile: changes to the file while a window is open.
+        text, KEEP to save what is shown, or CLOSE. meanwhile: changes to the file while the second window is open.
         """
         window = os.path.join(self.tmp.name, "window")
+        with open(self.shown_file, "w"):
+            pass  # forget the windows of an earlier run
         with open(self.answers_file, "w", encoding="utf-8") as f:
             json.dump(answers, f)
         with open(window, "w", encoding="utf-8") as f:
@@ -109,13 +114,13 @@ class Words(unittest.TestCase):
     def test_changes_one_thing_after_another(self):
         code, words = self.answer_windows(
             self.text["choose_vocabulary"],
-            "Terraform\n\n  Visual   Studio Code, Redis、쿠버네티스\nTerraform\n",
+            "Terraform\n\n  Visual   Studio Code\nHello, World\n쿠버네티스\nTerraform\n",
             self.text["choose_corrections"],
             "cube control = kubectl\n\n キューブ＝a = b, c ",
             DONE,
         )
         self.assertEqual(code, 0)
-        vocabulary = ["Terraform", "Visual Studio Code", "Redis", "쿠버네티스"]
+        vocabulary = ["Terraform", "Visual Studio Code", "Hello, World", "쿠버네티스"]
         corrections = {"cube control": "kubectl", "キューブ": "a = b, c"}
         self.assertEqual(words, dict(self.before, vocabulary=vocabulary, corrections=corrections))
 
