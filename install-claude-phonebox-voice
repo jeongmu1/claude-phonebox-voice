@@ -507,6 +507,10 @@ def main():
         sys.exit(messages["untested"].format(TESTED, phonebox))
     if not options.lang and old_code not in known:
         lang = ask_language(known, lang)
+        try:
+            before, version = request()  # the settings may have changed while the question was open
+        except (OSError, ValueError):
+            sys.exit(lang["install"]["no_phonebox"])
     install(lang, old_code, known, before, version)
 
 

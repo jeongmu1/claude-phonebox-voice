@@ -100,10 +100,11 @@ class Install(unittest.TestCase):
         result = self.run_installer(*args)
         self.assertEqual(result.returncode, 0, result.stderr)
 
-    def answer_installer(self, typed, *args):
+    def answer_installer(self, typed, *args, meanwhile=lambda: None):
         """Run it in a terminal of its own, with the standard input used up as in "curl ... | bash".
 
         Types only after the question is on the screen: Control-C while Python starts would get lost.
+        meanwhile is called just before that, while the question is open.
         """
         environment = dict(os.environ, HOME=self.home.name, SWIFTC=self.swiftc)
         installer = os.path.join(ROOT, "install-claude-phonebox-voice")
@@ -130,6 +131,7 @@ class Install(unittest.TestCase):
                 break
             shown += part
             if typed and "日本語".encode() in shown:
+                meanwhile()
                 os.write(terminal, typed.encode())
                 typed = ""
         os.close(terminal)
@@ -175,6 +177,16 @@ class Install(unittest.TestCase):
         self.assertEqual(status, 0, shown)
         self.assertIn(". 日本語", shown)
         self.assertEqual(self.installed_language(), suggested)
+
+    def test_settings_changed_during_the_question_are_kept(self):
+        def add_shortcut():
+            FakePhoneBox.settings["shortcuts"].append({"id": "new", "label": "New"})
+            FakePhoneBox.settings_version += 1
+
+        status, shown = self.answer_installer("\n", meanwhile=add_shortcut)
+        self.assertEqual(status, 0, shown)
+        self.assertIn("new", [item["id"] for item in FakePhoneBox.settings["shortcuts"]])
+        self.assertEqual(self.page("voice")["id"], "voice")
 
     def test_control_c_at_the_question_changes_nothing(self):
         status, shown = self.answer_installer("\x03")
