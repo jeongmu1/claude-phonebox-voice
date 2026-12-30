@@ -64,6 +64,7 @@ class Words(unittest.TestCase):
     def change(self, *args):
         """Run the script. Returns its exit code and the words after it."""
         result = subprocess.run(["/usr/bin/python3", self.script, *args], capture_output=True, text=True)
+        self.error = result.stderr
         with open(self.words_file, encoding="utf-8") as f:
             return result.returncode, json.load(f)
 
@@ -93,6 +94,7 @@ class Words(unittest.TestCase):
             self.assertEqual(json.load(f), [], "not every window was shown")
         with open(self.shown_file, encoding="utf-8") as f:
             self.shown = [json.loads(line) for line in f]
+        self.assertEqual(len(self.shown), len(answers), "a window was shown that nobody expected")
         return result
 
     def test_keeps_changes_made_while_the_windows_are_open(self):
@@ -110,6 +112,7 @@ class Words(unittest.TestCase):
         code, words = self.answer_windows(*answers, meanwhile={"send_now": ["hey claude"]})
         self.assertNotEqual(code, 0)
         self.assertEqual(words, dict(self.before, send_now=["hey claude"]))
+        self.assertIn(self.text["duplicate"].format("hey claude").lower(), self.error.lower())
 
     def test_changes_one_thing_after_another(self):
         code, words = self.answer_windows(
