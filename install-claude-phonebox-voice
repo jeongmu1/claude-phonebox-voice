@@ -5,7 +5,8 @@ Install:   ./install-claude-phonebox-voice [--lang CODE]   (a file name in lang/
 Uninstall: ./uninstall-claude-phonebox-voice
 
 Run it again to update. Page layout and wake words are kept.
-Without --lang it uses the installed language, then the Mac language, then English.
+Without --lang it keeps the installed language. The first time it asks, and suggests the Mac language.
+If nobody can answer, for example in a script, it uses the Mac language, or English if that is missing.
 """
 import argparse
 import glob
@@ -102,6 +103,38 @@ def system_language():
     preferred = subprocess.run(command, capture_output=True, text=True).stdout
     found = re.search(r"[a-z]{2,3}", preferred)
     return found.group(0) if found else "en"
+
+
+def ask_language(known, suggested):
+    """Let the user pick a language by number. Return alone picks the suggested one.
+
+    The question is in English, because nobody knows yet which language the user reads.
+    """
+    if not sys.stdout.isatty():
+        return suggested  # nobody sees the question
+    try:
+        # Not the standard input: in "curl ... | bash" that is the rest of setup.sh
+        terminal = open("/dev/tty", encoding="utf-8", errors="replace")
+    except OSError:
+        return suggested
+    choices = list(known.values())
+    with terminal:
+        print("Choose your language:")
+        for number, lang in enumerate(choices, 1):
+            print("  {}. {}".format(number, lang["name"]))
+        while True:
+            print("Number (Return for {}): ".format(suggested["name"]), end="", flush=True)
+            line = terminal.readline()
+            answer = line.strip()
+            if not line:
+                print()  # Control-D leaves the cursor behind the question
+            if not answer:
+                return suggested
+            if answer in known:
+                return known[answer]
+            if answer.isdecimal() and 1 <= int(answer) <= len(choices):
+                return choices[int(answer) - 1]
+            print("Enter a number from 1 to {}.".format(len(choices)))
 
 
 # --- What is added to the PhoneBox settings ---
@@ -336,6 +369,7 @@ def build(lang):
     if os.path.isdir(app) and os.path.exists(stamp) and read(stamp) == fingerprint:
         return False
 
+    print(lang["install"]["building"], flush=True)  # before anything the compiler prints
     # Build in a temporary folder, so a failed build leaves the installed app alone
     with tempfile.TemporaryDirectory() as tmp:
         new_app = os.path.join(tmp, APP)
@@ -344,13 +378,28 @@ def build(lang):
         os.makedirs(os.path.dirname(program))
         with open(os.path.join(contents, "Info.plist"), "wb") as f:
             f.write(info)
-        subprocess.run([SWIFTC, "-O", *sources, "-o", program], check=True)
-        subprocess.run(["/usr/bin/codesign", "--force", "-s", "-", new_app], check=True)
+        try:
+            subprocess.run([SWIFTC, "-O", *sources, "-o", program], check=True)
+            subprocess.run(["/usr/bin/codesign", "--force", "-s", "-", new_app], check=True)
+        except (OSError, subprocess.CalledProcessError):
+            sys.exit(lang["install"]["build_fail"])
         shutil.rmtree(app, ignore_errors=True)
         shutil.move(new_app, app)
     with open(stamp, "w") as f:
         f.write(fingerprint)
     return True
+
+
+def speech_missing(lang):
+    """Whether the voice app says that this Mac cannot recognize the language yet. Without an answer, no."""
+    app = os.path.join(DEST, APP, "Contents", "MacOS", "ClaudeListen")
+    try:
+        result = subprocess.run(
+            [app, "--can-recognize", lang["locale"]], capture_output=True, text=True, timeout=20
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return result.stdout.strip() == "no"
 
 
 def copy_scripts():
@@ -443,9 +492,17 @@ def install(lang, old_code, known, before, version):
 
     messages = lang["install"]
     save_settings(settings, before, version, messages)
-    print(messages["installed"].format(lang["names"]["voice"]))
-    if rebuilt:
-        print(messages["rebuilt"])
+    page_name = lang["names"]["voice"]
+    if old_code is None:  # the first time
+        print(messages["next"])
+        for number, step in enumerate(messages["first_steps"], 1):
+            print("  {}. {}".format(number, step.format(page_name)))
+    else:
+        print(messages["installed"].format(page_name))
+        if rebuilt:
+            print(messages["rebuilt"])
+    if speech_missing(lang):
+        print("\n" + lang["app"]["no_ondevice"])
 
 
 def uninstall(lang, known, before, version):
@@ -489,8 +546,17 @@ def main():
         return
     if not (options.any_version or phonebox.startswith(TESTED + ".")):
         sys.exit(messages["untested"].format(TESTED, phonebox))
+    if not options.lang and old_code not in known:
+        lang = ask_language(known, lang)
+        try:
+            before, version = request()  # the settings may have changed while the question was open
+        except (OSError, ValueError):
+            sys.exit(lang["install"]["no_phonebox"])
     install(lang, old_code, known, before, version)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit("")

@@ -7,6 +7,9 @@ import copy
 import http.server
 import json
 import os
+import pty
+import select
+import signal
 import subprocess
 import tempfile
 import threading
@@ -85,6 +88,13 @@ class Install(unittest.TestCase):
         self.server.server_close()
         self.home.cleanup()
 
+    def use_compiler(self, commands):
+        """Replace the compiler with a shell script for this test. $output is the program to build."""
+        self.swiftc = os.path.join(self.home.name, "swiftc")
+        with open(self.swiftc, "w") as f:
+            f.write("#!/bin/sh\nfor output; do :; done\n" + commands)
+        os.chmod(self.swiftc, 0o755)
+
     def run_installer(self, *args):
         return subprocess.run(
             ["/usr/bin/python3", os.path.join(ROOT, "install-claude-phonebox-voice"), *args],
@@ -96,6 +106,48 @@ class Install(unittest.TestCase):
     def install(self, *args):
         result = self.run_installer(*args)
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def answer_installer(self, typed, *args, meanwhile=lambda: None):
+        """Run it in a terminal of its own, with the standard input used up as in "curl ... | bash".
+
+        Types only after the question is on the screen: Control-C while Python starts would get lost.
+        meanwhile is called just before that, while the question is open.
+        """
+        environment = dict(os.environ, HOME=self.home.name, SWIFTC=self.swiftc)
+        installer = os.path.join(ROOT, "install-claude-phonebox-voice")
+        pid, terminal = pty.fork()
+        if pid == 0:
+            try:
+                signal.signal(signal.SIGINT, signal.SIG_DFL)  # ignored when the tests run in the background
+                os.dup2(os.open(os.devnull, os.O_RDONLY), 0)
+                os.execve("/usr/bin/python3", ["/usr/bin/python3", installer, *args], environment)
+            finally:
+                os._exit(127)
+        shown = b""
+        while True:
+            if not select.select([terminal], [], [], 120)[0]:
+                os.kill(pid, signal.SIGKILL)
+                os.waitpid(pid, 0)
+                os.close(terminal)
+                self.fail("The installer hangs after: " + shown.decode(errors="replace"))
+            try:
+                part = os.read(terminal, 4096)
+            except OSError:
+                break
+            if not part:
+                break
+            shown += part
+            if typed and "日本語".encode() in shown:
+                meanwhile()
+                os.write(terminal, typed.encode())
+                typed = ""
+        os.close(terminal)
+        _, status = os.waitpid(pid, 0)
+        return status, shown.decode()
+
+    def installed_language(self):
+        with open(os.path.join(self.scripts, "claude-lang.json"), encoding="utf-8") as f:
+            return json.load(f)["lang"]
 
     def page(self, page_id):
         return next(page for page in FakePhoneBox.settings["pages"] if page["id"] == page_id)
@@ -111,6 +163,99 @@ class Install(unittest.TestCase):
         self.install("--lang", "en", "--any-version")
         self.install("--uninstall")  # always possible
         self.assertEqual(FakePhoneBox.settings, EMPTY)
+
+    def test_asks_for_the_language_the_first_time(self):
+        codes = sorted(name[:-5] for name in os.listdir(os.path.join(ROOT, "lang")))
+        status, shown = self.answer_installer("99\n{}\n".format(codes.index("ja") + 1))
+        self.assertEqual(status, 0, shown)
+        self.assertIn("Choose your language:", shown)
+        self.assertIn(". 日本語", shown)
+        self.assertIn("Enter a number from 1 to {}.".format(len(codes)), shown)
+        self.assertIn("インストールしました", shown)  # in the chosen language from here on
+        self.assertEqual(self.installed_language(), "ja")
+
+        for options in ((), ("--lang", "ja"), ("--uninstall",)):  # never asked again
+            status, shown = self.answer_installer("", *options)
+            self.assertEqual(status, 0, shown)
+            self.assertNotIn(". 日本語", shown)
+
+    def test_return_picks_the_suggested_language(self):
+        self.install()  # without a terminal there is no question
+        suggested = self.installed_language()
+        self.install("--uninstall")
+        status, shown = self.answer_installer("\n")
+        self.assertEqual(status, 0, shown)
+        self.assertIn(". 日本語", shown)
+        self.assertEqual(self.installed_language(), suggested)
+
+    def test_settings_changed_during_the_question_are_kept(self):
+        def add_shortcut():
+            FakePhoneBox.settings["shortcuts"].append({"id": "new", "label": "New"})
+            FakePhoneBox.settings_version += 1
+
+        status, shown = self.answer_installer("\n", meanwhile=add_shortcut)
+        self.assertEqual(status, 0, shown)
+        self.assertIn("new", [item["id"] for item in FakePhoneBox.settings["shortcuts"]])
+        self.assertEqual(self.page("voice")["id"], "voice")
+
+    def test_control_c_at_the_question_changes_nothing(self):
+        status, shown = self.answer_installer("\x03")
+        self.assertNotEqual(status, 0)
+        self.assertNotIn("Traceback", shown)
+        self.assertEqual(FakePhoneBox.settings, EMPTY)
+        self.assertFalse(os.path.exists(self.scripts))
+
+    def test_says_when_it_builds(self):
+        building = "Building the voice app"
+        self.assertIn(building, self.run_installer("--lang", "en").stdout)
+        self.assertNotIn(building, self.run_installer().stdout)
+
+    def test_failed_build_changes_nothing(self):
+        self.install("--lang", "en")
+        app = os.path.join(self.scripts, "ClaudeListen.app/Contents/MacOS/ClaudeListen")
+        with open(app, "rb") as f:
+            installed = f.read()
+        settings = copy.deepcopy(FakePhoneBox.settings)
+        # The compiler fails, or codesign fails because the program is a folder
+        for commands, error in (
+            ("echo broken code >&2; exit 1", "broken code"),
+            ('mkdir "$output"', "Is a directory"),
+        ):
+            with self.subTest(commands):
+                self.use_compiler(commands)
+                result = self.run_installer("--lang", "ko")  # another language needs a rebuild
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(error, result.stderr)
+                self.assertIn("Xcode Command Line Tools", result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+                with open(app, "rb") as f:
+                    self.assertEqual(f.read(), installed)
+                self.assertEqual(self.installed_language(), "en")
+                self.assertEqual(FakePhoneBox.settings, settings)
+
+    def test_next_steps_only_the_first_time(self):
+        first = self.run_installer("--lang", "en").stdout
+        self.assertIn("1. Start Claude Code", first)
+        self.assertIn("2. Open the 'Claude Voice' page", first)
+        self.assertNotIn("rebuilt", first)
+        update = self.run_installer().stdout
+        self.assertNotIn("1. Start Claude Code", update)
+        self.assertIn("Installed. Open the 'Claude Voice' page", update)
+
+    def test_warns_when_the_mac_cannot_recognize_the_language(self):
+        # Stands in for the voice app, which would answer for this Mac
+        self.use_compiler(
+            """cat > "$output" << 'END'
+#!/bin/sh
+[ "$*" = "--can-recognize ja-JP" ] && echo no || echo yes
+END
+chmod +x "$output"
+"""
+        )
+        for code, name in (("ja", "音声入力"), ("en", "Dictation")):
+            result = self.run_installer("--lang", code)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(name in result.stdout, code == "ja", result.stdout)
 
     def test_whole_life(self):
         self.install("--lang", "en")

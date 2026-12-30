@@ -1,5 +1,6 @@
 {
   "lang": "en",
+  "name": "English",
   "locale": "en-US",
   "spaces": true,
   "end_not_after": "",
@@ -195,9 +196,18 @@
     "untested": "This add-on has only been tested with PhoneBox {0}, but you have {1}. Look for a newer version of the add-on, or use `--any-version` to install anyway.",
     "page_taken": "PhoneBox already has another page with the id '{0}'. Change that id, then try again.",
     "broken_words": "{0} is not valid JSON ({1}). Fix or delete the file, then run this again. Nothing was changed.",
+    "building": "Building the voice app. This can take a minute.",
+    "build_fail": "Could not build the voice app. The error is shown above. Update the Xcode Command Line Tools in System Settings > General > Software Update, then try again. Your installed app and PhoneBox settings were not changed.",
     "save_fail": "Could not save PhoneBox settings ({0}). Close the settings screen and try again.",
     "backup": "Previous settings saved to: {0}",
     "removed": "Removed this add-on. PhoneBox is still installed. If listening was on, stop it with `pkill -x ClaudeListen`.",
+    "next": "Installed. Next steps:",
+    "first_steps": [
+      "Start Claude Code in Terminal.",
+      "Open the '{0}' page on your phone.",
+      "Tap the listening button.",
+      "Allow the permissions your Mac asks for."
+    ],
     "installed": "Installed. Open the '{0}' page on your phone and tap the listening button.",
     "rebuilt": "The voice app was rebuilt. If listening was on, turn it off and on again, and allow any permissions it asks for."
   }

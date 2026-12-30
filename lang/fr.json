@@ -1,5 +1,6 @@
 {
   "lang": "fr",
+  "name": "Français",
   "locale": "fr-FR",
   "spaces": true,
   "end_not_after": "",
@@ -201,9 +202,18 @@
     "untested": "Testé uniquement avec PhoneBox {0}, et vous avez la version {1}. Cherchez une version plus récente de ce module, ou ajoutez `--any-version` pour l’installer quand même.",
     "page_taken": "PhoneBox contient déjà une autre page avec l’identifiant « {0} ». Changez cet identifiant, puis réessayez.",
     "broken_words": "{0} n’est pas un JSON valide ({1}). Corrigez ou supprimez le fichier, puis relancez. Rien n’a été modifié.",
+    "building": "Compilation de l’application vocale. Cela peut prendre une minute.",
+    "build_fail": "Impossible de compiler l’application vocale. L’erreur est affichée ci-dessus. Mettez à jour les Xcode Command Line Tools dans Réglages Système > Général > Mise à jour de logiciels, puis réessayez. L’application installée et les réglages de PhoneBox n’ont pas été modifiés.",
     "save_fail": "Impossible d’enregistrer les réglages de PhoneBox ({0}). Fermez l’écran des réglages et réessayez.",
     "backup": "Anciens réglages enregistrés dans : {0}",
     "removed": "Ce module a été supprimé. PhoneBox reste installé. Si l’écoute était activée, arrêtez-la avec `pkill -x ClaudeListen`.",
+    "next": "Installé. Étapes suivantes :",
+    "first_steps": [
+      "Lancez Claude Code dans Terminal.",
+      "Ouvrez la page « {0} » sur votre téléphone.",
+      "Touchez le bouton d’écoute.",
+      "Acceptez les autorisations demandées par votre Mac."
+    ],
     "installed": "Installé. Ouvrez la page « {0} » sur votre téléphone et touchez le bouton d’écoute.",
     "rebuilt": "L’application vocale a été recompilée. Si l’écoute était activée, désactivez-la puis réactivez-la, et acceptez les demandes d’autorisation."
   }

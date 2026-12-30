@@ -4,6 +4,7 @@
 // Recognition runs on this Mac only. Speech before the wake word is never stored or sent.
 
 import AppKit
+import Speech
 
 /// For tests: print what the speech means.
 /// Speech is split by "|" into recognizer results. A result ending in "#" is the last one before a pause
@@ -30,6 +31,14 @@ func printMeaning(of speech: String, titles: [String]) {
             print("send|" + text)
         }
     }
+}
+
+// For the installer: --can-recognize <locale> prints whether this Mac recognizes the language by itself.
+// Only looking this up needs no permission and no microphone
+if CommandLine.arguments.dropFirst().first == "--can-recognize" {
+    let recognizer = SFSpeechRecognizer(locale: Locale(identifier: CommandLine.arguments[2]))
+    print(recognizer?.supportsOnDeviceRecognition == true ? "yes" : "no")
+    exit(0)
 }
 
 if parsing {
