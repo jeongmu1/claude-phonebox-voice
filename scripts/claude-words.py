@@ -1,5 +1,6 @@
 #!/usr/bin/python3
-"""Changes the words that start, send and discard a message, the lists that help recognition and two switches.
+"""Changes the words that start, send and discard a message, the lists that help recognition, the language
+and two switches.
 
 Without options it asks in windows on the Mac (the gear button on the phone does this).
 The words that start, send and discard a message can also be changed from a terminal:
@@ -9,6 +10,7 @@ The words that start, send and discard a message can also be changed from a term
 The voice app notices the change within 10 seconds and restarts itself.
 """
 import argparse
+import glob
 import json
 import os
 import re
@@ -17,6 +19,10 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORDS = os.path.join(HERE, "claude-voice-words.json")
+
+LANGUAGE = os.path.join(HERE, "claude-lang.json")
+SOURCE = os.path.join(HERE, "claude-phonebox-voice")  # the installer and all languages
+APP = os.path.join(HERE, "ClaudeListen.app", "Contents", "MacOS", "ClaudeListen")
 
 # Option on the command line -> key in claude-voice-words.json
 KEYS = {"wake": "wake", "end": "send_after_pause", "cancel": "cancel"}
@@ -60,6 +66,19 @@ ASK = """on run argv
     default button 2 ¬
     cancel button 1
   return text returned of reply
+end run"""
+
+# Shows a message. With two buttons, the first one closes everything
+TELL = """on run argv
+  set {message, windowTitle} to items 1 thru 2 of argv
+  set windowButtons to items 3 thru -1 of argv
+  tell me to activate
+  if (count windowButtons) is 1 then
+    display dialog message with title windowTitle buttons windowButtons default button 1
+  else
+    display dialog message with title windowTitle buttons windowButtons default button 2 cancel button 1
+  end if
+  return ""
 end run"""
 
 # Asks for a long list. The window of ASK grows with its text until it fills the screen, and Return closes it.
@@ -233,6 +252,36 @@ def read_corrections(answer, text):
     return corrections, None
 
 
+def change_language(current, text):
+    """Ask for a language and install it. The installer keeps the words of the old one."""
+    names = {}
+    for path in sorted(glob.glob(os.path.join(SOURCE, "lang", "*.json"))):
+        lang = read_json(path)
+        names[lang["name"]] = lang
+    chosen = ask(CHOOSE, text["choose_language"], text["title"], text["close"], text["change"], *names)
+    if not chosen or names[chosen]["lang"] == current["lang"]:
+        return
+    if speech_missing(names[chosen]["locale"]):
+        ask(TELL, text["no_speech"].format(chosen), text["title"], text["close"], text["change"])
+
+    installer = os.path.join(SOURCE, "install-claude-phonebox-voice")
+    command = ["/usr/bin/python3", installer, "--lang", names[chosen]["lang"]]
+    result = subprocess.run(command, capture_output=True, text=True)
+    if result.returncode != 0:
+        # The last lines say what went wrong
+        problem_text = "\n".join(result.stderr.strip().splitlines()[-3:])
+        ask(TELL, problem_text, text["title"], text["done"])
+
+
+def speech_missing(locale):
+    """Whether the voice app says that this Mac cannot recognize the language yet. Without an answer, no."""
+    try:
+        result = subprocess.run([APP, "--can-recognize", locale], capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return result.stdout.strip() == "no"
+
+
 def save_changes(changes, text):
     # The file may have changed while the windows were open, so replace only what was asked
     words = dict(read_json(WORDS), **changes)
@@ -242,24 +291,30 @@ def save_changes(changes, text):
     save(words)
 
 
-def change_in_windows(defaults, text):
+def change_in_windows():
     """Ask what to change and change it, until the user is done."""
-    windows = {
-        text["choose_commands"]: change_commands,
-        text["choose_vocabulary"]: change_vocabulary,
-        text["choose_corrections"]: change_corrections,
-    }
     while True:
+        lang = read_json(LANGUAGE)  # every time, because it can be changed here
+        defaults = lang["words"]
+        text = lang["dialog"]
+        windows = {
+            text["choose_commands"]: change_commands,
+            text["choose_vocabulary"]: change_vocabulary,
+            text["choose_corrections"]: change_corrections,
+        }
+        language = text["language"].format(lang["name"])
         words = read_json(WORDS)
         switches = {}  # shown in the list -> what choosing it changes
         for key in SWITCHES:
             is_on = words.get(key) is not False  # the voice app takes a missing setting as on
             switches[text[key].format(text["on"] if is_on else text["off"])] = {key: not is_on}
 
-        choices = [*windows, *switches]
+        choices = [*windows, *switches, language]
         chosen = ask(CHOOSE, text["choose"], text["title"], text["done"], text["change"], *choices)
         if chosen in switches:
             save_changes(switches[chosen], text)
+        elif chosen == language:
+            change_language(lang, text)
         elif chosen:
             save_changes(windows[chosen](read_json(WORDS), defaults, text), text)
         else:
@@ -277,14 +332,11 @@ def parse_options():
 
 def main():
     options = parse_options()
-    lang = read_json(os.path.join(HERE, "claude-lang.json"))
-    defaults = lang["words"]
-    text = lang["dialog"]
-
     if any(options.values()):
-        save_changes(change_from_options(read_json(WORDS), options, defaults), text)
+        lang = read_json(LANGUAGE)
+        save_changes(change_from_options(read_json(WORDS), options, lang["words"]), lang["dialog"])
     else:
-        change_in_windows(defaults, text)
+        change_in_windows()
 
 
 if __name__ == "__main__":

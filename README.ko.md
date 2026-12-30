@@ -42,7 +42,7 @@ PhoneBox를 켠 상태에서 터미널에 붙여 넣습니다.
 curl -fsSL https://raw.githubusercontent.com/jeongmu1/claude-phonebox-voice/main/setup.sh | bash
 ```
 
-최신 릴리스를 받아 맥에서 음성 앱을 빌드하고, 다른 파일은 남기지 않습니다. 먼저 [setup.sh](setup.sh)를 읽어 봐도 됩니다.
+최신 릴리스를 받아 맥에서 음성 앱을 빌드합니다. 파일은 모두 PhoneBox의 `scripts` 폴더에 들어갑니다. 먼저 [setup.sh](setup.sh)를 읽어 봐도 됩니다.
 
 Claude Code에 맡겨도 됩니다.
 
@@ -60,7 +60,7 @@ Claude Code에 맡겨도 됩니다.
 
 업데이트할 때는 설치 명령을 다시 붙여 넣습니다.
 
-처음 설치할 때 언어를 묻고, 업데이트할 때는 고른 언어를 유지합니다. 나중에 바꾸거나 질문을 건너뛰려면 `bash` 뒤에 `-s -- --lang ko`를 붙입니다. `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja`, `ko`를 쓸 수 있습니다. 폰 화면 배치와 호출어 설정은 유지됩니다. 확인하지 않은 PhoneBox 버전에서는 설치를 멈춥니다. 그래도 설치하려면 같은 방법으로 `--any-version`을 붙입니다.
+처음 설치할 때 언어를 묻고, 업데이트할 때는 고른 언어를 유지합니다. 나중에 바꾸려면 음성 화면에서 ⚙️를 누릅니다. 질문을 건너뛰려면 `bash` 뒤에 `-s -- --lang ko`를 붙입니다. `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja`, `ko`를 쓸 수 있습니다. 폰 화면 배치와 호출어 설정은 유지됩니다. 확인하지 않은 PhoneBox 버전에서는 설치를 멈춥니다. 그래도 설치하려면 같은 방법으로 `--any-version`을 붙입니다.
 
 이전 PhoneBox 설정은 `~/Library/Application Support/PhoneBox/settings-backup-*.json`에 백업합니다. 개인 설정이 들어 있으니 공유하지 마세요.
 
@@ -106,7 +106,7 @@ Claude가 승인이나 답변을 기다리는 동안에는 보내지 않습니�
 | | |
 |---|---|
 | 읽기 | `~/.claude/projects`의 Claude Code 세션 기록, PhoneBox의 세션 목록과 설정, 마이크(듣기가 켜져 있는 동안) |
-| 저장 | 스크립트, 호출어, 배운 단어, 고른 세션, 전송 중인 말(잠깐), 듣기가 끊긴 시각과 이유(말한 내용은 제외)를 PhoneBox의 `scripts` 폴더에 저장. 설정 백업은 PhoneBox 폴더에 저장. 폰에 보낸 최근 대화는 PhoneBox가 자체 `data.json`에 보관하므로 이 파일을 공유하지 마세요 |
+| 저장 | 스크립트, 설치 파일 사본, 호출어, 배운 단어, 고른 세션, 전송 중인 말(잠깐), 듣기가 끊긴 시각과 이유(말한 내용은 제외)를 PhoneBox의 `scripts` 폴더에 저장. 설정 백업은 PhoneBox 폴더에 저장. 폰에 보낸 최근 대화는 PhoneBox가 자체 `data.json`에 보관하므로 이 파일을 공유하지 마세요 |
 | 전송 | PhoneBox를 통해 연결된 폰으로 대화와 상태를 보내는 것 외에는 맥 밖으로 보내지 않음. 답변은 폰에서 고른 음성 합성 엔진이 읽으며, 일부 엔진은 인터넷을 사용함. 🔊 버튼으로 읽어주기를 끌 수 있음. 말한 내용은 Claude Code에 입력되며, 이후는 Claude Code의 평소 동작과 같음 |
 
 ## 보안

@@ -42,7 +42,7 @@ With PhoneBox running, paste this into Terminal:
 curl -fsSL https://raw.githubusercontent.com/jeongmu1/claude-phonebox-voice/main/setup.sh | bash
 ```
 
-It downloads the latest release, builds the voice app on your Mac and leaves no other files behind. You can read [setup.sh](setup.sh) first.
+It downloads the latest release and builds the voice app on your Mac. Everything stays in PhoneBox's `scripts` folder. You can read [setup.sh](setup.sh) first.
 
 Or ask Claude Code to do it:
 
@@ -60,7 +60,7 @@ Or ask Claude Code to do it:
 
 To update, paste the install line again.
 
-The installer asks for your language the first time and keeps it afterward. To change it later, or to skip the question, put `-s -- --lang ja` after `bash`. The languages are `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja` and `ko`. Your page layout and wake words are kept. The installer stops on PhoneBox versions it has not been tested with; add `--any-version` in the same way to try anyway.
+The installer asks for your language the first time and keeps it afterward. To change it later, tap ⚙️ on the voice page. To skip the question, put `-s -- --lang ja` after `bash`. The languages are `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja` and `ko`. Your page layout and wake words are kept. The installer stops on PhoneBox versions it has not been tested with; add `--any-version` in the same way to try anyway.
 
 Your previous PhoneBox settings are saved to `~/Library/Application Support/PhoneBox/settings-backup-*.json`. They contain personal settings, so do not share them.
 
@@ -121,7 +121,7 @@ The volume is lowered while you speak. The ⚙️ window also has switches for t
 | | |
 |---|---|
 | Reads | Claude Code session logs in `~/.claude/projects`, PhoneBox's session list and settings, and the microphone while listening is on |
-| Stores | Its scripts, your wake words, learned words, the chosen session and, for a moment, the message being sent, plus a short log of when listening was interrupted (never what was said), all in PhoneBox's `scripts` folder. Settings backups go in the PhoneBox folder. PhoneBox itself keeps the recent chat sent to the phone in its `data.json`, so do not share that file |
+| Stores | Its scripts, a copy of its installer, your wake words, learned words, the chosen session and, for a moment, the message being sent, plus a short log of when listening was interrupted (never what was said), all in PhoneBox's `scripts` folder. Settings backups go in the PhoneBox folder. PhoneBox itself keeps the recent chat sent to the phone in its `data.json`, so do not share that file |
 | Sends | Nothing outside your Mac, except chat text and status to your paired phone through PhoneBox. Answers are read aloud by the text-to-speech engine chosen on the phone, and some engines use the internet; the 🔊 button turns reading off. What you say goes to Claude Code, which works as usual. |
 
 ## Security

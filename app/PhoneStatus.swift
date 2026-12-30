@@ -61,8 +61,8 @@ final class PhoneStatus {
     func push() {
         beat += 1
         let saved = loadJSON(wordsFile)
-        if wordsChanged(in: saved), !isBusy() {
-            note("words changed, restarting")
+        if wordsChanged(in: saved) || languageChanged(), !isBusy() {
+            note("words or language changed, restarting")
             return restartApp()
         }
         let learn = saved["learn"] as? Bool ?? true
