@@ -167,15 +167,28 @@
     "learn_on": "Lernt neue Wörter",
     "learn_off": "Lernt keine neuen Wörter mehr. Gelernte Wörter wurden gelöscht",
     "quote": "„{0}“",
-    "words_open": "Ändere die Wörter im Fenster auf deinem Mac"
+    "words_open": "Ändere die Einstellungen im Fenster auf deinem Mac"
   },
   "dialog": {
-    "title": "Sprachbefehle für Claude",
+    "title": "Claude-Spracheinstellungen",
+    "choose": "Was möchtest du ändern?",
+    "choose_commands": "Wörter, die eine Nachricht beginnen, senden oder verwerfen",
+    "choose_vocabulary": "Wörter, die besser erkannt werden sollen",
+    "choose_corrections": "Korrekturen für falsch erkannte Wörter",
+    "chime": "Töne beim Beginnen und Senden einer Nachricht: {0}",
+    "lower_music": "Lautstärke senken, während du sprichst: {0}",
+    "on": "ein",
+    "off": "aus",
     "wake": "Wörter, die eine Nachricht beginnen. Mehrere mit Komma trennen.",
     "end": "Wörter, die eine Nachricht nach kurzer Pause senden. Mehrere mit Komma trennen.",
     "cancel": "Wörter, die eine Nachricht nach kurzer Pause verwerfen. Mehrere mit Komma trennen.",
+    "vocabulary": "Wörter, die du oft benutzt, zum Beispiel Produktnamen. Sie werden dann besser erkannt.\n\nSchreib eins pro Zeile, die wichtigsten zuerst. Nur etwa 100 werden verwendet, einschließlich der Befehle und Sessionnamen. Wenn du das Feld leer lässt, gilt wieder die Standardliste.",
+    "corrections": "Wörter, die immer wieder falsch geschrieben werden. Schreib eine Korrektur pro Zeile:\nwas geschrieben wird = was du meinst\n\nBeispiel: cube control = kubectl\n\nWenn du das Feld leer lässt, wird nichts korrigiert.",
     "too_short": "„{0}“ ist zu kurz. Nimm mindestens 3 Buchstaben oder 2 Zeichen bei Koreanisch, Japanisch oder Chinesisch.",
     "duplicate": "„{0}“ kommt doppelt vor. Jedes Wort darf nur eine Aufgabe haben.",
+    "not_a_correction": "„{0}“ ist keine Korrektur. Schreib zuerst das falsche Wort, dann = und dann, was du meinst.",
+    "change": "Ändern",
+    "done": "Fertig",
     "save": "Sichern",
     "close": "Abbrechen"
   },
@@ -189,7 +202,7 @@
     "claude-send": "Gesprochenes an Claude senden",
     "claude-listen": "Claude hört zu",
     "claude-learn-toggle": "Claude: Wörter lernen an/aus",
-    "claude-words": "Claude-Start- und -Endwörter"
+    "claude-words": "Claude-Spracheinstellungen"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "Hört auf „Hey Claude“, solange die Mikrofontaste in PhoneBox eingeschaltet ist.",

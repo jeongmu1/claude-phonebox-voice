@@ -167,15 +167,28 @@
     "learn_on": "Aprender palabras: activado",
     "learn_off": "Aprender palabras: desactivado. Lo aprendido se ha borrado",
     "quote": "“{0}”",
-    "words_open": "Cambia las palabras en la ventana de tu Mac"
+    "words_open": "Cambia los ajustes en la ventana de tu Mac"
   },
   "dialog": {
-    "title": "Comandos de voz de Claude",
+    "title": "Ajustes de voz de Claude",
+    "choose": "¿Qué quieres cambiar?",
+    "choose_commands": "Palabras que inician, envían o descartan un mensaje",
+    "choose_vocabulary": "Palabras que debe reconocer mejor",
+    "choose_corrections": "Correcciones de palabras mal entendidas",
+    "chime": "Sonidos al iniciar y enviar un mensaje: {0}",
+    "lower_music": "Bajar el volumen mientras hablas: {0}",
+    "on": "sí",
+    "off": "no",
     "wake": "Palabras que inician un mensaje. Si hay varias, sepáralas con comas.",
     "end": "Palabras que envían el mensaje tras una breve pausa. Si hay varias, sepáralas con comas.",
     "cancel": "Palabras que descartan el mensaje tras una breve pausa. Si hay varias, sepáralas con comas.",
+    "vocabulary": "Palabras que usas a menudo, como nombres de productos. Así se reconocen mejor.\n\nEscribe una por línea, primero las más importantes. Solo se usan unas 100, incluidos los comandos y los nombres de las sesiones. Si lo dejas vacío, vuelve la lista predeterminada.",
+    "corrections": "Palabras que siempre salen mal. Escribe una corrección por línea:\nlo que escribe = lo que quieres decir\n\nEjemplo: cube control = kubectl\n\nSi lo dejas vacío, no se corrige nada.",
     "too_short": "“{0}” es demasiado corto. Usa al menos 3 letras, o 2 caracteres en coreano, japonés o chino.",
     "duplicate": "“{0}” está repetido. Cada palabra debe tener una sola función.",
+    "not_a_correction": "“{0}” no es una corrección. Escribe lo que sale mal, luego = y luego lo que quieres decir.",
+    "change": "Cambiar",
+    "done": "Listo",
     "save": "Guardar",
     "close": "Cancelar"
   },
@@ -189,7 +202,7 @@
     "claude-send": "Enviar voz a Claude",
     "claude-listen": "Claude: escuchar",
     "claude-learn-toggle": "Claude: activar/desactivar aprendizaje de palabras",
-    "claude-words": "Claude: palabras de inicio y fin"
+    "claude-words": "Claude: ajustes de voz"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "Espera a oír \"Oye Claude\" mientras el botón de voz de PhoneBox está activado.",

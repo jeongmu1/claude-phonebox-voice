@@ -97,25 +97,22 @@ Default words in each language:
 
 Most languages have only been checked with written samples, not with real speech. If a phrase in your language is misheard or sounds odd, please open an issue.
 
-**Use your own words.** Tap ⚙️ on the voice page and a window opens on your Mac to change the words that start, send and discard a message. You can also do it in Terminal:
+**Use your own words.** Tap ⚙️ on the voice page and a window opens on your Mac. There you can change the words that start, send and discard a message, and improve recognition with two lists:
+
+- **Words to recognize better**: words you use often, such as product and library names. The names of your open sessions are added automatically. About 100 phrases are used in total, the first ones first.
+- **Corrections**: words that keep coming out wrong, one per line, such as `cube control = kubectl`.
+
+The words that start, send and discard a message can also be changed in Terminal:
 
 ```sh
 ~/Library/Application\ Support/PhoneBox/scripts/claude-words.py --wake "hey computer" --end "over and out" --cancel "cancel message"
 ```
 
-Pick phrases you would not say otherwise. The change takes effect within about 10 seconds. All settings are in `~/Library/Application Support/PhoneBox/scripts/claude-voice-words.json`. To improve recognition, edit two more lists in the same file:
-
-- `vocabulary`: words you use often, such as product and library names. The names of your open sessions are added automatically. About 100 phrases are used in total, the first ones first.
-- `corrections`: words that keep coming out wrong, as `"what it writes": "what you mean"`.
-
-```json
-"vocabulary": ["Kubernetes", "Terraform"],
-"corrections": { "cube control": "kubectl" }
-```
+Pick phrases you would not say otherwise. The change takes effect within about 10 seconds. All settings are in `~/Library/Application Support/PhoneBox/scripts/claude-voice-words.json`.
 
 Unusual words you use often are also learned automatically, up to 30. A word is learned only if both you and Claude used it in at least three messages in recent sessions. Everyday words, addresses, paths, code, numbers and messages that mention passwords or tokens are skipped. Learned words only help recognition and never change what you said. See them in `claude-voice-learned.json` next to the words file, block one with `never_learn`, or turn learning on and off with the 📖 button next to the listening button. Turning it off deletes the learned words.
 
-Set `"lower_music": false` to keep the volume unchanged while you speak.
+The volume is lowered while you speak. The ⚙️ window also has switches for this and for the sounds when a message starts and is sent.
 
 ## What it reads, stores and sends
 
