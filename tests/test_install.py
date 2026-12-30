@@ -198,6 +198,11 @@ class Install(unittest.TestCase):
         self.assertEqual(FakePhoneBox.settings, EMPTY)
         self.assertFalse(os.path.exists(self.scripts))
 
+    def test_says_when_it_builds(self):
+        building = "Building the voice app"
+        self.assertIn(building, self.run_installer("--lang", "en").stdout)
+        self.assertNotIn(building, self.run_installer().stdout)
+
     def test_whole_life(self):
         self.install("--lang", "en")
         self.assertEqual(self.page("voice")["title"], "Claude Voice")

@@ -196,6 +196,7 @@
     "untested": "This add-on has only been tested with PhoneBox {0}, but you have {1}. Look for a newer version of the add-on, or use `--any-version` to install anyway.",
     "page_taken": "PhoneBox already has another page with the id '{0}'. Change that id, then try again.",
     "broken_words": "{0} is not valid JSON ({1}). Fix or delete the file, then run this again. Nothing was changed.",
+    "building": "Building the voice app. This can take a minute.",
     "save_fail": "Could not save PhoneBox settings ({0}). Close the settings screen and try again.",
     "backup": "Previous settings saved to: {0}",
     "removed": "Removed this add-on. PhoneBox is still installed. If listening was on, stop it with `pkill -x ClaudeListen`.",

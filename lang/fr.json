@@ -202,6 +202,7 @@
     "untested": "Testé uniquement avec PhoneBox {0}, et vous avez la version {1}. Cherchez une version plus récente de ce module, ou ajoutez `--any-version` pour l’installer quand même.",
     "page_taken": "PhoneBox contient déjà une autre page avec l’identifiant « {0} ». Changez cet identifiant, puis réessayez.",
     "broken_words": "{0} n’est pas un JSON valide ({1}). Corrigez ou supprimez le fichier, puis relancez. Rien n’a été modifié.",
+    "building": "Compilation de l’application vocale. Cela peut prendre une minute.",
     "save_fail": "Impossible d’enregistrer les réglages de PhoneBox ({0}). Fermez l’écran des réglages et réessayez.",
     "backup": "Anciens réglages enregistrés dans : {0}",
     "removed": "Ce module a été supprimé. PhoneBox reste installé. Si l’écoute était activée, arrêtez-la avec `pkill -x ClaudeListen`.",

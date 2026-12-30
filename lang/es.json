@@ -201,6 +201,7 @@
     "untested": "Solo se ha probado con PhoneBox {0} y tienes la versión {1}. Busca una versión más reciente de este complemento o añade `--any-version` para instalarlo de todos modos.",
     "page_taken": "PhoneBox ya tiene otra página con el id '{0}'. Cambia ese id y vuelve a intentarlo.",
     "broken_words": "{0} no es un JSON válido ({1}). Corrige o elimina el archivo y vuelve a ejecutar esto. No se ha cambiado nada.",
+    "building": "Compilando la app de voz. Puede tardar un minuto.",
     "save_fail": "No se ha podido guardar la configuración de PhoneBox ({0}). Cierra la pantalla de ajustes y vuelve a intentarlo.",
     "backup": "Configuración anterior guardada en: {0}",
     "removed": "Se ha eliminado este complemento. PhoneBox sigue instalado. Si la escucha estaba activada, detenla con `pkill -x ClaudeListen`.",

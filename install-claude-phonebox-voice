@@ -354,6 +354,7 @@ def build(lang):
     if os.path.isdir(app) and os.path.exists(stamp) and read(stamp) == fingerprint:
         return False
 
+    print(lang["install"]["building"], flush=True)  # before anything the compiler prints
     # Build in a temporary folder, so a failed build leaves the installed app alone
     with tempfile.TemporaryDirectory() as tmp:
         new_app = os.path.join(tmp, APP)

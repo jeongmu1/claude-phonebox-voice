@@ -201,6 +201,7 @@
     "untested": "Nur mit PhoneBox {0} getestet, installiert ist aber {1}. Suche nach einer neueren Version dieses Add-ons oder hänge `--any-version` an, um trotzdem zu installieren.",
     "page_taken": "PhoneBox hat bereits eine andere Seite mit der ID „{0}“. Ändere diese ID und versuche es dann erneut.",
     "broken_words": "{0} ist kein gültiges JSON ({1}). Korrigiere oder lösche die Datei und versuche es erneut. Es wurde nichts geändert.",
+    "building": "Die Sprach-App wird gebaut. Das kann eine Minute dauern.",
     "save_fail": "Die PhoneBox-Einstellungen konnten nicht gespeichert werden ({0}). Schließe die Einstellungen und versuche es erneut.",
     "backup": "Vorherige Einstellungen gesichert unter: {0}",
     "removed": "Dieses Add-on wurde entfernt. PhoneBox bleibt installiert. Falls das Zuhören noch an war, beende es mit `pkill -x ClaudeListen`.",
