@@ -375,6 +375,18 @@ def build(lang):
     return True
 
 
+def speech_missing(lang):
+    """Whether the voice app says that this Mac cannot recognize the language yet. Without an answer, no."""
+    app = os.path.join(DEST, APP, "Contents", "MacOS", "ClaudeListen")
+    try:
+        result = subprocess.run(
+            [app, "--can-recognize", lang["locale"]], capture_output=True, text=True, timeout=20
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return result.stdout.strip() == "no"
+
+
 def copy_scripts():
     for name in SCRIPTS:
         shutil.copy(os.path.join(HERE, "scripts", name), DEST)
@@ -468,6 +480,8 @@ def install(lang, old_code, known, before, version):
     print(messages["installed"].format(lang["names"]["voice"]))
     if rebuilt:
         print(messages["rebuilt"])
+    if speech_missing(lang):
+        print("\n" + lang["app"]["no_ondevice"])
 
 
 def uninstall(lang, known, before, version):

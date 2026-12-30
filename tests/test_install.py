@@ -233,6 +233,21 @@ class Install(unittest.TestCase):
                 self.assertEqual(self.installed_language(), "en")
                 self.assertEqual(FakePhoneBox.settings, settings)
 
+    def test_warns_when_the_mac_cannot_recognize_the_language(self):
+        # Stands in for the voice app, which would answer for this Mac
+        self.use_compiler(
+            """cat > "$output" << 'END'
+#!/bin/sh
+[ "$*" = "--can-recognize ja-JP" ] && echo no || echo yes
+END
+chmod +x "$output"
+"""
+        )
+        for code, name in (("ja", "音声入力"), ("en", "Dictation")):
+            result = self.run_installer("--lang", code)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(name in result.stdout, code == "ja", result.stdout)
+
     def test_whole_life(self):
         self.install("--lang", "en")
         self.assertEqual(self.page("voice")["title"], "Claude Voice")
