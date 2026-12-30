@@ -1,5 +1,6 @@
 {
   "lang": "en",
+  "name": "English",
   "locale": "en-US",
   "spaces": true,
   "end_not_after": "",
@@ -161,15 +162,35 @@
     "learn_on": "Word learning is on",
     "learn_off": "Word learning is off. Learned words were deleted",
     "quote": "“{0}”",
-    "words_open": "Change the words in the window on your Mac"
+    "words_open": "Change the settings in the window on your Mac",
+    "again": "Send again",
+    "label_learn": "Learn words",
+    "label_words": "Claude voice settings",
+    "label_speak": "Read aloud"
   },
   "dialog": {
-    "title": "Claude voice words",
+    "title": "Claude voice settings",
+    "choose": "What do you want to change?",
+    "choose_commands": "Words that start, send or discard a message",
+    "choose_vocabulary": "Words to recognize better",
+    "choose_corrections": "Corrections for misheard words",
+    "chime": "Sounds when a message starts and is sent: {0}",
+    "lower_music": "Lower the volume while you speak: {0}",
+    "language": "Language: {0}",
+    "choose_language": "Choose a language. It changes what is recognized, the words you say and the phone pages. Each language keeps its own words.",
+    "no_speech": "This Mac cannot recognize this language yet: {0}\n\nAdd it in System Settings > Keyboard > Dictation and wait for the download. Listening will not start before that. Change anyway?",
+    "on": "on",
+    "off": "off",
     "wake": "Words that start a message. Separate multiple phrases with commas.",
     "end": "Words that send a message after a short pause. Separate multiple phrases with commas.",
     "cancel": "Words that discard a message after a short pause. Separate multiple phrases with commas.",
+    "vocabulary": "Words you use often, such as product names. They are recognized better.\n\nWrite one per line, the most important first. Only about 100 are used, including your commands and session names. If you leave this empty, the default list comes back.",
+    "corrections": "Words that keep coming out wrong. Write one correction per line:\nwhat it writes = what you mean\n\nExample: cube control = kubectl\n\nIf you leave this empty, nothing is corrected.",
     "too_short": "“{0}” is too short. Use at least 3 letters, or 2 characters in Korean, Japanese or Chinese.",
     "duplicate": "“{0}” is used twice. Each phrase can only do one thing.",
+    "not_a_correction": "“{0}” is not a correction. Write what comes out wrong, then =, then what you mean.",
+    "change": "Change",
+    "done": "Done",
     "save": "Save",
     "close": "Cancel"
   },
@@ -183,7 +204,10 @@
     "claude-send": "Send speech to Claude",
     "claude-listen": "Claude listening",
     "claude-learn-toggle": "Claude word learning on/off",
-    "claude-words": "Claude wake and end words"
+    "claude-words": "Claude voice settings",
+    "claude-message-send": "Claude: send dictated message",
+    "claude-message-discard": "Claude: discard dictated message",
+    "claude-message-again": "Claude: send unsent message again"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "Listens for \"Hey Claude\" while the PhoneBox voice button is on.",
@@ -195,9 +219,18 @@
     "untested": "This add-on has only been tested with PhoneBox {0}, but you have {1}. Look for a newer version of the add-on, or use `--any-version` to install anyway.",
     "page_taken": "PhoneBox already has another page with the id '{0}'. Change that id, then try again.",
     "broken_words": "{0} is not valid JSON ({1}). Fix or delete the file, then run this again. Nothing was changed.",
+    "building": "Building the voice app. This can take a minute.",
+    "build_fail": "Could not build the voice app. The error is shown above. Update the Xcode Command Line Tools in System Settings > General > Software Update, then try again. Your installed app and PhoneBox settings were not changed.",
     "save_fail": "Could not save PhoneBox settings ({0}). Close the settings screen and try again.",
     "backup": "Previous settings saved to: {0}",
     "removed": "Removed this add-on. PhoneBox is still installed. If listening was on, stop it with `pkill -x ClaudeListen`.",
+    "next": "Installed. Next steps:",
+    "first_steps": [
+      "Start Claude Code in Terminal.",
+      "Open the '{0}' page on your phone.",
+      "Tap the listening button.",
+      "Allow the permissions your Mac asks for."
+    ],
     "installed": "Installed. Open the '{0}' page on your phone and tap the listening button.",
     "rebuilt": "The voice app was rebuilt. If listening was on, turn it off and on again, and allow any permissions it asks for."
   }

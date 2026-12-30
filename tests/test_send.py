@@ -56,7 +56,9 @@ class Send(unittest.TestCase):
         os.chmod(self.path(name), 0o700)
 
     def send(self, text):
-        """Returns the exit code, the lines typed, and whether the text file is gone."""
+        """Returns the exit code, the lines typed, and whether the text is gone, which means success."""
+        if os.path.exists(self.path(".claude-voice-typing")):
+            os.remove(self.path(".claude-voice-typing"))
         self.write(".claude-voice-text", text)
         path = self.folder + ":" + os.environ["PATH"]
         result = subprocess.run(
@@ -67,7 +69,9 @@ class Send(unittest.TestCase):
         if os.path.exists(self.path("typed")):
             with open(self.path("typed"), encoding="utf-8") as f:
                 typed = f.read().splitlines()
-        return result.returncode, typed, not os.path.exists(self.path(".claude-voice-text"))
+        return result.returncode, typed, not any(
+            os.path.exists(self.path(name)) for name in (".claude-voice-text", ".claude-voice-typing")
+        )
 
     def test_types_the_text(self):
         self.assertEqual(self.send("run the tests"), (0, ["run the tests"], True))
@@ -111,6 +115,37 @@ class Send(unittest.TestCase):
     def test_reports_a_paste_that_stays(self):
         self.write("next", "\u276f [Pasted text #1]")
         self.assertEqual(self.send("long text"), (9, ["long text", "", "", ""], False))
+        # Not empty tells the app not to offer sending it again
+        self.assertGreater(os.path.getsize(self.path(".claude-voice-typing")), 0)
+
+    def test_claims_the_file_before_typing(self):
+        # If the app gives up while the text is typed, it must not offer to send it again
+        sees = OSASCRIPT.replace('  echo "$3"', '  ls -A "$HERE" > "$HERE/files"\n  echo "$3"')
+        self.write("osascript", sees)
+        self.assertEqual(self.send("run the tests"), (0, ["run the tests"], True))
+        with open(self.path("files"), encoding="utf-8") as f:
+            files = f.read().split()
+        self.assertIn(".claude-voice-typing", files)
+        self.assertNotIn(".claude-voice-text", files)
+
+    def test_says_when_terminal_did_not_take_the_text(self):
+        self.write("osascript", OSASCRIPT.replace('  echo "$3" >> "$HERE/typed"', "  exit 1"))
+        self.assertEqual(self.send("run the tests"), (7, [], False))
+        self.assertEqual(os.path.getsize(self.path(".claude-voice-typing")), 0)
+
+    def test_leaves_the_next_message_alone(self):
+        # The app gave up while the text was typed, and the next message is already being typed
+        replace = '  echo "$3" >> "$HERE/typed"\n  rm "$HERE/{0}"; echo next > "$HERE/{0}"'
+        replace = replace.format(".claude-voice-typing")
+        self.write("osascript", OSASCRIPT.replace('  echo "$3" >> "$HERE/typed"', replace))
+        self.assertEqual(self.send("run the tests"), (0, ["run the tests"], False))
+
+    def test_does_not_type_a_message_that_was_replaced(self):
+        # The app gave up and wrote the same text again for another run of the script
+        replace = 'cat > /dev/null\ncp "$HERE/{0}" "$HERE/new"; mv "$HERE/new" "$HERE/{0}"\n'
+        reads_only = OSASCRIPT.replace("cat > /dev/null\n", replace.format(".claude-voice-text"))
+        self.write("osascript", reads_only)
+        self.assertEqual(self.send("run the tests"), (5, [], False))
 
     def test_ignores_hints_below_the_input_box(self):
         self.write("screen", "\u2500\u2500\u2500\u2500\n\u276f \n\u2500\u2500\u2500\u2500\n  auto mode on")
@@ -122,6 +157,8 @@ class Send(unittest.TestCase):
     def test_never_answers_a_question(self):
         self.write("screen", QUESTION)
         self.assertEqual(self.send("No"), (8, [], False))
+        # The app keeps a text that was not typed
+        self.assertGreater(os.path.getsize(self.path(".claude-voice-text")), 0)
 
     def test_stops_when_a_question_appears(self):
         self.write("next", QUESTION)

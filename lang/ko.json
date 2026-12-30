@@ -1,5 +1,6 @@
 {
   "lang": "ko",
+  "name": "한국어",
   "locale": "ko-KR",
   "spaces": true,
   "end_not_after": "",
@@ -155,15 +156,35 @@
     "learn_on": "단어 자동 학습 켜짐",
     "learn_off": "단어 자동 학습 꺼짐. 배운 단어를 지웠음",
     "quote": "“{0}”",
-    "words_open": "맥에 뜬 창에서 바꿔 주세요"
+    "words_open": "맥에 뜬 창에서 설정을 바꿔 주세요",
+    "again": "다시 보내기",
+    "label_learn": "단어 자동 학습",
+    "label_words": "Claude 음성 설정",
+    "label_speak": "읽어주기"
   },
   "dialog": {
-    "title": "Claude 호출어·끝말 설정",
+    "title": "Claude 음성 설정",
+    "choose": "무엇을 바꿀까요?",
+    "choose_commands": "호출어·끝말·취소말",
+    "choose_vocabulary": "더 잘 알아들을 단어",
+    "choose_corrections": "잘못 적히는 말 고치기",
+    "chime": "메시지를 시작하고 보낼 때 효과음: {0}",
+    "lower_music": "말하는 동안 음량 줄이기: {0}",
+    "language": "언어 (Language): {0}",
+    "choose_language": "언어를 고르세요. 음성 인식, 호출어·끝말, 폰 화면이 함께 바뀝니다. 바꿔 둔 단어는 언어마다 따로 보관됩니다.",
+    "no_speech": "이 맥은 아직 이 언어를 알아듣지 못합니다: {0}\n\n시스템 설정 > 키보드 > 받아쓰기에서 추가하고 다운로드를 기다려 주세요. 그 전에는 듣기가 시작되지 않습니다. 그래도 바꿀까요?",
+    "on": "켜짐",
+    "off": "꺼짐",
     "wake": "받아쓰기를 시작하는 호출어입니다. 여러 개는 쉼표로 구분하세요.",
     "end": "말끝에 붙이고 잠깐 멈추면 전송되는 끝말입니다. 여러 개는 쉼표로 구분하세요.",
     "cancel": "말끝에 붙이고 잠깐 멈추면 하던 말을 취소하는 취소말입니다. 여러 개는 쉼표로 구분하세요.",
+    "vocabulary": "제품명처럼 자주 쓰는 단어입니다. 넣어 두면 더 잘 알아듣습니다.\n\n한 줄에 하나씩, 중요한 것부터 적으세요. 호출어와 세션 이름까지 합쳐 100개 정도만 쓰입니다. 비워 두면 기본 목록으로 돌아갑니다.",
+    "corrections": "자꾸 잘못 적히는 말입니다. 한 줄에 하나씩 적으세요.\n잘못 적힌 말 = 원래 말\n\n예: 큐브 컨트롤 = kubectl\n\n비워 두면 아무것도 고치지 않습니다.",
     "too_short": "“{0}”은(는) 너무 짧습니다. 한국어·일본어·중국어는 2글자, 그 외에는 3글자 이상이어야 합니다.",
     "duplicate": "“{0}”이(가) 두 번 쓰였습니다. 단어마다 역할은 하나여야 합니다.",
+    "not_a_correction": "“{0}” 줄의 형식이 맞지 않습니다. 잘못 적힌 말, =, 원래 말 순서로 적으세요.",
+    "change": "바꾸기",
+    "done": "완료",
     "save": "저장",
     "close": "취소"
   },
@@ -177,7 +198,10 @@
     "claude-send": "Claude에 말 보내기",
     "claude-listen": "Claude 듣기 켜기/끄기",
     "claude-learn-toggle": "Claude 단어 자동 학습 켜기/끄기",
-    "claude-words": "Claude 호출어·끝말 바꾸기"
+    "claude-words": "Claude 음성 설정",
+    "claude-message-send": "Claude 받아쓴 말 보내기",
+    "claude-message-discard": "Claude 받아쓴 말 버리기",
+    "claude-message-again": "Claude 못 보낸 말 다시 보내기"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "PhoneBox 음성 버튼이 켜져 있는 동안 \"클로드\"라고 부르는 말을 듣습니다.",
@@ -189,9 +213,18 @@
     "untested": "PhoneBox {0}에서만 확인했는데 설치된 버전은 {1}입니다. 이 애드온의 새 버전을 찾아보거나, 그래도 설치하려면 `--any-version`을 붙이세요.",
     "page_taken": "PhoneBox에 id가 '{0}'인 다른 페이지가 있습니다. 그 페이지의 id를 바꾼 뒤 다시 실행하세요.",
     "broken_words": "{0} 파일의 JSON 형식이 잘못되었습니다 ({1}). 파일을 고치거나 삭제한 뒤 다시 실행하세요. 바뀐 것은 없습니다.",
+    "building": "음성 앱을 빌드합니다. 1분쯤 걸릴 수 있습니다.",
+    "build_fail": "음성 앱을 빌드하지 못했습니다. 오류 내용은 위에 있습니다. 시스템 설정 > 일반 > 소프트웨어 업데이트에서 Xcode Command Line Tools를 업데이트한 뒤 다시 실행하세요. 설치된 앱과 PhoneBox 설정은 바뀌지 않았습니다.",
     "save_fail": "PhoneBox 설정을 저장하지 못했습니다 ({0}). 설정 화면을 닫고 다시 실행하세요.",
     "backup": "이전 설정 백업: {0}",
     "removed": "이 애드온을 제거했습니다. PhoneBox는 그대로 있습니다. 듣기가 켜져 있었다면 `pkill -x ClaudeListen`으로 끄세요.",
+    "next": "설치했습니다. 이제 이렇게 하세요:",
+    "first_steps": [
+      "터미널에서 Claude Code를 시작합니다.",
+      "폰에서 '{0}' 페이지를 엽니다.",
+      "듣기 버튼을 누릅니다.",
+      "맥에 권한 창이 뜨면 허용합니다."
+    ],
     "installed": "설치했습니다. 폰의 '{0}' 페이지에서 듣기 버튼을 누르세요.",
     "rebuilt": "음성 앱을 새로 빌드했습니다. 듣기가 켜져 있었다면 껐다 켜고, 권한 창이 뜨면 허용하세요."
   }

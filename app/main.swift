@@ -4,6 +4,7 @@
 // Recognition runs on this Mac only. Speech before the wake word is never stored or sent.
 
 import AppKit
+import Speech
 
 /// For tests: print what the speech means.
 /// Speech is split by "|" into recognizer results. A result ending in "#" is the last one before a pause
@@ -32,6 +33,14 @@ func printMeaning(of speech: String, titles: [String]) {
     }
 }
 
+// For the installer: --can-recognize <locale> prints whether this Mac recognizes the language by itself.
+// Only looking this up needs no permission and no microphone
+if CommandLine.arguments.dropFirst().first == "--can-recognize" {
+    let recognizer = SFSpeechRecognizer(locale: Locale(identifier: CommandLine.arguments[2]))
+    print(recognizer?.supportsOnDeviceRecognition == true ? "yes" : "no")
+    exit(0)
+}
+
 if parsing {
     printMeaning(of: CommandLine.arguments[4], titles: Array(CommandLine.arguments.dropFirst(5)))
     exit(0)
@@ -39,7 +48,9 @@ if parsing {
 
 // The last run may have ended abnormally: restore the volume and delete an unsent message
 unduck()
-try? FileManager.default.removeItem(at: script(".claude-voice-text"))
+for name in [".claude-voice-text", ".claude-voice-typing"] {
+    try? FileManager.default.removeItem(at: script(name))
+}
 
 // The voice button stops the app with SIGTERM. Restore the volume before quitting
 signal(SIGTERM, SIG_IGN)
@@ -51,4 +62,5 @@ let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
 let listener = Listener()  // keep it in a variable, because the app holds its delegate weakly
 app.delegate = listener
+listenForButtons { listener.press($0) }
 app.run()

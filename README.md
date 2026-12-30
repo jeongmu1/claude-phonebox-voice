@@ -42,7 +42,7 @@ With PhoneBox running, paste this into Terminal:
 curl -fsSL https://raw.githubusercontent.com/jeongmu1/claude-phonebox-voice/main/setup.sh | bash
 ```
 
-It downloads the latest release, builds the voice app on your Mac and leaves no other files behind. You can read [setup.sh](setup.sh) first.
+It downloads the latest release and builds the voice app on your Mac. Everything stays in PhoneBox's `scripts` folder. You can read [setup.sh](setup.sh) first.
 
 Or ask Claude Code to do it:
 
@@ -53,14 +53,14 @@ Or ask Claude Code to do it:
 1. Start Claude Code in Terminal.
 2. Open the `Claude Voice` page on the phone.
 3. Tap the listening button.
-4. Allow microphone, speech recognition and Terminal control if your Mac asks.
+4. Allow microphone, speech recognition and Terminal control if your Mac asks. If you denied the microphone or speech recognition, the matching page of System Settings opens when you turn listening on.
 5. To hear answers read aloud, turn on **Settings > General > Display > Let notifications speak** in PhoneBox.
 
 ### Update or remove
 
 To update, paste the install line again.
 
-The installer asks no questions. It uses your Mac's language the first time and keeps it afterward; to choose another, put `-s -- --lang ja` after `bash`. The languages are `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja` and `ko`. Your page layout and wake words are kept. The installer stops on PhoneBox versions it has not been tested with; add `--any-version` in the same way to try anyway.
+The installer asks for your language the first time and keeps it afterward. To change it later, tap ⚙️ on the voice page. To skip the question, put `-s -- --lang ja` after `bash`. The languages are `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja` and `ko`. Your page layout and wake words are kept. The installer stops on PhoneBox versions it has not been tested with; add `--any-version` in the same way to try anyway.
 
 Your previous PhoneBox settings are saved to `~/Library/Application Support/PhoneBox/settings-backup-*.json`. They contain personal settings, so do not share them.
 
@@ -80,7 +80,9 @@ curl -fsSL https://raw.githubusercontent.com/jeongmu1/claude-phonebox-voice/main
 | "Hey Claude, switch to the backend session, over and out" | Switches to the session with the closest title or project name, and brings its tab to the front |
 | "Hey Claude, switch to the next session, over and out" | Switches to the next session |
 
-Nothing is sent while Claude waits for your approval or an answer. Choose in Terminal instead, because sending would also press Return and accept the highlighted answer.
+If the end word is misheard, tap **Send** or **Discard** on the voice page. The buttons appear while you dictate and act right away.
+
+Nothing is sent while Claude waits for your approval or an answer. Choose in Terminal instead, because sending would also press Return and accept the highlighted answer. Then tap **Send again** on the voice page. The button appears when a message could not be sent and stays for up to 5 minutes, or until you start a new message. Until then the message is kept in memory only.
 
 Default words in each language:
 
@@ -97,32 +99,29 @@ Default words in each language:
 
 Most languages have only been checked with written samples, not with real speech. If a phrase in your language is misheard or sounds odd, please open an issue.
 
-**Use your own words.** Tap ⚙️ on the voice page and a window opens on your Mac to change the words that start, send and discard a message. You can also do it in Terminal:
+**Use your own words.** Tap ⚙️ on the voice page and a window opens on your Mac. There you can change the words that start, send and discard a message, and improve recognition with two lists:
+
+- **Words to recognize better**: words you use often, such as product and library names. The names of your open sessions are added automatically. About 100 phrases are used in total, the first ones first.
+- **Corrections**: words that keep coming out wrong, one per line, such as `cube control = kubectl`.
+
+The words that start, send and discard a message can also be changed in Terminal:
 
 ```sh
 ~/Library/Application\ Support/PhoneBox/scripts/claude-words.py --wake "hey computer" --end "over and out" --cancel "cancel message"
 ```
 
-Pick phrases you would not say otherwise. The change takes effect within about 10 seconds. All settings are in `~/Library/Application Support/PhoneBox/scripts/claude-voice-words.json`. To improve recognition, edit two more lists in the same file:
-
-- `vocabulary`: words you use often, such as product and library names. The names of your open sessions are added automatically. About 100 phrases are used in total, the first ones first.
-- `corrections`: words that keep coming out wrong, as `"what it writes": "what you mean"`.
-
-```json
-"vocabulary": ["Kubernetes", "Terraform"],
-"corrections": { "cube control": "kubectl" }
-```
+Pick phrases you would not say otherwise. The change takes effect within about 10 seconds. All settings are in `~/Library/Application Support/PhoneBox/scripts/claude-voice-words.json`.
 
 Unusual words you use often are also learned automatically, up to 30. A word is learned only if both you and Claude used it in at least three messages in recent sessions. Everyday words, addresses, paths, code, numbers and messages that mention passwords or tokens are skipped. Learned words only help recognition and never change what you said. See them in `claude-voice-learned.json` next to the words file, block one with `never_learn`, or turn learning on and off with the 📖 button next to the listening button. Turning it off deletes the learned words.
 
-Set `"lower_music": false` to keep the volume unchanged while you speak.
+The volume is lowered while you speak. The ⚙️ window also has switches for this and for the sounds when a message starts and is sent.
 
 ## What it reads, stores and sends
 
 | | |
 |---|---|
 | Reads | Claude Code session logs in `~/.claude/projects`, PhoneBox's session list and settings, and the microphone while listening is on |
-| Stores | Its scripts, your wake words, learned words, the chosen session and, for a moment, the message being sent, plus a short log of when listening was interrupted (never what was said), all in PhoneBox's `scripts` folder. Settings backups go in the PhoneBox folder. PhoneBox itself keeps the recent chat sent to the phone in its `data.json`, so do not share that file |
+| Stores | Its scripts, a copy of its installer, your wake words, learned words, the chosen session and, for a moment, the message being sent, plus a short log of when listening was interrupted (never what was said), all in PhoneBox's `scripts` folder. Settings backups go in the PhoneBox folder. PhoneBox itself keeps the recent chat sent to the phone in its `data.json`, so do not share that file |
 | Sends | Nothing outside your Mac, except chat text and status to your paired phone through PhoneBox. Answers are read aloud by the text-to-speech engine chosen on the phone, and some engines use the internet; the 🔊 button turns reading off. What you say goes to Claude Code, which works as usual. |
 
 ## Security
@@ -136,7 +135,7 @@ Set `"lower_music": false` to keep the volume unchanged while you speak.
 ## Add a language
 
 1. Copy `lang/en.json` to a new file named with the language code, such as `lang/it.json`.
-2. Translate the text, and set `lang`, `locale`, the wake words and the `switch` pattern. Set `spaces` to false if the language has no spaces between words. The capture group that matches in `switch` must contain the session name. `switch_not` finds sentences that go on with another instruction, which are sent as a message; it may be empty.
+2. Translate the text, and set `lang`, `name` (shown in the installer), `locale`, the wake words and the `switch` pattern. Set `spaces` to false if the language has no spaces between words. The capture group that matches in `switch` must contain the session name. `switch_not` finds sentences that go on with another instruction, which are sent as a message; it may be empty.
 3. Add sample phrases to `tests/speech/it.json` and run `sh tests/run.sh`.
 
 ## Contributing

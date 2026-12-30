@@ -33,13 +33,14 @@ Claude session logs -> claude-chat-sync.py -> PhoneBox -> pages/ on the phone
 | `app/SpeechRecognizer.swift`, `AudioFeed.swift`, `ExpectedWords.swift` | Microphone and on-device recognition, audio between two requests, phrases to expect |
 | `app/MessageSender.swift`, `Sessions.swift` | Sends a message or switches session, finds a session by its spoken name |
 | `app/PhoneStatus.swift` | Reports the status to the phone |
+| `app/Buttons.swift`, `scripts/claude-button.sh` | Pass on the message buttons of the voice page to the running app |
 | `app/Settings.swift`, `PhoneBox.swift`, `Sound.swift`, `Support.swift` | Language and words files, local API calls, sounds and volume, small helpers |
 | `scripts/claude-send.sh` | Types a message into a session without showing its tab |
 | `scripts/claude-target.sh`, `claude-front.sh` | Choose the session that gets speech, or also bring its tab to the front |
 | `scripts/claude-chat-sync.py` | Sends chats to the phone, hides secrets, reads answers aloud |
-| `scripts/claude-words.py` | Changes the wake, end and cancel words |
+| `scripts/claude-words.py` | Changes the wake, end and cancel words, the lists that help recognition, the language and two switches |
 | `scripts/claude-learn.py` | Picks unusual words to help recognition |
-| `pages/chat.html`, `pages/listen.html` | Phone pages. `chat.html` serves both pages; the voice parts are in `startVoice()` |
+| `pages/chat.*`, `pages/listen.*` | Phone pages, each as `.html`, `.css` and `.js`. The installer joins them, because a PhoneBox widget holds a single text. `chat` serves both pages; the voice parts are in `startVoice()` |
 | `lang/*.json` | All text, wake words and speech patterns |
 | `setup.sh` | Downloads the latest release and runs its installer. This is the one-line install in the README |
 | `install-claude-phonebox-voice` | Puts everything in place. Also holds the removal code |

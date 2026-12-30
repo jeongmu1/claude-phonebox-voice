@@ -11,7 +11,7 @@ const LISTEN_SIZES = [
 ];
 const READING_SIZES = [[320, 240], [900, 700], [560, 380]];
 const LISTEN_STATES = ['start', 'capture', 'sending', 'sent', 'cancel', 'error'];
-const LISTEN_STATE_SIZES = [[280, 190], [160, 110]];
+const LISTEN_STATE_SIZES = [[280, 190], [160, 110], [600, 90]];
 
 // The pages catch up with a new size once a second, so wait a little longer than that
 const LOAD_TIME = 1200;
@@ -72,7 +72,7 @@ function feedSessions(page, numbers) {
 }
 
 // Send a page what PhoneBox would send it. page is the window of the frame
-function feed(page, state = 'listen', text = '', messages = MESSAGES) {
+function feed(page, state = 'listen', text = '', messages = MESSAGES, again = false) {
   feedSessions(page, [1, 2, 3, 4]);
   const status = {
     n: 1,
@@ -80,7 +80,7 @@ function feed(page, state = 'listen', text = '', messages = MESSAGES) {
     words: { wake: 'my own word', end: 'end word', cancel: 'cancel word' },
   };
   const chat = { items: Array.from({ length: messages }, (_, index) => sampleMessage(index)), queue: [] };
-  const voice = { n: Math.random(), state, text, learn: true };
+  const voice = { n: Math.random(), state, text, learn: true, again };
   page.H.push({
     items: {
       'claude-chat': { data: status },
@@ -126,7 +126,7 @@ function checkElement(page, element) {
     found.push(id + ' x-clip ' + element.scrollWidth + '>' + element.clientWidth);
   }
 
-  if (id === 'mic' && element.scrollHeight > element.clientHeight + 2) {
+  if (element.tagName === 'BUTTON' && element.scrollHeight > element.clientHeight + 2) {
     found.push(id + ' y-clip ' + element.scrollHeight + '>' + element.clientHeight);
   }
   if (id === 'log' && box.height < 50) found.push('log h=' + box.height);
@@ -150,9 +150,9 @@ function checkClipping(name, page) {
   if (body.scrollWidth > page.innerWidth + 1) found.push('body-x ' + body.scrollWidth);
   if (body.scrollHeight > page.innerHeight + 1) found.push('body-y ' + body.scrollHeight);
 
-  for (const id of ['log', 'guide', 'said', 'step', 'mic', 'speak', 'head', 'learn', 'words']) {
+  for (const id of ['log', 'guide', 'said', 'step', 'mic', 'speak', 'head', 'learn', 'words', 'send', 'discard', 'again']) {
     const element = page.document.getElementById(id);
-    if (element && !element.hidden) found.push(...checkElement(page, element));
+    if (element && element.offsetWidth) found.push(...checkElement(page, element));
   }
   if (isGuideClipped(page)) found.push('guide row clipped');
 
@@ -195,9 +195,46 @@ async function checkListenPage(language, frame) {
       await wait(300);
       const said = page.document.getElementById('said');
       check(language + '/listen:' + state, said.textContent === LONG_TEXT, 'does not show the text');
+      check(language + '/listen:' + state, said.clientHeight >= 14, 'text is only ' + said.clientHeight + ' high');
       checkClipping(language + '/listen:' + state, page);
     }
   }
+  for (const state of ['error', 'listen']) {
+    for (const size of LISTEN_STATE_SIZES) {
+      resize(frame, size);
+      feed(page, state, LONG_TEXT, 0, true);
+      await wait(300);
+      checkClipping(language + '/listen:' + state + ' again', page);
+    }
+  }
+  checkMessageButtons(language + '/listen', page);
+
+  const said = page.document.getElementById('said');
+  feed(page, 'capture', LONG_TEXT + ' end');
+  const end = said.scrollHeight - said.clientHeight;
+  check(language + '/listen', end > 0 && said.scrollTop > end - 2, 'does not follow the speech');
+  feed(page, 'error', LONG_TEXT);
+  check(language + '/listen', said.scrollTop === 0, 'does not show the start of a problem');
+}
+
+// The buttons for a message are only there while they can do something
+function checkMessageButtons(name, page) {
+  const isShown = (id) => page.document.getElementById(id).offsetWidth > 0;
+  const shown = () => ['send', 'discard', 'again'].filter(isShown).join();
+  for (const state of ['listen', ...LISTEN_STATES]) {
+    feed(page, state, 'text');
+    check(name + ':' + state, shown() === (state === 'capture' ? 'send,discard' : ''), 'shows ' + shown());
+  }
+  feed(page, 'error', 'text', 0, true);
+  check(name + ':error', shown() === 'again', 'shows ' + shown() + ' after a failure');
+
+  page.calls.length = 0;
+  page.document.getElementById('again').click();
+  feed(page, 'capture', 'text');
+  page.document.getElementById('send').click();
+  page.document.getElementById('discard').click();
+  const expected = 'claude-message-again,claude-message-send,claude-message-discard';
+  check(name, page.calls.join() === expected, 'ran: ' + page.calls);
 }
 
 // ---- Chat pages ----
@@ -316,6 +353,16 @@ async function checkSyncStart(name, page) {
   check(name, isStarted(), 'never starts the sync script');
 }
 
+// A screen reader would read only the emoji of these buttons
+function checkLabels(name, page) {
+  for (const button of page.document.querySelectorAll('button')) {
+    const hasWords = /\p{L}/u.test(button.textContent + (button.getAttribute('aria-label') || ''));
+    check(name, hasWords, button.id + ' has no name');
+  }
+  const toggle = page.document.querySelector('#learn, #speak:not([hidden])');
+  if (toggle) check(name, toggle.getAttribute('aria-pressed') === 'true', toggle.id + ' does not say it is on');
+}
+
 // ---- Run and report ----
 
 async function checkPage(language, kind, html) {
@@ -324,6 +371,7 @@ async function checkPage(language, kind, html) {
   const page = frame.contentWindow;
   feed(page);
   await wait(LOAD_TIME);
+  checkLabels(name, page);
 
   if (kind === 'listen') {
     await checkSizes(name, frame, LISTEN_SIZES);

@@ -1,5 +1,6 @@
 {
   "lang": "zh",
+  "name": "简体中文",
   "locale": "zh-CN",
   "spaces": false,
   "end_not_after": "",
@@ -164,15 +165,35 @@
     "learn_on": "词汇学习已开启",
     "learn_off": "词汇学习已关闭，学到的词已删除",
     "quote": "“{0}”",
-    "words_open": "请在 Mac 上弹出的窗口中修改"
+    "words_open": "请在 Mac 上弹出的窗口中修改设置",
+    "again": "重新发送",
+    "label_learn": "学习词汇",
+    "label_words": "Claude 语音设置",
+    "label_speak": "朗读"
   },
   "dialog": {
-    "title": "Claude 语音口令",
+    "title": "Claude 语音设置",
+    "choose": "要修改什么？",
+    "choose_commands": "开始、发送和放弃消息的口令",
+    "choose_vocabulary": "需要更准确识别的词",
+    "choose_corrections": "更正听错的词",
+    "chime": "消息开始和发送时的提示音：{0}",
+    "lower_music": "说话时降低音量：{0}",
+    "language": "语言 (Language)：{0}",
+    "choose_language": "请选择语言。语音识别、口令和手机页面会一起更改。每种语言的词语会分别保存。",
+    "no_speech": "这台 Mac 还不能识别这种语言：{0}\n\n请在“系统设置”>“键盘”>“听写”中添加，并等待下载完成。在此之前无法开始聆听。仍要更改吗？",
+    "on": "开",
+    "off": "关",
     "wake": "用来开始一条消息的口令。多个口令用逗号隔开。",
     "end": "用来发送消息的口令，说出后稍停片刻即发送。多个口令用逗号隔开。",
     "cancel": "用来放弃消息的口令，说出后稍停片刻即放弃。多个口令用逗号隔开。",
+    "vocabulary": "您常用的词，例如产品名称。添加后识别会更准确。\n\n每行一个，重要的写在前面。连同口令和会话名称，总共只使用约 100 个。留空则恢复默认列表。",
+    "corrections": "经常被写错的词。每行写一条更正：\n写错的词 = 正确的词\n\n例如：cube control = kubectl\n\n留空则不做任何更正。",
     "too_short": "“{0}”太短。中文、日文、韩文至少 2 个字，其他语言至少 3 个字母。",
     "duplicate": "“{0}”重复了。每个口令只能有一个用途。",
+    "not_a_correction": "“{0}”的格式不正确。请依次写出写错的词、= 和正确的词。",
+    "change": "修改",
+    "done": "完成",
     "save": "保存",
     "close": "取消"
   },
@@ -186,7 +207,10 @@
     "claude-send": "向 Claude 发送口述内容",
     "claude-listen": "Claude 聆听",
     "claude-learn-toggle": "Claude 词汇学习开/关",
-    "claude-words": "Claude 开始和结束口令"
+    "claude-words": "Claude 语音设置",
+    "claude-message-send": "Claude 发送正在口述的内容",
+    "claude-message-discard": "Claude 放弃正在口述的内容",
+    "claude-message-again": "Claude 重新发送未发出的内容"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "PhoneBox 语音按钮开启时，用于聆听“克劳德”口令。",
@@ -198,9 +222,18 @@
     "untested": "此插件仅在 PhoneBox {0} 上测试过，而你安装的是 {1}。请查看此插件是否有新版本，或加上 `--any-version` 继续安装。",
     "page_taken": "PhoneBox 中已有 id 为“{0}”的其他页面。请修改那个 id，然后重试。",
     "broken_words": "{0} 不是有效的 JSON（{1}）。请修正或删除该文件，然后重新运行。未做任何更改。",
+    "building": "正在构建语音应用，可能需要一分钟左右。",
+    "build_fail": "无法构建语音应用，错误信息见上方。请在“系统设置”>“通用”>“软件更新”中更新 Xcode Command Line Tools，然后重试。已安装的应用和 PhoneBox 设置均未更改。",
     "save_fail": "无法保存 PhoneBox 设置（{0}）。请关闭设置界面，然后重试。",
     "backup": "原有设置已备份到：{0}",
     "removed": "已移除此插件。PhoneBox 仍保留。如果聆听仍在运行，请用 `pkill -x ClaudeListen` 停止。",
+    "next": "安装完成。接下来：",
+    "first_steps": [
+      "在终端中启动 Claude Code。",
+      "在手机上打开“{0}”页面。",
+      "点按聆听按钮。",
+      "在 Mac 上允许弹出的权限请求。"
+    ],
     "installed": "安装完成。请在手机上打开“{0}”页面，然后点按聆听按钮。",
     "rebuilt": "语音应用已重新构建。如果聆听已开启，请先关闭再重新开启，并允许弹出的权限请求。"
   }

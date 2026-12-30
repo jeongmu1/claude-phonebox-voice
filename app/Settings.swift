@@ -43,6 +43,12 @@ func wordsChanged(in saved: [String: Any]) -> Bool {
     return !NSDictionary(dictionary: now).isEqual(to: before)
 }
 
+/// Whether another language was installed since the app started
+func languageChanged() -> Bool {
+    guard let installed = loadJSON(script("claude-lang.json"))["lang"] as? String else { return false }
+    return installed != lang["lang"] as? String
+}
+
 // MARK: - Values
 
 /// Text in the user's language. {0}, {1} are replaced by the arguments

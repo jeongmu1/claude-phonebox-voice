@@ -1,5 +1,6 @@
 {
   "lang": "pt",
+  "name": "Português (Brasil)",
   "locale": "pt-BR",
   "spaces": true,
   "end_not_after": "",
@@ -165,15 +166,35 @@
     "learn_on": "Aprendizado de palavras ativado",
     "learn_off": "Aprendizado desativado. Palavras aprendidas apagadas",
     "quote": "“{0}”",
-    "words_open": "Altere as palavras na janela aberta no Mac"
+    "words_open": "Altere os ajustes na janela aberta no Mac",
+    "again": "Reenviar",
+    "label_learn": "Aprender palavras",
+    "label_words": "Claude: ajustes de voz",
+    "label_speak": "Ler em voz alta"
   },
   "dialog": {
-    "title": "Comandos de voz do Claude",
+    "title": "Ajustes de voz do Claude",
+    "choose": "O que você quer alterar?",
+    "choose_commands": "Palavras que iniciam, enviam ou descartam uma mensagem",
+    "choose_vocabulary": "Palavras que devem ser mais bem reconhecidas",
+    "choose_corrections": "Correções de palavras mal entendidas",
+    "chime": "Sons ao iniciar e enviar uma mensagem: {0}",
+    "lower_music": "Baixar o volume enquanto você fala: {0}",
+    "language": "Idioma (Language): {0}",
+    "choose_language": "Escolha um idioma. Ele muda o reconhecimento de fala, as palavras que você diz e as páginas do celular. Cada idioma guarda suas próprias palavras.",
+    "no_speech": "Este Mac ainda não reconhece este idioma: {0}\n\nAdicione-o em Ajustes do Sistema > Teclado > Ditado e aguarde o download. Antes disso, a escuta não começa. Mudar mesmo assim?",
+    "on": "sim",
+    "off": "não",
     "wake": "Palavras que iniciam uma mensagem. Se houver várias, separe com vírgulas.",
     "end": "Palavras que enviam a mensagem após uma breve pausa. Se houver várias, separe com vírgulas.",
     "cancel": "Palavras que descartam a mensagem após uma breve pausa. Se houver várias, separe com vírgulas.",
+    "vocabulary": "Palavras que você usa com frequência, como nomes de produtos. Assim elas são mais bem reconhecidas.\n\nEscreva uma por linha, primeiro as mais importantes. Só cerca de 100 são usadas, incluindo os comandos e os nomes das sessões. Se você deixar vazio, a lista padrão volta.",
+    "corrections": "Palavras que sempre saem erradas. Escreva uma correção por linha:\no que ele escreve = o que você quer dizer\n\nExemplo: cube control = kubectl\n\nSe você deixar vazio, nada é corrigido.",
     "too_short": "“{0}” é curto demais. Use pelo menos 3 letras, ou 2 caracteres em coreano, japonês ou chinês.",
     "duplicate": "“{0}” está repetido. Cada palavra deve ter uma única função.",
+    "not_a_correction": "“{0}” não é uma correção. Escreva o que sai errado, depois = e depois o que você quer dizer.",
+    "change": "Alterar",
+    "done": "Concluído",
     "save": "Salvar",
     "close": "Cancelar"
   },
@@ -187,7 +208,10 @@
     "claude-send": "Enviar fala para o Claude",
     "claude-listen": "Claude: ouvir",
     "claude-learn-toggle": "Claude: ativar/desativar aprendizado de palavras",
-    "claude-words": "Claude: palavras de início e fim"
+    "claude-words": "Claude: ajustes de voz",
+    "claude-message-send": "Claude: enviar mensagem ditada",
+    "claude-message-discard": "Claude: descartar mensagem ditada",
+    "claude-message-again": "Claude: reenviar mensagem não enviada"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "Usa o microfone para detectar \"Ei Claude\" enquanto o botão de voz do PhoneBox está ativado.",
@@ -199,9 +223,18 @@
     "untested": "Testado apenas com o PhoneBox {0}, e você tem a versão {1}. Procure uma versão mais recente deste complemento ou adicione `--any-version` para instalar mesmo assim.",
     "page_taken": "O PhoneBox já tem outra página com o id '{0}'. Altere esse id e tente de novo.",
     "broken_words": "{0} não é um JSON válido ({1}). Corrija ou apague o arquivo e execute de novo. Nada foi alterado.",
+    "building": "Compilando o app de voz. Isso pode levar um minuto.",
+    "build_fail": "Não foi possível compilar o app de voz. O erro aparece acima. Atualize as Xcode Command Line Tools em Ajustes do Sistema > Geral > Atualização de Software e tente de novo. O app instalado e os ajustes do PhoneBox não foram alterados.",
     "save_fail": "Não foi possível salvar as configurações do PhoneBox ({0}). Feche a tela de configurações e tente de novo.",
     "backup": "Configurações anteriores salvas em: {0}",
     "removed": "Este complemento foi removido. O PhoneBox continua instalado. Se a escuta estava ativada, encerre com `pkill -x ClaudeListen`.",
+    "next": "Instalado. Próximos passos:",
+    "first_steps": [
+      "Inicie o Claude Code no Terminal.",
+      "Abra a página '{0}' no celular.",
+      "Toque no botão de escuta.",
+      "Aceite as permissões que o Mac pedir."
+    ],
     "installed": "Instalado. Abra a página '{0}' no celular e toque no botão de escuta.",
     "rebuilt": "O app de voz foi recompilado. Se a escuta estava ativada, desative e ative de novo, e aceite os pedidos de permissão."
   }

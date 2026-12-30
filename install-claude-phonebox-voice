@@ -5,7 +5,8 @@ Install:   ./install-claude-phonebox-voice [--lang CODE]   (a file name in lang/
 Uninstall: ./uninstall-claude-phonebox-voice
 
 Run it again to update. Page layout and wake words are kept.
-Without --lang it uses the installed language, then the Mac language, then English.
+Without --lang it keeps the installed language. The first time it asks, and suggests the Mac language.
+If nobody can answer, for example in a script, it uses the Mac language, or English if that is missing.
 """
 import argparse
 import glob
@@ -30,15 +31,19 @@ SWIFTC = os.environ.get("SWIFTC", "/usr/bin/swiftc")  # the tests replace it to 
 
 # Files in DEST
 APP = "ClaudeListen.app"
+SOURCE = "claude-phonebox-voice"  # a copy of this folder, for changing the language later
 BUILT = ".claude-listen-build"  # fingerprint of the sources the installed app was built from
 LANG = "claude-lang.json"
 WORDS = "claude-voice-words.json"  # words of another language are stored next to it, as WORDS + ".ko"
+# What the copy in SOURCE needs
+SOURCE_FILES = ["install-claude-phonebox-voice", "app", "lang", "pages", "scripts"]
 SCRIPTS = [
     "claude-chat-sync.py",
     "claude-front.sh",
     "claude-target.sh",
     "claude-send.sh",
     "claude-listen.sh",
+    "claude-button.sh",
     "claude-learn.py",
     "claude-words.py",
 ]
@@ -46,6 +51,7 @@ SCRIPTS = [
 STATE = [
     ".claude-voice-target",
     ".claude-voice-text",
+    ".claude-voice-typing",
     ".claude-voice-on",
     ".claude-voice-log",
     ".claude-volume",
@@ -62,7 +68,18 @@ FORMER_NAMES = {
     "claude-send": ["向 Claude 发送语音"],
     "claude-learn-toggle": ["Apprentissage des mots Claude oui/non", "Claude-Wörterlernen an/aus"],
     "voice": ["Claude Sprache"],
-    "claude-words": ["Claude-Start- und Endwörter", "Claude 시작말·끝말 바꾸기"],
+    "claude-words": [
+        "Claude-Start- und Endwörter",
+        "Claude 시작말·끝말 바꾸기",
+        "Claude wake and end words",
+        "Claude 호출어·끝말 바꾸기",
+        "Claude 開始と終了の言葉を変更",
+        "Claude 开始和结束口令",
+        "Claude: palabras de inicio y fin",
+        "Mots de début et de fin Claude",
+        "Claude-Start- und -Endwörter",
+        "Claude: palavras de início e fim",
+    ],
     "claude-target": ["Claude 보낼 세션 고르기"],
     "claude-listen": ["Claude 계속 듣기"],
 }
@@ -104,6 +121,38 @@ def system_language():
     return found.group(0) if found else "en"
 
 
+def ask_language(known, suggested):
+    """Let the user pick a language by number. Return alone picks the suggested one.
+
+    The question is in English, because nobody knows yet which language the user reads.
+    """
+    if not sys.stdout.isatty():
+        return suggested  # nobody sees the question
+    try:
+        # Not the standard input: in "curl ... | bash" that is the rest of setup.sh
+        terminal = open("/dev/tty", encoding="utf-8", errors="replace")
+    except OSError:
+        return suggested
+    choices = list(known.values())
+    with terminal:
+        print("Choose your language:")
+        for number, lang in enumerate(choices, 1):
+            print("  {}. {}".format(number, lang["name"]))
+        while True:
+            print("Number (Return for {}): ".format(suggested["name"]), end="", flush=True)
+            line = terminal.readline()
+            answer = line.strip()
+            if not line:
+                print()  # Control-D leaves the cursor behind the question
+            if not answer:
+                return suggested
+            if answer in known:
+                return known[answer]
+            if answer.isdecimal() and 1 <= int(answer) <= len(choices):
+                return choices[int(answer) - 1]
+            print("Enter a number from 1 to {}.".format(len(choices)))
+
+
 # --- What is added to the PhoneBox settings ---
 
 
@@ -136,6 +185,9 @@ def shortcuts(lang):
         shortcut("claude-learn-toggle", lang, "📖", "claude-learn.py", " --toggle"),
         shortcut("claude-words", lang, "⚙️", "claude-words.py"),
         shortcut("claude-listen", lang, "🎙️", "claude-listen.sh"),
+        shortcut("claude-message-send", lang, "✅", "claude-button.sh", " send"),
+        shortcut("claude-message-discard", lang, "🗑️", "claude-button.sh", " discard"),
+        shortcut("claude-message-again", lang, "🔁", "claude-button.sh", " again"),
     ]
 
 
@@ -153,8 +205,23 @@ def fill(text, values):
     return re.sub(r"\{\{(\w+)\}\}", value_of, text)
 
 
+def read_page(name):
+    """A page from pages/ with its .css and .js files inside, because a PhoneBox widget holds a single text."""
+    text = read(HERE, "pages", name)
+    text = re.sub(
+        r'<link rel="stylesheet" href="([^"]+)">',
+        lambda match: "<style>\n" + read(HERE, "pages", match.group(1)) + "</style>",
+        text,
+    )
+    return re.sub(
+        r'<script src="([^"]+)"></script>',
+        lambda match: "<script>\n" + read(HERE, "pages", match.group(1)) + "</script>",
+        text,
+    )
+
+
 def html(name, lang, voice=False):
-    """Options of a Custom HTML widget that shows a file from pages/."""
+    """Options of a Custom HTML widget that shows a page from pages/."""
     words = lang["words"]
     values = dict(
         lang["page"],
@@ -164,7 +231,7 @@ def html(name, lang, voice=False):
         end=words["send_after_pause"][0],
         cancel=words["cancel"][0],
     )
-    return {"html": fill(read(HERE, "pages", name), values), "url": "", "transparent": False, "swipe": True}
+    return {"html": fill(read_page(name), values), "url": "", "transparent": False, "swipe": True}
 
 
 def widget(widget_id, kind, options, x, y, w, h):
@@ -305,7 +372,22 @@ def save_settings(settings, before, version, messages):
 # --- Files in PhoneBox's scripts folder ---
 
 
-def build(lang):
+def permission_texts(known):
+    """Path in the app -> content of the files with the reasons macOS shows when it asks for permissions.
+
+    The app holds all languages and macOS picks the one of the Mac. So changing the language of the add-on
+    needs no rebuild, after which macOS would ask for the permissions again.
+    """
+    with open(os.path.join(HERE, "app", "Info.plist"), "rb") as f:
+        info = dict(plistlib.load(f), **known["en"]["plist"])
+    files = {"Info.plist": plistlib.dumps(info)}
+    for code, lang in known.items():
+        folder = {"zh": "zh-Hans"}.get(code, code) + ".lproj"
+        files[os.path.join("Resources", folder, "InfoPlist.strings")] = plistlib.dumps(lang["plist"])
+    return files
+
+
+def build(lang, known):
     """Build the voice app on this Mac. Returns False if the installed app is up to date.
 
     macOS asks for permissions again after a rebuild, so it is skipped when nothing has changed.
@@ -313,24 +395,30 @@ def build(lang):
     app = os.path.join(DEST, APP)
     stamp = os.path.join(DEST, BUILT)
     sources = sorted(glob.glob(os.path.join(HERE, "app", "*.swift")))
-    with open(os.path.join(HERE, "app", "Info.plist"), "rb") as f:
-        info = plistlib.dumps(dict(plistlib.load(f), **lang["plist"]))
+    texts = permission_texts(known)
 
     all_code = "".join(read(path) for path in sources)
-    fingerprint = hashlib.sha256(info + all_code.encode()).hexdigest()
+    fingerprint = hashlib.sha256(b"".join(texts.values()) + all_code.encode()).hexdigest()
     if os.path.isdir(app) and os.path.exists(stamp) and read(stamp) == fingerprint:
         return False
 
+    print(lang["install"]["building"], flush=True)  # before anything the compiler prints
     # Build in a temporary folder, so a failed build leaves the installed app alone
     with tempfile.TemporaryDirectory() as tmp:
         new_app = os.path.join(tmp, APP)
         contents = os.path.join(new_app, "Contents")
         program = os.path.join(contents, "MacOS", "ClaudeListen")
         os.makedirs(os.path.dirname(program))
-        with open(os.path.join(contents, "Info.plist"), "wb") as f:
-            f.write(info)
-        subprocess.run([SWIFTC, "-O", *sources, "-o", program], check=True)
-        subprocess.run(["/usr/bin/codesign", "--force", "-s", "-", new_app], check=True)
+        for name, content in texts.items():
+            path = os.path.join(contents, name)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as f:
+                f.write(content)
+        try:
+            subprocess.run([SWIFTC, "-O", *sources, "-o", program], check=True)
+            subprocess.run(["/usr/bin/codesign", "--force", "-s", "-", new_app], check=True)
+        except (OSError, subprocess.CalledProcessError):
+            sys.exit(lang["install"]["build_fail"])
         shutil.rmtree(app, ignore_errors=True)
         shutil.move(new_app, app)
     with open(stamp, "w") as f:
@@ -338,10 +426,37 @@ def build(lang):
     return True
 
 
+def speech_missing(lang):
+    """Whether the voice app says that this Mac cannot recognize the language yet. Without an answer, no."""
+    app = os.path.join(DEST, APP, "Contents", "MacOS", "ClaudeListen")
+    try:
+        result = subprocess.run(
+            [app, "--can-recognize", lang["locale"]], capture_output=True, text=True, timeout=20
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return result.stdout.strip() == "no"
+
+
 def copy_scripts():
     for name in SCRIPTS:
         shutil.copy(os.path.join(HERE, "scripts", name), DEST)
         os.chmod(os.path.join(DEST, name), 0o700)
+
+
+def keep_source():
+    """Keep what is needed to install another language later. claude-words.py runs the installer in the copy."""
+    copy = os.path.join(DEST, SOURCE)
+    if os.path.realpath(HERE) == os.path.realpath(copy):
+        return  # running from the copy
+    shutil.rmtree(copy, ignore_errors=True)
+    os.makedirs(copy)
+    for name in SOURCE_FILES:
+        path = os.path.join(HERE, name)
+        if os.path.isdir(path):
+            shutil.copytree(path, os.path.join(copy, name), ignore=shutil.ignore_patterns("__pycache__", ".*"))
+        else:
+            shutil.copy(path, copy)
 
 
 def stop_sync():
@@ -407,7 +522,8 @@ def delete_files(language_codes):
         path = os.path.join(DEST, name)
         if os.path.exists(path):
             os.remove(path)
-    shutil.rmtree(os.path.join(DEST, APP), ignore_errors=True)
+    for folder in (APP, SOURCE):
+        shutil.rmtree(os.path.join(DEST, folder), ignore_errors=True)
 
 
 # --- Steps ---
@@ -421,16 +537,25 @@ def install(lang, old_code, known, before, version):
 
     # Files before settings, so the new pages never call a script that is not there yet
     os.makedirs(DEST, mode=0o700, exist_ok=True)
-    rebuilt = build(lang)
+    rebuilt = build(lang, known)
     copy_scripts()
+    keep_source()
     save_language(lang, old_code)
     stop_sync()
 
     messages = lang["install"]
     save_settings(settings, before, version, messages)
-    print(messages["installed"].format(lang["names"]["voice"]))
-    if rebuilt:
-        print(messages["rebuilt"])
+    page_name = lang["names"]["voice"]
+    if old_code is None:  # the first time
+        print(messages["next"])
+        for number, step in enumerate(messages["first_steps"], 1):
+            print("  {}. {}".format(number, step.format(page_name)))
+    else:
+        print(messages["installed"].format(page_name))
+        if rebuilt:
+            print(messages["rebuilt"])
+    if speech_missing(lang):
+        print("\n" + lang["app"]["no_ondevice"])
 
 
 def uninstall(lang, known, before, version):
@@ -474,8 +599,17 @@ def main():
         return
     if not (options.any_version or phonebox.startswith(TESTED + ".")):
         sys.exit(messages["untested"].format(TESTED, phonebox))
+    if not options.lang and old_code not in known:
+        lang = ask_language(known, lang)
+        try:
+            before, version = request()  # the settings may have changed while the question was open
+        except (OSError, ValueError):
+            sys.exit(lang["install"]["no_phonebox"])
     install(lang, old_code, known, before, version)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit("")

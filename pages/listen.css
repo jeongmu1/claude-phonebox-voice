@@ -1,0 +1,170 @@
+/* Page: buttons on top, below them either the heard text or the guide */
+* {
+  box-sizing: border-box;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 11px;
+  font: 13px/1.35 system-ui, sans-serif;
+}
+
+/* Buttons. The ones for a message go below the microphone button if there is no room beside it */
+#top {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+button[hidden],
+#actions[hidden] {
+  display: none;
+}
+#actions {
+  flex: 1 0 auto;
+  display: flex;
+  gap: inherit;
+}
+#top.message #mic {
+  flex: 3 1 150px;
+}
+#actions button {
+  flex: 1 0 auto;
+  min-height: 34px;
+  padding: 2px 10px;
+  border: 1px solid #888;
+  border-radius: 12px;
+  background: #ffffff10;
+  color: #fff;
+  font: 600 14px system-ui, sans-serif;
+}
+#actions #send,
+#actions #again {
+  border-color: #4ade80;
+  background: #4ade8033;
+}
+#learn,
+#words {
+  flex: none;
+  width: 40px;
+  border: 1px solid #555;
+  border-radius: 12px;
+  background: none;
+  font-size: 17px;
+  opacity: .45;
+}
+#learn.on {
+  border-color: #d97757;
+  background: #d9775733;
+  opacity: 1;
+}
+
+/* Microphone button. The class shows the state, see STATES in the script */
+#mic {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 4px 8px;
+  overflow-wrap: anywhere;
+  border: 1px solid #555;
+  border-radius: 12px;
+  background: #ffffff10;
+  color: #ddd;
+  font: 600 15px system-ui, sans-serif;
+}
+#mic.listen {
+  border-color: #4ade80;
+  background: #4ade8022;
+  color: #fff;
+}
+#mic.capture {
+  border-color: #d97757;
+  background: #d97757;
+  color: #fff;
+}
+#mic.busy {
+  border-color: #f59e0b;
+  color: #fff;
+}
+#mic.error {
+  border-color: #f87171;
+  background: #f8717133;
+  color: #fff;
+}
+
+/* Heard text or a short note */
+#said {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+#said[hidden] {
+  display: none;
+}
+
+/* Guide: the words to say and what they do */
+#guide {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  display: grid;
+  grid-template-columns: fit-content(60%) minmax(0, 1fr);
+  gap: 1px 9px;
+  align-content: start; /* for browsers without "safe center" */
+  align-content: safe center;
+  overflow-wrap: anywhere;
+  color: #aab3bf;
+}
+#guide[hidden] {
+  display: none;
+}
+#guide b {
+  color: #d97757;
+}
+
+/* Small tiles */
+@media (max-width: 210px) {
+  #guide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #guide span {
+    margin-bottom: 4px;
+  }
+  #mic {
+    font-size: 12px;
+  }
+  #learn,
+  #words {
+    display: none;
+  }
+  #mic.capture,
+  #actions button {
+    font-size: 11px;
+  }
+  #actions button {
+    min-height: 28px;
+    padding: 2px 4px;
+  }
+}
+@media (max-height: 130px) {
+  body {
+    gap: 4px;
+    padding: 5px 8px;
+  }
+  #mic {
+    min-height: 32px;
+    padding: 2px 8px;
+    font-size: 13px;
+  }
+  #top {
+    gap: 4px;
+  }
+  #actions button {
+    min-height: 26px;
+  }
+}

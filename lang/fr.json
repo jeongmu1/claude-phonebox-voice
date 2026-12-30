@@ -1,5 +1,6 @@
 {
   "lang": "fr",
+  "name": "Français",
   "locale": "fr-FR",
   "spaces": true,
   "end_not_after": "",
@@ -167,15 +168,35 @@
     "learn_on": "Apprentissage des mots activé",
     "learn_off": "Apprentissage des mots désactivé. Mots appris supprimés",
     "quote": "« {0} »",
-    "words_open": "Modifiez les mots dans la fenêtre sur votre Mac"
+    "words_open": "Modifiez les réglages dans la fenêtre sur votre Mac",
+    "again": "Renvoyer",
+    "label_learn": "Apprendre les mots",
+    "label_words": "Réglages vocaux de Claude",
+    "label_speak": "Lecture à voix haute"
   },
   "dialog": {
-    "title": "Commandes vocales de Claude",
+    "title": "Réglages vocaux de Claude",
+    "choose": "Que voulez-vous modifier ?",
+    "choose_commands": "Mots qui commencent, envoient ou abandonnent un message",
+    "choose_vocabulary": "Mots à mieux reconnaître",
+    "choose_corrections": "Corrections des mots mal compris",
+    "chime": "Sons au début et à l’envoi d’un message : {0}",
+    "lower_music": "Baisser le volume pendant que vous parlez : {0}",
+    "language": "Langue (Language) : {0}",
+    "choose_language": "Choisissez une langue. Elle s’applique à la reconnaissance vocale, aux mots à dire et aux pages du téléphone. Chaque langue garde ses propres mots.",
+    "no_speech": "Ce Mac ne reconnaît pas encore cette langue : {0}\n\nAjoutez-la dans Réglages Système > Clavier > Dictée et attendez la fin du téléchargement. L’écoute ne démarrera pas avant. Changer quand même ?",
+    "on": "oui",
+    "off": "non",
     "wake": "Mots qui commencent un message. Séparez-les par des virgules.",
     "end": "Mots qui envoient le message après une courte pause. Séparez-les par des virgules.",
     "cancel": "Mots qui abandonnent le message après une courte pause. Séparez-les par des virgules.",
+    "vocabulary": "Mots que vous utilisez souvent, comme des noms de produits. Ils seront mieux reconnus.\n\nÉcrivez-en un par ligne, les plus importants d’abord. Seuls 100 environ sont utilisés, y compris vos commandes et les noms des sessions. Si vous laissez ce champ vide, la liste par défaut revient.",
+    "corrections": "Mots qui sont souvent mal écrits. Écrivez une correction par ligne :\nce qui est écrit = ce que vous voulez dire\n\nExemple : cube control = kubectl\n\nSi vous laissez ce champ vide, rien n’est corrigé.",
     "too_short": "« {0} » est trop court. Il faut au moins 3 lettres, ou 2 caractères en coréen, japonais ou chinois.",
     "duplicate": "« {0} » est utilisé deux fois. Chaque mot ne doit avoir qu’un seul rôle.",
+    "not_a_correction": "« {0} » n’est pas une correction. Écrivez ce qui est mal écrit, puis =, puis ce que vous voulez dire.",
+    "change": "Modifier",
+    "done": "Terminé",
     "save": "Enregistrer",
     "close": "Annuler"
   },
@@ -189,7 +210,10 @@
     "claude-send": "Envoyer la dictée à Claude",
     "claude-listen": "Écoute Claude",
     "claude-learn-toggle": "Apprentissage des mots Claude",
-    "claude-words": "Mots de début et de fin Claude"
+    "claude-words": "Réglages vocaux de Claude",
+    "claude-message-send": "Claude : envoyer le message dicté",
+    "claude-message-discard": "Claude : abandonner le message dicté",
+    "claude-message-again": "Claude : renvoyer le message non envoyé"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "Écoute « Dis Claude » tant que le bouton vocal de PhoneBox est activé.",
@@ -201,9 +225,18 @@
     "untested": "Testé uniquement avec PhoneBox {0}, et vous avez la version {1}. Cherchez une version plus récente de ce module, ou ajoutez `--any-version` pour l’installer quand même.",
     "page_taken": "PhoneBox contient déjà une autre page avec l’identifiant « {0} ». Changez cet identifiant, puis réessayez.",
     "broken_words": "{0} n’est pas un JSON valide ({1}). Corrigez ou supprimez le fichier, puis relancez. Rien n’a été modifié.",
+    "building": "Compilation de l’application vocale. Cela peut prendre une minute.",
+    "build_fail": "Impossible de compiler l’application vocale. L’erreur est affichée ci-dessus. Mettez à jour les Xcode Command Line Tools dans Réglages Système > Général > Mise à jour de logiciels, puis réessayez. L’application installée et les réglages de PhoneBox n’ont pas été modifiés.",
     "save_fail": "Impossible d’enregistrer les réglages de PhoneBox ({0}). Fermez l’écran des réglages et réessayez.",
     "backup": "Anciens réglages enregistrés dans : {0}",
     "removed": "Ce module a été supprimé. PhoneBox reste installé. Si l’écoute était activée, arrêtez-la avec `pkill -x ClaudeListen`.",
+    "next": "Installé. Étapes suivantes :",
+    "first_steps": [
+      "Lancez Claude Code dans Terminal.",
+      "Ouvrez la page « {0} » sur votre téléphone.",
+      "Touchez le bouton d’écoute.",
+      "Acceptez les autorisations demandées par votre Mac."
+    ],
     "installed": "Installé. Ouvrez la page « {0} » sur votre téléphone et touchez le bouton d’écoute.",
     "rebuilt": "L’application vocale a été recompilée. Si l’écoute était activée, désactivez-la puis réactivez-la, et acceptez les demandes d’autorisation."
   }
