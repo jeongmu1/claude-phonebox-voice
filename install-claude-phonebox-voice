@@ -139,6 +139,7 @@ def shortcuts(lang):
         shortcut("claude-listen", lang, "🎙️", "claude-listen.sh"),
         shortcut("claude-message-send", lang, "✅", "claude-button.sh", " send"),
         shortcut("claude-message-discard", lang, "🗑️", "claude-button.sh", " discard"),
+        shortcut("claude-message-again", lang, "🔁", "claude-button.sh", " again"),
     ]
 
 

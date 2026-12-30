@@ -6,6 +6,7 @@ import Foundation
 enum Button {
     case send
     case discard
+    case again
 }
 
 /// macOS ignores these signals by default, so one that arrives while the app is starting never ends it.
@@ -13,6 +14,7 @@ enum Button {
 private let buttonSignals: [(signal: Int32, button: Button)] = [
     (SIGINFO, .send),
     (SIGURG, .discard),
+    (SIGIO, .again),
 ]
 
 /// Has to be kept, or the signals are no longer received

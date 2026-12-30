@@ -48,7 +48,7 @@ class App(unittest.TestCase):
         self.assertEqual(result.stdout, "all ok\n")
 
     def test_buttons_reach_the_app(self):
-        buttons = ["send", "discard"]
+        buttons = ["send", "discard", "again"]
         pipe = subprocess.PIPE
         with subprocess.Popen([self.app, "--buttons"], stdin=pipe, stdout=pipe, text=True) as app:
             self.addCleanup(app.kill)

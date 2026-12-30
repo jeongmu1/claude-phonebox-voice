@@ -111,6 +111,15 @@ class Send(unittest.TestCase):
     def test_reports_a_paste_that_stays(self):
         self.write("next", "\u276f [Pasted text #1]")
         self.assertEqual(self.send("long text"), (9, ["long text", "", "", ""], False))
+        # Empty tells the app not to offer sending it again
+        self.assertEqual(os.path.getsize(self.path(".claude-voice-text")), 0)
+
+    def test_does_not_type_a_message_that_was_replaced(self):
+        # The app gave up and wrote the same text again for another run of the script
+        replace = 'cat > /dev/null\ncp "$HERE/{0}" "$HERE/new"; mv "$HERE/new" "$HERE/{0}"\n'
+        reads_only = OSASCRIPT.replace("cat > /dev/null\n", replace.format(".claude-voice-text"))
+        self.write("osascript", reads_only)
+        self.assertEqual(self.send("run the tests"), (5, [], False))
 
     def test_ignores_hints_below_the_input_box(self):
         self.write("screen", "\u2500\u2500\u2500\u2500\n\u276f \n\u2500\u2500\u2500\u2500\n  auto mode on")
@@ -122,6 +131,8 @@ class Send(unittest.TestCase):
     def test_never_answers_a_question(self):
         self.write("screen", QUESTION)
         self.assertEqual(self.send("No"), (8, [], False))
+        # The app keeps a text that was not typed
+        self.assertGreater(os.path.getsize(self.path(".claude-voice-text")), 0)
 
     def test_stops_when_a_question_appears(self):
         self.write("next", QUESTION)

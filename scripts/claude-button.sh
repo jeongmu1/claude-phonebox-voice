@@ -3,10 +3,11 @@
 # Keep the signals the same as in app/Buttons.swift. macOS ignores them in a program that does not use them,
 # so they never end an app that is still starting.
 #
-# Usage: claude-button.sh send|discard
+# Usage: claude-button.sh send|discard|again
 case "$1" in
   send) signal=INFO ;;
   discard) signal=URG ;;
+  again) signal=IO ;;
   *) exit 2 ;;
 esac
 

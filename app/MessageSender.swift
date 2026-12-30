@@ -2,10 +2,45 @@
 
 import Foundation
 
+enum Outcome {
+    case done
+    case failed
+    /// Failed before anything was typed into a session, so the message can be sent again
+    case notTyped
+}
+
+/// Keeps a message that was not typed, so the user can send it again. In memory only, and not for long
+struct UnsentMessage {
+    private let maxAge = 300.0
+    private var text = ""
+    private var keptAt = Date.distantPast
+
+    mutating func keep(_ newText: String, at now: Date = Date()) {
+        text = newText
+        keptAt = now
+    }
+
+    mutating func forget() {
+        text = ""
+    }
+
+    func text(at now: Date = Date()) -> String? {
+        let isTooOld = now.timeIntervalSince(keptAt) > maxAge
+        return text.isEmpty || isTooOld ? nil : text
+    }
+}
+
+/// Stops waiting for claude-send.sh. The script empties the file when it has typed the text
+func giveUp(_ file: URL) -> Outcome {
+    let left = (try? Data(contentsOf: file)) ?? Data()
+    try? FileManager.default.removeItem(at: file)
+    return left.isEmpty ? .failed : .notTyped
+}
+
 /// Handles one message at a time. The caller waits for `onDone` before the next one
 final class MessageSender {
-    /// Called once per message, with the text to show and whether it worked
-    var onDone: (_ message: String, _ ok: Bool) -> Void = { _, _ in }
+    /// Called once per message, with the text to show
+    var onDone: (_ message: String, _ outcome: Outcome) -> Void = { _, _ in }
 
     private let maxLength = 1000
     private let checkDelay = 0.2
@@ -19,10 +54,10 @@ final class MessageSender {
     func send(_ body: String) {
         let pid = savedTarget()
         guard Int(pid) != nil else {
-            return onDone(tr("pick_session"), false)
+            return onDone(tr("pick_session"), .notTyped)
         }
         guard body.count <= maxLength else {
-            return onDone(tr("too_long"), false)
+            return onDone(tr("too_long"), .failed)
         }
         if let name = switchName(body) {
             switchSession(to: name, from: Int(pid))
@@ -51,7 +86,7 @@ final class MessageSender {
             }
             let target = open.first { String($0.pid) == pid }
             if target?.isWaiting == true {
-                return self.onDone(tr("waiting"), false)
+                return self.onDone(tr("waiting"), .notTyped)
             }
             self.typeText(body, into: pid)
         }
@@ -67,12 +102,11 @@ final class MessageSender {
             attributes: [.posixPermissions: 0o600]
         )
         guard saved else {
-            return onDone(tr("save_fail"), false)
+            return onDone(tr("save_fail"), .notTyped)
         }
         api("/run/claude-send", ["value": pid]) { code, _ in
             guard code == 200 else {
-                try? FileManager.default.removeItem(at: file)
-                return self.onDone(tr("send_fail") + " (\(code))", false)
+                return self.onDone(tr("send_fail") + " (\(code))", giveUp(file))
             }
             self.waitUntilTyped(body, file: file, checks: self.maxChecks)
         }
@@ -81,11 +115,10 @@ final class MessageSender {
     /// 200 only means that the script was started. It deletes the file on success, so check that
     private func waitUntilTyped(_ body: String, file: URL, checks: Int) {
         if !FileManager.default.fileExists(atPath: file.path) {
-            return onDone(body, true)
+            return onDone(body, .done)
         }
         if checks == 0 {
-            try? FileManager.default.removeItem(at: file)
-            return onDone(tr("send_fail"), false)
+            return onDone(tr("send_fail"), giveUp(file))
         }
         after(checkDelay) {
             self.waitUntilTyped(body, file: file, checks: checks - 1)
@@ -100,7 +133,7 @@ final class MessageSender {
             let open = sessions(data)
             guard let session = pick(name, from: open, current: pid) else {
                 let titles = open.map { $0.title }.joined(separator: ", ")
-                return self.onDone(tr("not_found", name, titles), false)
+                return self.onDone(tr("not_found", name, titles), .failed)
             }
             self.bringToFront(session)
         }
@@ -109,7 +142,7 @@ final class MessageSender {
     private func bringToFront(_ session: Session) {
         api("/run/claude-front", ["value": String(session.pid)]) { code, _ in
             guard code == 200 else {
-                return self.onDone(tr("open_fail"), false)
+                return self.onDone(tr("open_fail"), .failed)
             }
             self.waitUntilTarget(session, checks: self.maxChecks)
         }
@@ -119,10 +152,10 @@ final class MessageSender {
     private func waitUntilTarget(_ session: Session, checks: Int) {
         if savedTarget() == String(session.pid) {
             phone.picked = ["id": session.id, "at": Int(Date().timeIntervalSince1970)]
-            return onDone(tr("switched", session.title), true)
+            return onDone(tr("switched", session.title), .done)
         }
         guard checks > 0 else {
-            return onDone(tr("open_fail"), false)
+            return onDone(tr("open_fail"), .failed)
         }
         after(checkDelay) {
             self.waitUntilTarget(session, checks: checks - 1)

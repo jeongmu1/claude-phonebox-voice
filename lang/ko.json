@@ -155,7 +155,8 @@
     "learn_on": "단어 자동 학습 켜짐",
     "learn_off": "단어 자동 학습 꺼짐. 배운 단어를 지웠음",
     "quote": "“{0}”",
-    "words_open": "맥에 뜬 창에서 바꿔 주세요"
+    "words_open": "맥에 뜬 창에서 바꿔 주세요",
+    "again": "다시 보내기"
   },
   "dialog": {
     "title": "Claude 호출어·끝말 설정",
@@ -179,7 +180,8 @@
     "claude-learn-toggle": "Claude 단어 자동 학습 켜기/끄기",
     "claude-words": "Claude 호출어·끝말 바꾸기",
     "claude-message-send": "Claude 받아쓴 말 보내기",
-    "claude-message-discard": "Claude 받아쓴 말 버리기"
+    "claude-message-discard": "Claude 받아쓴 말 버리기",
+    "claude-message-again": "Claude 못 보낸 말 다시 보내기"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "PhoneBox 음성 버튼이 켜져 있는 동안 \"클로드\"라고 부르는 말을 듣습니다.",

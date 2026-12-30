@@ -16,6 +16,8 @@ final class PhoneStatus {
 
     /// Whether a message is being dictated or sent. Restarting then would lose it
     var isBusy: () -> Bool = { false }
+    /// Whether the phone should offer to send the last message again
+    var canSendAgain: () -> Bool = { false }
     /// The session chosen by voice, so the phone can show it
     var picked: [String: Any]?
 
@@ -55,6 +57,7 @@ final class PhoneStatus {
             "n": beat,
             "pick": picked ?? NSNull(),
             "learn": learn,
+            "again": canSendAgain(),
         ]
         api("/push/claude-voice", ["ttl": "25"], json: report)
     }

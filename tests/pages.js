@@ -72,7 +72,7 @@ function feedSessions(page, numbers) {
 }
 
 // Send a page what PhoneBox would send it. page is the window of the frame
-function feed(page, state = 'listen', text = '', messages = MESSAGES) {
+function feed(page, state = 'listen', text = '', messages = MESSAGES, again = false) {
   feedSessions(page, [1, 2, 3, 4]);
   const status = {
     n: 1,
@@ -80,7 +80,7 @@ function feed(page, state = 'listen', text = '', messages = MESSAGES) {
     words: { wake: 'my own word', end: 'end word', cancel: 'cancel word' },
   };
   const chat = { items: Array.from({ length: messages }, (_, index) => sampleMessage(index)), queue: [] };
-  const voice = { n: Math.random(), state, text, learn: true };
+  const voice = { n: Math.random(), state, text, learn: true, again };
   page.H.push({
     items: {
       'claude-chat': { data: status },
@@ -150,7 +150,7 @@ function checkClipping(name, page) {
   if (body.scrollWidth > page.innerWidth + 1) found.push('body-x ' + body.scrollWidth);
   if (body.scrollHeight > page.innerHeight + 1) found.push('body-y ' + body.scrollHeight);
 
-  for (const id of ['log', 'guide', 'said', 'step', 'mic', 'speak', 'head', 'learn', 'words', 'send', 'discard']) {
+  for (const id of ['log', 'guide', 'said', 'step', 'mic', 'speak', 'head', 'learn', 'words', 'send', 'discard', 'again']) {
     const element = page.document.getElementById(id);
     if (element && element.offsetWidth) found.push(...checkElement(page, element));
   }
@@ -199,22 +199,35 @@ async function checkListenPage(language, frame) {
       checkClipping(language + '/listen:' + state, page);
     }
   }
+  for (const state of ['error', 'listen']) {
+    for (const size of LISTEN_STATE_SIZES) {
+      resize(frame, size);
+      feed(page, state, LONG_TEXT, 0, true);
+      await wait(300);
+      checkClipping(language + '/listen:' + state + ' again', page);
+    }
+  }
   checkMessageButtons(language + '/listen', page);
 }
 
 // The buttons for a message are only there while they can do something
 function checkMessageButtons(name, page) {
   const isShown = (id) => page.document.getElementById(id).offsetWidth > 0;
-  const shown = () => ['send', 'discard'].filter(isShown).join();
+  const shown = () => ['send', 'discard', 'again'].filter(isShown).join();
   for (const state of ['listen', ...LISTEN_STATES]) {
     feed(page, state, 'text');
     check(name + ':' + state, shown() === (state === 'capture' ? 'send,discard' : ''), 'shows ' + shown());
   }
+  feed(page, 'error', 'text', 0, true);
+  check(name + ':error', shown() === 'again', 'shows ' + shown() + ' after a failure');
+
   page.calls.length = 0;
+  page.document.getElementById('again').click();
   feed(page, 'capture', 'text');
   page.document.getElementById('send').click();
   page.document.getElementById('discard').click();
-  check(name, page.calls.join() === 'claude-message-send,claude-message-discard', 'ran: ' + page.calls);
+  const expected = 'claude-message-again,claude-message-send,claude-message-discard';
+  check(name, page.calls.join() === expected, 'ran: ' + page.calls);
 }
 
 // ---- Chat pages ----

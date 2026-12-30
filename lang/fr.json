@@ -167,7 +167,8 @@
     "learn_on": "Apprentissage des mots activé",
     "learn_off": "Apprentissage des mots désactivé. Mots appris supprimés",
     "quote": "« {0} »",
-    "words_open": "Modifiez les mots dans la fenêtre sur votre Mac"
+    "words_open": "Modifiez les mots dans la fenêtre sur votre Mac",
+    "again": "Renvoyer"
   },
   "dialog": {
     "title": "Commandes vocales de Claude",
@@ -191,7 +192,8 @@
     "claude-learn-toggle": "Apprentissage des mots Claude",
     "claude-words": "Mots de début et de fin Claude",
     "claude-message-send": "Claude : envoyer le message dicté",
-    "claude-message-discard": "Claude : abandonner le message dicté"
+    "claude-message-discard": "Claude : abandonner le message dicté",
+    "claude-message-again": "Claude : renvoyer le message non envoyé"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "Écoute « Dis Claude » tant que le bouton vocal de PhoneBox est activé.",

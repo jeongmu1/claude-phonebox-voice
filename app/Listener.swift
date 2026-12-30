@@ -13,6 +13,9 @@ final class Listener: NSObject, NSApplicationDelegate {
 
     private var said = Dictation()
     private var sending = false
+    /// The message being sent
+    private var outgoing = ""
+    private var unsent = UnsentMessage()
     private var lastHeard = Date()
     /// Goes up whenever the words change
     private var changes = 0
@@ -33,12 +36,13 @@ final class Listener: NSObject, NSApplicationDelegate {
         sender = MessageSender(phone: phone)
         super.init()
 
-        phone.isBusy = { self.said.hasStarted || self.sending }
+        phone.isBusy = { self.said.hasStarted || self.sending || self.unsent.text() != nil }
+        phone.canSendAgain = { self.unsent.text() != nil }
         recognizer.onMicrophoneReady = { self.startListening() }
         recognizer.onFailure = { problem in self.fail(problem) }
         recognizer.onText = { text, ended in self.hear(text, ended: ended) }
         recognizer.onInterruption = { error in self.keepWords(interruptedBy: error) }
-        sender.onDone = { message, ok in self.finishSending(message, ok: ok) }
+        sender.onDone = { message, outcome in self.finishSending(message, outcome) }
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -156,6 +160,7 @@ final class Listener: NSObject, NSApplicationDelegate {
 
     private func startCapturing() {
         said.capturing = true
+        unsent.forget()
         chime("Tink")
         after(lowerVolumeDelay) {
             if self.said.capturing { duck() }
@@ -190,18 +195,21 @@ final class Listener: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// A button on the phone. It does what the end or cancel word does, but right away
+    /// A button on the phone. Send and discard do what the end and cancel words do, but right away
     func press(_ button: Button) {
-        guard said.capturing, !sending else { return }
+        guard !sending else { return }
         switch button {
         case .send:
+            guard said.capturing else { return }
             if let body = messageToSend(meaning(of: said.all)) {
                 sendOrDrop(body)
             } else {
                 discard()
             }
         case .discard:
-            discard()
+            if said.capturing { discard() }
+        case .again:
+            if let text = unsent.text() { deliver(text) }
         }
     }
 
@@ -220,16 +228,24 @@ final class Listener: NSObject, NSApplicationDelegate {
     }
 
     private func send(_ body: String) {
-        sending = true
         // Listen again before sending, so the next message can already be said meanwhile
         reset()
-        sender.send(correct(body))
+        deliver(correct(body))
     }
 
-    private func finishSending(_ message: String, ok: Bool) {
+    private func deliver(_ text: String) {
+        sending = true
+        outgoing = text
+        unsent.forget()
+        sender.send(text)
+    }
+
+    private func finishSending(_ message: String, _ outcome: Outcome) {
         sending = false
-        chime(ok ? "Pop" : "Basso")
-        phone.show(ok ? .sent : .error, message)
+        if outcome == .notTyped { unsent.keep(outgoing) }
+        outgoing = ""
+        chime(outcome == .done ? "Pop" : "Basso")
+        phone.show(outcome == .done ? .sent : .error, message)
         actOnWhatWasSaid()  // a new message may have started meanwhile
     }
 

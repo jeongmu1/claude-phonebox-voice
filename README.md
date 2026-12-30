@@ -82,7 +82,7 @@ curl -fsSL https://raw.githubusercontent.com/jeongmu1/claude-phonebox-voice/main
 
 If the end word is misheard, tap **Send** or **Discard** on the voice page. The buttons appear while you dictate and act right away.
 
-Nothing is sent while Claude waits for your approval or an answer. Choose in Terminal instead, because sending would also press Return and accept the highlighted answer.
+Nothing is sent while Claude waits for your approval or an answer. Choose in Terminal instead, because sending would also press Return and accept the highlighted answer. Then tap **Send again** on the voice page. The button appears when a message could not be sent and stays for up to 5 minutes, or until you start a new message. Until then the message is kept in memory only.
 
 Default words in each language:
 

@@ -26,6 +26,9 @@ button[hidden],
   display: flex;
   gap: inherit;
 }
+#top.message #mic {
+  flex: 3 1 150px;
+}
 #actions button {
   flex: 1 0 auto;
   min-height: 34px;
@@ -36,7 +39,8 @@ button[hidden],
   color: #fff;
   font: 600 14px system-ui, sans-serif;
 }
-#actions #send {
+#actions #send,
+#actions #again {
   border-color: #4ade80;
   background: #4ade8033;
 }
@@ -75,7 +79,6 @@ button[hidden],
   color: #fff;
 }
 #mic.capture {
-  flex-basis: 180px;
   border-color: #d97757;
   background: #d97757;
   color: #fff;
