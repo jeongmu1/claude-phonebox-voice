@@ -168,12 +168,21 @@
     "words_open": "Altere as palavras na janela aberta no Mac"
   },
   "dialog": {
-    "title": "Comandos de voz do Claude",
+    "title": "Palavras de voz do Claude",
+    "choose": "O que você quer alterar?",
+    "choose_commands": "Palavras que iniciam, enviam ou descartam uma mensagem",
+    "choose_vocabulary": "Palavras que devem ser mais bem reconhecidas",
+    "choose_corrections": "Correções de palavras mal entendidas",
     "wake": "Palavras que iniciam uma mensagem. Se houver várias, separe com vírgulas.",
     "end": "Palavras que enviam a mensagem após uma breve pausa. Se houver várias, separe com vírgulas.",
     "cancel": "Palavras que descartam a mensagem após uma breve pausa. Se houver várias, separe com vírgulas.",
+    "vocabulary": "Palavras que você usa com frequência, como nomes de produtos. Assim elas são mais bem reconhecidas.\n\nEscreva uma por linha, primeiro as mais importantes. Só cerca de 100 são usadas, incluindo os comandos e os nomes das sessões. Se você deixar vazio, a lista padrão volta.",
+    "corrections": "Palavras que sempre saem erradas. Escreva uma correção por linha:\no que ele escreve = o que você quer dizer\n\nExemplo: cube control = kubectl\n\nSe você deixar vazio, nada é corrigido.",
     "too_short": "“{0}” é curto demais. Use pelo menos 3 letras, ou 2 caracteres em coreano, japonês ou chinês.",
     "duplicate": "“{0}” está repetido. Cada palavra deve ter uma única função.",
+    "not_a_correction": "“{0}” não é uma correção. Escreva o que sai errado, depois = e depois o que você quer dizer.",
+    "change": "Alterar",
+    "done": "Concluído",
     "save": "Salvar",
     "close": "Cancelar"
   },
@@ -187,7 +196,7 @@
     "claude-send": "Enviar fala para o Claude",
     "claude-listen": "Claude: ouvir",
     "claude-learn-toggle": "Claude: ativar/desativar aprendizado de palavras",
-    "claude-words": "Claude: palavras de início e fim"
+    "claude-words": "Claude: palavras de voz"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "Usa o microfone para detectar \"Ei Claude\" enquanto o botão de voz do PhoneBox está ativado.",

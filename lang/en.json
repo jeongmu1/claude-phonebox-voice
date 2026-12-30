@@ -165,11 +165,20 @@
   },
   "dialog": {
     "title": "Claude voice words",
+    "choose": "What do you want to change?",
+    "choose_commands": "Words that start, send or discard a message",
+    "choose_vocabulary": "Words to recognize better",
+    "choose_corrections": "Corrections for misheard words",
     "wake": "Words that start a message. Separate multiple phrases with commas.",
     "end": "Words that send a message after a short pause. Separate multiple phrases with commas.",
     "cancel": "Words that discard a message after a short pause. Separate multiple phrases with commas.",
+    "vocabulary": "Words you use often, such as product names. They are recognized better.\n\nWrite one per line, the most important first. Only about 100 are used, including your commands and session names. If you leave this empty, the default list comes back.",
+    "corrections": "Words that keep coming out wrong. Write one correction per line:\nwhat it writes = what you mean\n\nExample: cube control = kubectl\n\nIf you leave this empty, nothing is corrected.",
     "too_short": "“{0}” is too short. Use at least 3 letters, or 2 characters in Korean, Japanese or Chinese.",
     "duplicate": "“{0}” is used twice. Each phrase can only do one thing.",
+    "not_a_correction": "“{0}” is not a correction. Write what comes out wrong, then =, then what you mean.",
+    "change": "Change",
+    "done": "Done",
     "save": "Save",
     "close": "Cancel"
   },
@@ -183,7 +192,7 @@
     "claude-send": "Send speech to Claude",
     "claude-listen": "Claude listening",
     "claude-learn-toggle": "Claude word learning on/off",
-    "claude-words": "Claude wake and end words"
+    "claude-words": "Claude voice words"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "Listens for \"Hey Claude\" while the PhoneBox voice button is on.",

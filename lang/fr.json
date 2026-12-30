@@ -170,12 +170,21 @@
     "words_open": "Modifiez les mots dans la fenêtre sur votre Mac"
   },
   "dialog": {
-    "title": "Commandes vocales de Claude",
+    "title": "Mots pour parler à Claude",
+    "choose": "Que voulez-vous modifier ?",
+    "choose_commands": "Mots qui commencent, envoient ou abandonnent un message",
+    "choose_vocabulary": "Mots à mieux reconnaître",
+    "choose_corrections": "Corrections des mots mal compris",
     "wake": "Mots qui commencent un message. Séparez-les par des virgules.",
     "end": "Mots qui envoient le message après une courte pause. Séparez-les par des virgules.",
     "cancel": "Mots qui abandonnent le message après une courte pause. Séparez-les par des virgules.",
+    "vocabulary": "Mots que vous utilisez souvent, comme des noms de produits. Ils seront mieux reconnus.\n\nÉcrivez-en un par ligne, les plus importants d’abord. Seuls 100 environ sont utilisés, y compris vos commandes et les noms des sessions. Si vous laissez ce champ vide, la liste par défaut revient.",
+    "corrections": "Mots qui sont souvent mal écrits. Écrivez une correction par ligne :\nce qui est écrit = ce que vous voulez dire\n\nExemple : cube control = kubectl\n\nSi vous laissez ce champ vide, rien n’est corrigé.",
     "too_short": "« {0} » est trop court. Il faut au moins 3 lettres, ou 2 caractères en coréen, japonais ou chinois.",
     "duplicate": "« {0} » est utilisé deux fois. Chaque mot ne doit avoir qu’un seul rôle.",
+    "not_a_correction": "« {0} » n’est pas une correction. Écrivez ce qui est mal écrit, puis =, puis ce que vous voulez dire.",
+    "change": "Modifier",
+    "done": "Terminé",
     "save": "Enregistrer",
     "close": "Annuler"
   },
@@ -189,7 +198,7 @@
     "claude-send": "Envoyer la dictée à Claude",
     "claude-listen": "Écoute Claude",
     "claude-learn-toggle": "Apprentissage des mots Claude",
-    "claude-words": "Mots de début et de fin Claude"
+    "claude-words": "Mots pour parler à Claude"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "Écoute « Dis Claude » tant que le bouton vocal de PhoneBox est activé.",

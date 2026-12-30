@@ -37,7 +37,7 @@ Claude session logs -> claude-chat-sync.py -> PhoneBox -> pages/ on the phone
 | `scripts/claude-send.sh` | Types a message into a session without showing its tab |
 | `scripts/claude-target.sh`, `claude-front.sh` | Choose the session that gets speech, or also bring its tab to the front |
 | `scripts/claude-chat-sync.py` | Sends chats to the phone, hides secrets, reads answers aloud |
-| `scripts/claude-words.py` | Changes the wake, end and cancel words |
+| `scripts/claude-words.py` | Changes the wake, end and cancel words and the lists that help recognition |
 | `scripts/claude-learn.py` | Picks unusual words to help recognition |
 | `pages/chat.html`, `pages/listen.html` | Phone pages. `chat.html` serves both pages; the voice parts are in `startVoice()` |
 | `lang/*.json` | All text, wake words and speech patterns |

@@ -167,12 +167,21 @@
     "words_open": "请在 Mac 上弹出的窗口中修改"
   },
   "dialog": {
-    "title": "Claude 语音口令",
+    "title": "Claude 语音口令和词汇",
+    "choose": "要修改什么？",
+    "choose_commands": "开始、发送和放弃消息的口令",
+    "choose_vocabulary": "需要更准确识别的词",
+    "choose_corrections": "更正听错的词",
     "wake": "用来开始一条消息的口令。多个口令用逗号隔开。",
     "end": "用来发送消息的口令，说出后稍停片刻即发送。多个口令用逗号隔开。",
     "cancel": "用来放弃消息的口令，说出后稍停片刻即放弃。多个口令用逗号隔开。",
+    "vocabulary": "您常用的词，例如产品名称。添加后识别会更准确。\n\n每行一个，重要的写在前面。连同口令和会话名称，总共只使用约 100 个。留空则恢复默认列表。",
+    "corrections": "经常被写错的词。每行写一条更正：\n写错的词 = 正确的词\n\n例如：cube control = kubectl\n\n留空则不做任何更正。",
     "too_short": "“{0}”太短。中文、日文、韩文至少 2 个字，其他语言至少 3 个字母。",
     "duplicate": "“{0}”重复了。每个口令只能有一个用途。",
+    "not_a_correction": "“{0}”的格式不正确。请依次写出写错的词、= 和正确的词。",
+    "change": "修改",
+    "done": "完成",
     "save": "保存",
     "close": "取消"
   },
@@ -186,7 +195,7 @@
     "claude-send": "向 Claude 发送口述内容",
     "claude-listen": "Claude 聆听",
     "claude-learn-toggle": "Claude 词汇学习开/关",
-    "claude-words": "Claude 开始和结束口令"
+    "claude-words": "Claude 语音口令和词汇"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "PhoneBox 语音按钮开启时，用于聆听“克劳德”口令。",
