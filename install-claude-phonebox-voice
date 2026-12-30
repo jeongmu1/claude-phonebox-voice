@@ -153,8 +153,23 @@ def fill(text, values):
     return re.sub(r"\{\{(\w+)\}\}", value_of, text)
 
 
+def read_page(name):
+    """A page from pages/ with its .css and .js files inside, because a PhoneBox widget holds a single text."""
+    text = read(HERE, "pages", name)
+    text = re.sub(
+        r'<link rel="stylesheet" href="([^"]+)">',
+        lambda match: "<style>\n" + read(HERE, "pages", match.group(1)) + "</style>",
+        text,
+    )
+    return re.sub(
+        r'<script src="([^"]+)"></script>',
+        lambda match: "<script>\n" + read(HERE, "pages", match.group(1)) + "</script>",
+        text,
+    )
+
+
 def html(name, lang, voice=False):
-    """Options of a Custom HTML widget that shows a file from pages/."""
+    """Options of a Custom HTML widget that shows a page from pages/."""
     words = lang["words"]
     values = dict(
         lang["page"],
@@ -164,7 +179,7 @@ def html(name, lang, voice=False):
         end=words["send_after_pause"][0],
         cancel=words["cancel"][0],
     )
-    return {"html": fill(read(HERE, "pages", name), values), "url": "", "transparent": False, "swipe": True}
+    return {"html": fill(read_page(name), values), "url": "", "transparent": False, "swipe": True}
 
 
 def widget(widget_id, kind, options, x, y, w, h):
