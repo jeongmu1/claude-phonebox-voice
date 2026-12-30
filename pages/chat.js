@@ -5,7 +5,7 @@ var downButton = document.getElementById('down');
 var statusLine = document.getElementById('step');
 
 // The same file is used for two pages. The installer writes true or false here
-var IS_VOICE_PAGE = {{voice}};
+var IS_VOICE_PAGE = '{{voice}}' === 'true';
 
 // Times in milliseconds
 var READING_TIME = 120000; // how long older messages stay in place after the last touch
