@@ -41,6 +41,13 @@ latest_version() {
   esac
 }
 
+# GitHub counts downloads of files attached to a release, but not of the source archives it creates itself.
+# The source archive is the fallback for a release without the attached file.
+download() {
+  curl -fsSL -o "$2" "$REPO/releases/download/$1/claude-phonebox-voice.tar.gz" 2> /dev/null ||
+    curl -fsSL -o "$2" "$REPO/archive/refs/tags/$1.tar.gz"
+}
+
 # Everything is in a function that is called on the last line, so a download that stops half way runs nothing.
 # The braces there make bash wait for the whole line, so no option gets lost.
 main() {
@@ -53,7 +60,7 @@ main() {
   trap 'rm -rf "$folder"' EXIT
 
   step "Downloading claude-phonebox-voice $version"
-  curl -fsSL -o "$folder/release.tar.gz" "$REPO/archive/refs/tags/$version.tar.gz" ||
+  download "$version" "$folder/release.tar.gz" ||
     stop "The download failed. Try again."
   mkdir "$folder/release"
   tar -xzf "$folder/release.tar.gz" -C "$folder/release" --strip-components 1

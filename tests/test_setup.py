@@ -11,12 +11,19 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Knows the latest version, and "downloads" a prepared archive for that version only
+# Knows the latest version, and "downloads" a prepared archive for that version only.
+# The attached file exists only when ATTACHED is 1. Every download that worked is written to the list.
 CURL = """#!/bin/sh
 for address; do :; done
 case "$address" in
   */releases/latest) printf '%s' "$LATEST" ;;
-  */archive/refs/tags/v1.2.3.tar.gz) cp "$HERE/release.tar.gz" "$3" ;;
+  */releases/download/v1.2.3/claude-phonebox-voice.tar.gz)
+    [ "$ATTACHED" = 1 ] || exit 22
+    cp "$HERE/release.tar.gz" "$3"
+    echo attached >> "$HERE/downloads" ;;
+  */archive/refs/tags/v1.2.3.tar.gz)
+    cp "$HERE/release.tar.gz" "$3"
+    echo source >> "$HERE/downloads" ;;
   *) exit 22 ;;
 esac
 """
@@ -47,7 +54,7 @@ class Setup(unittest.TestCase):
         os.chmod(path, 0o700)
         return path
 
-    def run_setup(self, *options, latest="https://example.com/releases/tag/v1.2.3", result=0, cut=None):
+    def run_setup(self, *options, latest="https://example.com/releases/tag/v1.2.3", result=0, cut=None, attached=True):
         """Pipe setup.sh into bash, as the README says. `cut` stops the download after that many characters."""
         with open(os.path.join(ROOT, "setup.sh")) as f:
             script = f.read()[:cut]
@@ -57,6 +64,7 @@ class Setup(unittest.TestCase):
             TMPDIR=self.temporary,
             HERE=self.folder,
             LATEST=latest,
+            ATTACHED=str(int(attached)),
             INSTALLER_RESULT=str(result),
         )
         command = ["/bin/bash", "-s", "--", *options]
@@ -69,6 +77,17 @@ class Setup(unittest.TestCase):
         self.assertEqual(finished.returncode, 0, finished.stderr)
         self.assertIn("claude-phonebox-voice v1.2.3", finished.stdout)
         self.assertIn("options: --lang ja\n", finished.stdout)
+
+    def test_prefers_the_attached_file(self):
+        for attached, expected in ((True, "attached\n"), (False, "source\n")):
+            with self.subTest(attached=attached):
+                finished = self.run_setup(attached=attached)
+                self.assertEqual(finished.returncode, 0, finished.stderr)
+                self.assertIn("options:", finished.stdout)
+                downloads = os.path.join(self.folder, "downloads")
+                with open(downloads) as f:
+                    self.assertEqual(f.read(), expected)
+                os.remove(downloads)
 
     def test_works_without_options(self):
         self.assertIn("options: \n", self.run_setup().stdout)
