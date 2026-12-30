@@ -201,6 +201,13 @@
     "save_fail": "Could not save PhoneBox settings ({0}). Close the settings screen and try again.",
     "backup": "Previous settings saved to: {0}",
     "removed": "Removed this add-on. PhoneBox is still installed. If listening was on, stop it with `pkill -x ClaudeListen`.",
+    "next": "Installed. Next steps:",
+    "first_steps": [
+      "Start Claude Code in Terminal.",
+      "Open the '{0}' page on your phone.",
+      "Tap the listening button.",
+      "Allow the permissions your Mac asks for."
+    ],
     "installed": "Installed. Open the '{0}' page on your phone and tap the listening button.",
     "rebuilt": "The voice app was rebuilt. If listening was on, turn it off and on again, and allow any permissions it asks for."
   }

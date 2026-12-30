@@ -207,6 +207,13 @@
     "save_fail": "Impossible d’enregistrer les réglages de PhoneBox ({0}). Fermez l’écran des réglages et réessayez.",
     "backup": "Anciens réglages enregistrés dans : {0}",
     "removed": "Ce module a été supprimé. PhoneBox reste installé. Si l’écoute était activée, arrêtez-la avec `pkill -x ClaudeListen`.",
+    "next": "Installé. Étapes suivantes :",
+    "first_steps": [
+      "Lancez Claude Code dans Terminal.",
+      "Ouvrez la page « {0} » sur votre téléphone.",
+      "Touchez le bouton d’écoute.",
+      "Acceptez les autorisations demandées par votre Mac."
+    ],
     "installed": "Installé. Ouvrez la page « {0} » sur votre téléphone et touchez le bouton d’écoute.",
     "rebuilt": "L’application vocale a été recompilée. Si l’écoute était activée, désactivez-la puis réactivez-la, et acceptez les demandes d’autorisation."
   }

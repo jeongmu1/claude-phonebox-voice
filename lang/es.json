@@ -206,6 +206,13 @@
     "save_fail": "No se ha podido guardar la configuración de PhoneBox ({0}). Cierra la pantalla de ajustes y vuelve a intentarlo.",
     "backup": "Configuración anterior guardada en: {0}",
     "removed": "Se ha eliminado este complemento. PhoneBox sigue instalado. Si la escucha estaba activada, detenla con `pkill -x ClaudeListen`.",
+    "next": "Instalado. Próximos pasos:",
+    "first_steps": [
+      "Inicia Claude Code en Terminal.",
+      "Abre la página '{0}' en el teléfono.",
+      "Toca el botón de escucha.",
+      "Acepta los permisos que solicite el Mac."
+    ],
     "installed": "Instalado. Abre la página '{0}' en el teléfono y toca el botón de escucha.",
     "rebuilt": "Se ha recompilado la app de voz. Si la escucha estaba activada, desactívala y vuelve a activarla, y acepta los permisos que se soliciten."
   }

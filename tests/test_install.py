@@ -233,6 +233,15 @@ class Install(unittest.TestCase):
                 self.assertEqual(self.installed_language(), "en")
                 self.assertEqual(FakePhoneBox.settings, settings)
 
+    def test_next_steps_only_the_first_time(self):
+        first = self.run_installer("--lang", "en").stdout
+        self.assertIn("1. Start Claude Code", first)
+        self.assertIn("2. Open the 'Claude Voice' page", first)
+        self.assertNotIn("rebuilt", first)
+        update = self.run_installer().stdout
+        self.assertNotIn("1. Start Claude Code", update)
+        self.assertIn("Installed. Open the 'Claude Voice' page", update)
+
     def test_warns_when_the_mac_cannot_recognize_the_language(self):
         # Stands in for the voice app, which would answer for this Mac
         self.use_compiler(

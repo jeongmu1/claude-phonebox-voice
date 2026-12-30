@@ -206,6 +206,13 @@
     "save_fail": "Die PhoneBox-Einstellungen konnten nicht gespeichert werden ({0}). Schließe die Einstellungen und versuche es erneut.",
     "backup": "Vorherige Einstellungen gesichert unter: {0}",
     "removed": "Dieses Add-on wurde entfernt. PhoneBox bleibt installiert. Falls das Zuhören noch an war, beende es mit `pkill -x ClaudeListen`.",
+    "next": "Installiert. So geht es weiter:",
+    "first_steps": [
+      "Starte Claude Code im Terminal.",
+      "Öffne die Seite „{0}“ auf deinem Handy.",
+      "Tippe auf die Mikrofontaste.",
+      "Erlaube die Berechtigungen, nach denen dein Mac fragt."
+    ],
     "installed": "Installiert. Öffne die Seite „{0}“ auf deinem Handy und tippe auf die Mikrofontaste.",
     "rebuilt": "Die Sprach-App wurde neu gebaut. Falls das Zuhören an war, schalte es aus und wieder ein und erlaube alle angefragten Berechtigungen."
   }

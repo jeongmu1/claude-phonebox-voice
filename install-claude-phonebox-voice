@@ -477,9 +477,15 @@ def install(lang, old_code, known, before, version):
 
     messages = lang["install"]
     save_settings(settings, before, version, messages)
-    print(messages["installed"].format(lang["names"]["voice"]))
-    if rebuilt:
-        print(messages["rebuilt"])
+    page_name = lang["names"]["voice"]
+    if old_code is None:  # the first time
+        print(messages["next"])
+        for number, step in enumerate(messages["first_steps"], 1):
+            print("  {}. {}".format(number, step.format(page_name)))
+    else:
+        print(messages["installed"].format(page_name))
+        if rebuilt:
+            print(messages["rebuilt"])
     if speech_missing(lang):
         print("\n" + lang["app"]["no_ondevice"])
 
