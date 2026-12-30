@@ -112,7 +112,7 @@ Pick phrases you would not say otherwise. The change takes effect within about 1
 
 Unusual words you use often are also learned automatically, up to 30. A word is learned only if both you and Claude used it in at least three messages in recent sessions. Everyday words, addresses, paths, code, numbers and messages that mention passwords or tokens are skipped. Learned words only help recognition and never change what you said. See them in `claude-voice-learned.json` next to the words file, block one with `never_learn`, or turn learning on and off with the 📖 button next to the listening button. Turning it off deletes the learned words.
 
-Set `"lower_music": false` to keep the volume unchanged while you speak.
+The volume is lowered while you speak. The ⚙️ window also has switches for this and for the sounds when a message starts and is sent.
 
 ## What it reads, stores and sends
 

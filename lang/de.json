@@ -166,14 +166,18 @@
     "learn_on": "Lernt neue Wörter",
     "learn_off": "Lernt keine neuen Wörter mehr. Gelernte Wörter wurden gelöscht",
     "quote": "„{0}“",
-    "words_open": "Ändere die Wörter im Fenster auf deinem Mac"
+    "words_open": "Ändere die Einstellungen im Fenster auf deinem Mac"
   },
   "dialog": {
-    "title": "Claude-Sprachwörter",
+    "title": "Claude-Spracheinstellungen",
     "choose": "Was möchtest du ändern?",
     "choose_commands": "Wörter, die eine Nachricht beginnen, senden oder verwerfen",
     "choose_vocabulary": "Wörter, die besser erkannt werden sollen",
     "choose_corrections": "Korrekturen für falsch erkannte Wörter",
+    "chime": "Töne beim Beginnen und Senden einer Nachricht: {0}",
+    "lower_music": "Lautstärke senken, während du sprichst: {0}",
+    "on": "ein",
+    "off": "aus",
     "wake": "Wörter, die eine Nachricht beginnen. Mehrere mit Komma trennen.",
     "end": "Wörter, die eine Nachricht nach kurzer Pause senden. Mehrere mit Komma trennen.",
     "cancel": "Wörter, die eine Nachricht nach kurzer Pause verwerfen. Mehrere mit Komma trennen.",
@@ -197,7 +201,7 @@
     "claude-send": "Gesprochenes an Claude senden",
     "claude-listen": "Claude hört zu",
     "claude-learn-toggle": "Claude: Wörter lernen an/aus",
-    "claude-words": "Claude-Sprachwörter"
+    "claude-words": "Claude-Spracheinstellungen"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "Hört auf „Hey Claude“, solange die Mikrofontaste in PhoneBox eingeschaltet ist.",

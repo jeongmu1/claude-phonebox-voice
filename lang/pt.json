@@ -165,14 +165,18 @@
     "learn_on": "Aprendizado de palavras ativado",
     "learn_off": "Aprendizado desativado. Palavras aprendidas apagadas",
     "quote": "“{0}”",
-    "words_open": "Altere as palavras na janela aberta no Mac"
+    "words_open": "Altere os ajustes na janela aberta no Mac"
   },
   "dialog": {
-    "title": "Palavras de voz do Claude",
+    "title": "Ajustes de voz do Claude",
     "choose": "O que você quer alterar?",
     "choose_commands": "Palavras que iniciam, enviam ou descartam uma mensagem",
     "choose_vocabulary": "Palavras que devem ser mais bem reconhecidas",
     "choose_corrections": "Correções de palavras mal entendidas",
+    "chime": "Sons ao iniciar e enviar uma mensagem: {0}",
+    "lower_music": "Baixar o volume enquanto você fala: {0}",
+    "on": "sim",
+    "off": "não",
     "wake": "Palavras que iniciam uma mensagem. Se houver várias, separe com vírgulas.",
     "end": "Palavras que enviam a mensagem após uma breve pausa. Se houver várias, separe com vírgulas.",
     "cancel": "Palavras que descartam a mensagem após uma breve pausa. Se houver várias, separe com vírgulas.",
@@ -196,7 +200,7 @@
     "claude-send": "Enviar fala para o Claude",
     "claude-listen": "Claude: ouvir",
     "claude-learn-toggle": "Claude: ativar/desativar aprendizado de palavras",
-    "claude-words": "Claude: palavras de voz"
+    "claude-words": "Claude: ajustes de voz"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "Usa o microfone para detectar \"Ei Claude\" enquanto o botão de voz do PhoneBox está ativado.",

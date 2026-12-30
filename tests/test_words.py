@@ -160,6 +160,19 @@ class Words(unittest.TestCase):
         self.answer_windows(self.text["choose_corrections"], answer, CLOSE)
         self.assertTrue(self.shown[-1][0].startswith(self.text["duplicate"].format("Get Hub")))
 
+    def test_switches(self):
+        """A setting that is missing is on. The list shows the new state after a change."""
+        del self.before["chime"]
+        with open(self.words_file, "w", encoding="utf-8") as f:
+            json.dump(self.before, f)
+        chime_on, chime_off = (self.text["chime"].format(self.text[state]) for state in ("on", "off"))
+        music_on = self.text["lower_music"].format(self.text["on"])
+
+        code, words = self.answer_windows(chime_on, music_on, DONE)
+        self.assertEqual((code, words), (0, dict(self.before, chime=False, lower_music=False)))
+        code, words = self.answer_windows(chime_off, DONE)
+        self.assertEqual((code, words), (0, dict(self.before, chime=True, lower_music=False)))
+
     def test_window_scripts_compile(self):
         """The other tests do not run them, because that would open real windows."""
         windows = runpy.run_path(self.script)

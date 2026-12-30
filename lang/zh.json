@@ -164,14 +164,18 @@
     "learn_on": "词汇学习已开启",
     "learn_off": "词汇学习已关闭，学到的词已删除",
     "quote": "“{0}”",
-    "words_open": "请在 Mac 上弹出的窗口中修改"
+    "words_open": "请在 Mac 上弹出的窗口中修改设置"
   },
   "dialog": {
-    "title": "Claude 语音口令和词汇",
+    "title": "Claude 语音设置",
     "choose": "要修改什么？",
     "choose_commands": "开始、发送和放弃消息的口令",
     "choose_vocabulary": "需要更准确识别的词",
     "choose_corrections": "更正听错的词",
+    "chime": "消息开始和发送时的提示音：{0}",
+    "lower_music": "说话时降低音量：{0}",
+    "on": "开",
+    "off": "关",
     "wake": "用来开始一条消息的口令。多个口令用逗号隔开。",
     "end": "用来发送消息的口令，说出后稍停片刻即发送。多个口令用逗号隔开。",
     "cancel": "用来放弃消息的口令，说出后稍停片刻即放弃。多个口令用逗号隔开。",
@@ -195,7 +199,7 @@
     "claude-send": "向 Claude 发送口述内容",
     "claude-listen": "Claude 聆听",
     "claude-learn-toggle": "Claude 词汇学习开/关",
-    "claude-words": "Claude 语音口令和词汇"
+    "claude-words": "Claude 语音设置"
   },
   "plist": {
     "NSMicrophoneUsageDescription": "PhoneBox 语音按钮开启时，用于聆听“克劳德”口令。",

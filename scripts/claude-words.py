@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Changes the words that start, send and discard a message, and the lists that help recognition.
+"""Changes the words that start, send and discard a message, the lists that help recognition and two switches.
 
 Without options it asks in windows on the Mac (the gear button on the phone does this).
 The words that start, send and discard a message can also be changed from a terminal:
@@ -20,6 +20,9 @@ WORDS = os.path.join(HERE, "claude-voice-words.json")
 
 # Option on the command line -> key in claude-voice-words.json
 KEYS = {"wake": "wake", "end": "send_after_pause", "cancel": "cancel"}
+
+# Settings that are on or off. The learning switch is not here, because it has its own button
+SWITCHES = ("chime", "lower_music")
 
 # All words that make the voice app do something
 ROLES = ("wake", "send_after_pause", "send_now", "cancel")
@@ -247,10 +250,20 @@ def change_in_windows(defaults, text):
         text["choose_corrections"]: change_corrections,
     }
     while True:
-        chosen = ask(CHOOSE, text["choose"], text["title"], text["done"], text["change"], *windows)
-        if not chosen:
+        words = read_json(WORDS)
+        switches = {}  # shown in the list -> what choosing it changes
+        for key in SWITCHES:
+            is_on = words.get(key) is not False  # the voice app takes a missing setting as on
+            switches[text[key].format(text["on"] if is_on else text["off"])] = {key: not is_on}
+
+        choices = [*windows, *switches]
+        chosen = ask(CHOOSE, text["choose"], text["title"], text["done"], text["change"], *choices)
+        if chosen in switches:
+            save_changes(switches[chosen], text)
+        elif chosen:
+            save_changes(windows[chosen](read_json(WORDS), defaults, text), text)
+        else:
             return
-        save_changes(windows[chosen](read_json(WORDS), defaults, text), text)
 
 
 def parse_options():
