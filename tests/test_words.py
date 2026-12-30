@@ -103,6 +103,8 @@ class Words(unittest.TestCase):
             [self.text["choose_vocabulary"], KEEP],
         ):
             with self.subTest(answers):
+                with open(self.words_file, "w", encoding="utf-8") as f:
+                    json.dump(self.before, f)
                 code, words = self.answer_windows(*answers, DONE, meanwhile={"learn": False})
                 self.assertEqual(code, 0)
                 self.assertEqual(words, dict(self.before, learn=False))
