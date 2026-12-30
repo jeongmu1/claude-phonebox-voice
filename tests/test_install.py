@@ -216,6 +216,8 @@ class Install(unittest.TestCase):
         with open(app, "rb") as f:
             installed = f.read()
         settings = copy.deepcopy(FakePhoneBox.settings)
+        with open(os.path.join(self.scripts, ".claude-listen-build"), "w") as f:
+            f.write("an older version")
         # The compiler fails, or codesign fails because the program is a folder
         for commands, error in (
             ("echo broken code >&2; exit 1", "broken code"),
@@ -223,7 +225,7 @@ class Install(unittest.TestCase):
         ):
             with self.subTest(commands):
                 self.use_compiler(commands)
-                result = self.run_installer("--lang", "ko")  # another language needs a rebuild
+                result = self.run_installer("--lang", "ko")
                 self.assertEqual(result.returncode, 1)
                 self.assertIn(error, result.stderr)
                 self.assertIn("Xcode Command Line Tools", result.stderr)
@@ -256,6 +258,28 @@ chmod +x "$output"
             result = self.run_installer("--lang", code)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(name in result.stdout, code == "ja", result.stdout)
+
+    def test_changes_the_language_from_the_copy(self):
+        """As the gear window does it. The app must stay the same, or macOS asks for the permissions again."""
+        self.install("--lang", "en")
+        app = os.path.join(self.scripts, "ClaudeListen.app")
+        texts = os.path.join(app, "Contents", "Resources", "zh-Hans.lproj", "InfoPlist.strings")
+        self.assertTrue(os.path.exists(texts))
+        before = os.stat(app).st_ino
+        copy = os.path.join(self.scripts, "claude-phonebox-voice", "install-claude-phonebox-voice")
+        for option in ("--lang=ja", "--uninstall"):
+            result = subprocess.run(
+                ["/usr/bin/python3", copy, option],
+                capture_output=True,
+                text=True,
+                env=dict(os.environ, HOME=self.home.name, SWIFTC="/usr/bin/false"),
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            if option == "--lang=ja":
+                self.assertEqual(self.installed_language(), "ja")
+                self.assertEqual(self.page("voice")["title"], "Claude 音声")
+                self.assertEqual(os.stat(app).st_ino, before)
+        self.assertEqual(os.listdir(self.scripts), [])
 
     def test_whole_life(self):
         self.install("--lang", "en")

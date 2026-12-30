@@ -173,10 +173,41 @@ class Words(unittest.TestCase):
         code, words = self.answer_windows(chime_off, DONE)
         self.assertEqual((code, words), (0, dict(self.before, chime=True, lower_music=False)))
 
+    def test_language(self):
+        """The installer and the voice app are stand-ins: only the choice and what is run are checked."""
+        source = os.path.join(self.tmp.name, "claude-phonebox-voice")
+        shutil.copytree(os.path.join(ROOT, "lang"), os.path.join(source, "lang"))
+        installer = os.path.join(source, "install-claude-phonebox-voice")
+        app = os.path.join(self.tmp.name, "ClaudeListen.app", "Contents", "MacOS", "ClaudeListen")
+        os.makedirs(os.path.dirname(app))
+        with open(app, "w") as f:
+            f.write("#!/bin/sh\n[ $2 = fr-FR ] && echo no || echo yes\n")
+        os.chmod(app, 0o700)
+        installed = os.path.join(self.tmp.name, "claude-lang.json")
+        language = self.text["language"].format("English")
+
+        with open(installer, "w") as f:
+            f.write("import sys\nsys.exit('it failed')\n")
+        self.answer_windows(language, DONE, language, "English", DONE)  # nothing to install
+        self.answer_windows(language, "Français", CLOSE)  # not recognized yet
+        self.assertIn("Français", self.shown[-1][0])
+        code, _ = self.answer_windows(language, "日本語", KEEP, DONE)
+        self.assertEqual(code, 0)
+        self.assertEqual(self.shown[-2][0], "it failed")
+
+        with open(installer, "w") as f:
+            f.write("import shutil, sys\n")
+            f.write("shutil.copy(%r + sys.argv[2] + '.json', %r)\n" % (os.path.join(source, "lang", ""), installed))
+        code, _ = self.answer_windows(language, "日本語", DONE)
+        self.assertEqual(code, 0)
+        with open(os.path.join(ROOT, "lang", "ja.json"), encoding="utf-8") as f:
+            self.assertEqual(self.shown[-1][0], json.load(f)["dialog"]["choose"])  # the list is now in Japanese
+
     def test_window_scripts_compile(self):
         """The other tests do not run them, because that would open real windows."""
         windows = runpy.run_path(self.script)
-        for name, language in (("CHOOSE", "AppleScript"), ("ASK", "AppleScript"), ("ASK_LIST", "JavaScript")):
+        for name in ("CHOOSE", "ASK", "TELL", "ASK_LIST"):
+            language = "JavaScript" if name == "ASK_LIST" else "AppleScript"
             with self.subTest(name):
                 compiled = os.path.join(self.tmp.name, name + ".scpt")
                 command = ["/usr/bin/osacompile", "-l", language, "-o", compiled, "-e", windows[name]]

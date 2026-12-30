@@ -31,9 +31,12 @@ SWIFTC = os.environ.get("SWIFTC", "/usr/bin/swiftc")  # the tests replace it to 
 
 # Files in DEST
 APP = "ClaudeListen.app"
+SOURCE = "claude-phonebox-voice"  # a copy of this folder, for changing the language later
 BUILT = ".claude-listen-build"  # fingerprint of the sources the installed app was built from
 LANG = "claude-lang.json"
 WORDS = "claude-voice-words.json"  # words of another language are stored next to it, as WORDS + ".ko"
+# What the copy in SOURCE needs
+SOURCE_FILES = ["install-claude-phonebox-voice", "app", "lang", "pages", "scripts"]
 SCRIPTS = [
     "claude-chat-sync.py",
     "claude-front.sh",
@@ -368,7 +371,22 @@ def save_settings(settings, before, version, messages):
 # --- Files in PhoneBox's scripts folder ---
 
 
-def build(lang):
+def permission_texts(known):
+    """Path in the app -> content of the files with the reasons macOS shows when it asks for permissions.
+
+    The app holds all languages and macOS picks the one of the Mac. So changing the language of the add-on
+    needs no rebuild, after which macOS would ask for the permissions again.
+    """
+    with open(os.path.join(HERE, "app", "Info.plist"), "rb") as f:
+        info = dict(plistlib.load(f), **known["en"]["plist"])
+    files = {"Info.plist": plistlib.dumps(info)}
+    for code, lang in known.items():
+        folder = {"zh": "zh-Hans"}.get(code, code) + ".lproj"
+        files[os.path.join("Resources", folder, "InfoPlist.strings")] = plistlib.dumps(lang["plist"])
+    return files
+
+
+def build(lang, known):
     """Build the voice app on this Mac. Returns False if the installed app is up to date.
 
     macOS asks for permissions again after a rebuild, so it is skipped when nothing has changed.
@@ -376,11 +394,10 @@ def build(lang):
     app = os.path.join(DEST, APP)
     stamp = os.path.join(DEST, BUILT)
     sources = sorted(glob.glob(os.path.join(HERE, "app", "*.swift")))
-    with open(os.path.join(HERE, "app", "Info.plist"), "rb") as f:
-        info = plistlib.dumps(dict(plistlib.load(f), **lang["plist"]))
+    texts = permission_texts(known)
 
     all_code = "".join(read(path) for path in sources)
-    fingerprint = hashlib.sha256(info + all_code.encode()).hexdigest()
+    fingerprint = hashlib.sha256(b"".join(texts.values()) + all_code.encode()).hexdigest()
     if os.path.isdir(app) and os.path.exists(stamp) and read(stamp) == fingerprint:
         return False
 
@@ -391,8 +408,11 @@ def build(lang):
         contents = os.path.join(new_app, "Contents")
         program = os.path.join(contents, "MacOS", "ClaudeListen")
         os.makedirs(os.path.dirname(program))
-        with open(os.path.join(contents, "Info.plist"), "wb") as f:
-            f.write(info)
+        for name, content in texts.items():
+            path = os.path.join(contents, name)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as f:
+                f.write(content)
         try:
             subprocess.run([SWIFTC, "-O", *sources, "-o", program], check=True)
             subprocess.run(["/usr/bin/codesign", "--force", "-s", "-", new_app], check=True)
@@ -421,6 +441,21 @@ def copy_scripts():
     for name in SCRIPTS:
         shutil.copy(os.path.join(HERE, "scripts", name), DEST)
         os.chmod(os.path.join(DEST, name), 0o700)
+
+
+def keep_source():
+    """Keep what is needed to install another language later. claude-words.py runs the installer in the copy."""
+    copy = os.path.join(DEST, SOURCE)
+    if os.path.realpath(HERE) == os.path.realpath(copy):
+        return  # running from the copy
+    shutil.rmtree(copy, ignore_errors=True)
+    os.makedirs(copy)
+    for name in SOURCE_FILES:
+        path = os.path.join(HERE, name)
+        if os.path.isdir(path):
+            shutil.copytree(path, os.path.join(copy, name), ignore=shutil.ignore_patterns("__pycache__", ".*"))
+        else:
+            shutil.copy(path, copy)
 
 
 def stop_sync():
@@ -486,7 +521,8 @@ def delete_files(language_codes):
         path = os.path.join(DEST, name)
         if os.path.exists(path):
             os.remove(path)
-    shutil.rmtree(os.path.join(DEST, APP), ignore_errors=True)
+    for folder in (APP, SOURCE):
+        shutil.rmtree(os.path.join(DEST, folder), ignore_errors=True)
 
 
 # --- Steps ---
@@ -500,8 +536,9 @@ def install(lang, old_code, known, before, version):
 
     # Files before settings, so the new pages never call a script that is not there yet
     os.makedirs(DEST, mode=0o700, exist_ok=True)
-    rebuilt = build(lang)
+    rebuilt = build(lang, known)
     copy_scripts()
+    keep_source()
     save_language(lang, old_code)
     stop_sync()
 
