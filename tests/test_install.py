@@ -88,6 +88,13 @@ class Install(unittest.TestCase):
         self.server.server_close()
         self.home.cleanup()
 
+    def use_compiler(self, commands):
+        """Replace the compiler with a shell script for this test. $output is the program to build."""
+        self.swiftc = os.path.join(self.home.name, "swiftc")
+        with open(self.swiftc, "w") as f:
+            f.write("#!/bin/sh\nfor output; do :; done\n" + commands)
+        os.chmod(self.swiftc, 0o755)
+
     def run_installer(self, *args):
         return subprocess.run(
             ["/usr/bin/python3", os.path.join(ROOT, "install-claude-phonebox-voice"), *args],
@@ -202,6 +209,29 @@ class Install(unittest.TestCase):
         building = "Building the voice app"
         self.assertIn(building, self.run_installer("--lang", "en").stdout)
         self.assertNotIn(building, self.run_installer().stdout)
+
+    def test_failed_build_changes_nothing(self):
+        self.install("--lang", "en")
+        app = os.path.join(self.scripts, "ClaudeListen.app/Contents/MacOS/ClaudeListen")
+        with open(app, "rb") as f:
+            installed = f.read()
+        settings = copy.deepcopy(FakePhoneBox.settings)
+        # The compiler fails, or codesign fails because the program is a folder
+        for commands, error in (
+            ("echo broken code >&2; exit 1", "broken code"),
+            ('mkdir "$output"', "Is a directory"),
+        ):
+            with self.subTest(commands):
+                self.use_compiler(commands)
+                result = self.run_installer("--lang", "ko")  # another language needs a rebuild
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(error, result.stderr)
+                self.assertIn("Xcode Command Line Tools", result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+                with open(app, "rb") as f:
+                    self.assertEqual(f.read(), installed)
+                self.assertEqual(self.installed_language(), "en")
+                self.assertEqual(FakePhoneBox.settings, settings)
 
     def test_whole_life(self):
         self.install("--lang", "en")

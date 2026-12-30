@@ -203,6 +203,7 @@
     "page_taken": "PhoneBox contient déjà une autre page avec l’identifiant « {0} ». Changez cet identifiant, puis réessayez.",
     "broken_words": "{0} n’est pas un JSON valide ({1}). Corrigez ou supprimez le fichier, puis relancez. Rien n’a été modifié.",
     "building": "Compilation de l’application vocale. Cela peut prendre une minute.",
+    "build_fail": "Impossible de compiler l’application vocale. L’erreur est affichée ci-dessus. Mettez à jour les Xcode Command Line Tools dans Réglages Système > Général > Mise à jour de logiciels, puis réessayez. L’application installée et les réglages de PhoneBox n’ont pas été modifiés.",
     "save_fail": "Impossible d’enregistrer les réglages de PhoneBox ({0}). Fermez l’écran des réglages et réessayez.",
     "backup": "Anciens réglages enregistrés dans : {0}",
     "removed": "Ce module a été supprimé. PhoneBox reste installé. Si l’écoute était activée, arrêtez-la avec `pkill -x ClaudeListen`.",

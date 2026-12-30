@@ -201,6 +201,7 @@
     "page_taken": "O PhoneBox já tem outra página com o id '{0}'. Altere esse id e tente de novo.",
     "broken_words": "{0} não é um JSON válido ({1}). Corrija ou apague o arquivo e execute de novo. Nada foi alterado.",
     "building": "Compilando o app de voz. Isso pode levar um minuto.",
+    "build_fail": "Não foi possível compilar o app de voz. O erro aparece acima. Atualize as Xcode Command Line Tools em Ajustes do Sistema > Geral > Atualização de Software e tente de novo. O app instalado e os ajustes do PhoneBox não foram alterados.",
     "save_fail": "Não foi possível salvar as configurações do PhoneBox ({0}). Feche a tela de configurações e tente de novo.",
     "backup": "Configurações anteriores salvas em: {0}",
     "removed": "Este complemento foi removido. O PhoneBox continua instalado. Se a escuta estava ativada, encerre com `pkill -x ClaudeListen`.",

@@ -202,6 +202,7 @@
     "page_taken": "PhoneBox hat bereits eine andere Seite mit der ID „{0}“. Ändere diese ID und versuche es dann erneut.",
     "broken_words": "{0} ist kein gültiges JSON ({1}). Korrigiere oder lösche die Datei und versuche es erneut. Es wurde nichts geändert.",
     "building": "Die Sprach-App wird gebaut. Das kann eine Minute dauern.",
+    "build_fail": "Die Sprach-App konnte nicht gebaut werden. Der Fehler steht oben. Aktualisiere die Xcode Command Line Tools unter Systemeinstellungen > Allgemein > Softwareupdate und versuche es dann erneut. Die installierte App und die PhoneBox-Einstellungen wurden nicht geändert.",
     "save_fail": "Die PhoneBox-Einstellungen konnten nicht gespeichert werden ({0}). Schließe die Einstellungen und versuche es erneut.",
     "backup": "Vorherige Einstellungen gesichert unter: {0}",
     "removed": "Dieses Add-on wurde entfernt. PhoneBox bleibt installiert. Falls das Zuhören noch an war, beende es mit `pkill -x ClaudeListen`.",
