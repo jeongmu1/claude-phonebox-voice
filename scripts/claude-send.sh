@@ -1,6 +1,6 @@
 #!/bin/sh
 # Send .claude-voice-text to a Claude session, without bringing its tab or window to the front.
-# The file is deleted only on success, and emptied once the text is typed. The app uses that to tell
+# The file is deleted only on success, and emptied right before the text is typed. The app uses that to tell
 # whether it worked, and whether the message can be sent again.
 #
 # The text is always passed as an argument. Never put it into a command or script: it would run as code.
@@ -130,8 +130,13 @@ esac
 
 # The app deletes the text when it gives up waiting. Sending it after that would surprise the user
 [ "$(file_id)" = "$this_file" ] || exit 5
-type_text "$text" || exit 7
-[ "$(file_id)" = "$this_file" ] && : > "$text_file"
+# Empty it before typing: if the app gives up in the middle, it must not offer to send the message twice
+: > "$text_file"
+this_file=$(file_id)
+if ! type_text "$text"; then
+  [ "$(file_id)" = "$this_file" ] && printf '%s' "$text" > "$text_file"
+  exit 7
+fi
 
 # Claude treats long text as a paste and does not submit it. Press Return again until it is gone
 for presses_left in 3 2 1 0; do

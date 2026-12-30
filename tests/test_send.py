@@ -114,6 +114,21 @@ class Send(unittest.TestCase):
         # Empty tells the app not to offer sending it again
         self.assertEqual(os.path.getsize(self.path(".claude-voice-text")), 0)
 
+    def test_empties_the_file_only_while_typing(self):
+        # The app looks at the file when it gives up: a message that may be typed must not be offered again
+        sees = OSASCRIPT.replace('  echo "$3"', '  wc -c < "$HERE/.claude-voice-text" > "$HERE/size"\n  echo "$3"')
+        self.write("osascript", sees)
+        self.send("run the tests")
+        with open(self.path("size"), encoding="utf-8") as f:
+            self.assertEqual(int(f.read()), 0)
+
+        # Nothing was typed, so it can be sent again
+        self.write("osascript", OSASCRIPT.replace('  echo "$3" >> "$HERE/typed"', "  exit 1"))
+        self.write("typed", "")
+        self.assertEqual(self.send("run the tests"), (7, [], False))
+        with open(self.path(".claude-voice-text"), encoding="utf-8") as f:
+            self.assertEqual(f.read(), "run the tests")
+
     def test_does_not_type_a_message_that_was_replaced(self):
         # The app gave up and wrote the same text again for another run of the script
         replace = 'cat > /dev/null\ncp "$HERE/{0}" "$HERE/new"; mv "$HERE/new" "$HERE/{0}"\n'
