@@ -40,7 +40,7 @@ Claude session logs -> claude-chat-sync.py -> PhoneBox -> pages/ on the phone
 | `scripts/claude-chat-sync.py` | Sends chats to the phone, hides secrets, reads answers aloud |
 | `scripts/claude-words.py` | Changes the wake, end and cancel words, the lists that help recognition, the language and two switches |
 | `scripts/claude-learn.py` | Picks unusual words to help recognition |
-| `pages/chat.*`, `pages/listen.*` | Phone pages, each as `.html`, `.css` and `.js`. The installer joins them, because a PhoneBox widget holds a single text. `chat` serves both pages; the voice parts are in `startVoice()` |
+| `pages/chat.*`, `pages/listen.*` | Phone pages, each as `.html`, `.css` and `.js`. The installer joins them, because a PhoneBox widget holds a single text. `chat` serves both pages; the voice parts are in `startVoice()`. The chat page also holds `listen`, as the bar for talking |
 | `lang/*.json` | All text, wake words and speech patterns |
 | `setup.sh` | Downloads the latest release and runs its installer. This is the one-line install in the README. `.github/workflows/release.yml` attaches the file it downloads to every published release |
 | `install-claude-phonebox-voice` | Puts everything in place. Also holds the removal code |
