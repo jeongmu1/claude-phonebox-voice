@@ -1,4 +1,4 @@
-# claude-phonebox-voice
+<h1><img src="docs/images/banner.ja.svg" alt="claude-phonebox-voice: スマホにClaude Codeの会話が表示され、話した内容を聞き取っている様子" width="100%"></h1>
 
 [English](README.md) | [한국어](README.ko.md) | **日本語**
 
@@ -10,6 +10,10 @@
 - **音声入力**: 選んだセッションに話した内容を送信します。表示中のターミナルのタブは切り替わりません。
 - **読み上げ**: 回答が終わるとスマホが読み上げます。作業が続くときは、最初の返事も先に読み上げます。
 - **承認待ちの通知**: セッションが承認や回答を待っていると、スマホが画面と音声で知らせます。
+
+| 聞き取り中。終了の言葉を言うか、送信を押すと送信 | セッションが待っている間は枠が赤色 |
+|---|---|
+| ![聞き取り中の会話の画面](docs/images/talking.png) | ![枠が赤い会話の画面](docs/images/waiting.png) |
 
 PhoneBox、Anthropicとは関係のない個人プロジェクトです。
 

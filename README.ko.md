@@ -1,4 +1,4 @@
-# claude-phonebox-voice
+<h1><img src="docs/images/banner.ko.svg" alt="claude-phonebox-voice: 폰 화면에 Claude Code 대화가 보이고 말을 받아쓰는 모습" width="100%"></h1>
 
 [English](README.md) | **한국어** | [日本語](README.ja.md)
 
@@ -10,6 +10,10 @@
 - **음성 입력**: 고른 세션에 말을 전송합니다. 보고 있던 터미널 탭은 바뀌지 않습니다.
 - **읽어주기**: 답변이 끝나면 폰이 소리 내어 읽습니다. 작업이 이어지면 첫 대답도 먼저 읽습니다.
 - **승인 대기 알림**: 세션이 승인이나 답변을 기다리면 폰이 화면과 소리로 알려 줍니다.
+
+| 말을 받아쓰는 중. 끝말을 말하거나 보내기를 누르면 전송 | 세션이 기다리는 동안 빨간색으로 표시되는 테두리 |
+|---|---|
+| ![말을 받아쓰는 대화 화면](docs/images/talking.png) | ![테두리가 빨간 대화 화면](docs/images/waiting.png) |
 
 PhoneBox, Anthropic과 관련 없는 개인 프로젝트입니다.
 

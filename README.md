@@ -1,4 +1,4 @@
-# claude-phonebox-voice
+<h1><img src="docs/images/banner.en.svg" alt="claude-phonebox-voice: A phone shows a Claude Code chat and takes dictation" width="100%"></h1>
 
 **English** | [한국어](README.ko.md) | [日本語](README.ja.md)
 
@@ -10,6 +10,10 @@ Turn a spare phone into a Claude Code screen you can talk to. An add-on for [Pho
 - **Voice input**: your words go to the session you picked, without switching the terminal tab you are looking at.
 - **Read aloud**: the phone reads Claude's answer when it finishes, and its first reply if it goes on working.
 - **Waiting sessions**: the phone shows and says when a session needs your approval or answer.
+
+| A message is dictated. Say the end word or tap Send | The edge is red while a session waits for you |
+|---|---|
+| ![The chat card while a message is dictated](docs/images/talking.png) | ![The chat card with a red edge](docs/images/waiting.png) |
 
 This is a personal project, not affiliated with PhoneBox or Anthropic.
 
