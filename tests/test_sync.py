@@ -49,6 +49,7 @@ def text(value):
     return {"type": "text", "text": value}
 
 
+STOP = object()
 TURN_FINISHED = {"type": "system", "subtype": "turn_duration"}
 
 
@@ -311,7 +312,12 @@ class Loop(SyncTest):
 
     def spoken_at(self, now):
         self.calls_at(now)
-        return [body["speak"] for path, body in self.calls if path == "/notify"]
+        return self.spoken()
+
+    def spoken(self):
+        """What the phone was told to say, or STOP."""
+        notices = [body for path, body in self.calls if path == "/notify"]
+        return [STOP if body.get("stopSpeaking") is True else body["speak"] for body in notices]
 
     def test_sends_changes_and_repeats_before_they_expire(self):
         chat = "/push/claude-chat-%s?ttl=120" % SESSION
@@ -353,7 +359,7 @@ class Loop(SyncTest):
         self.voice_state = "listen"
         self.assertEqual(self.spoken_at(1002), ["new answer"])
         self.voice_state = "capture"
-        self.assertEqual(self.spoken_at(1003), ["."])  # the user interrupts
+        self.assertEqual(self.spoken_at(1003), [STOP])  # the user interrupts
         self.assertEqual(self.spoken_at(1004), [])
 
     def test_a_short_stop_command_is_not_missed(self):
@@ -362,7 +368,7 @@ class Loop(SyncTest):
         self.write_log(user("first", "1"), claude(text("answer")), TURN_FINISHED)
         self.assertEqual(self.spoken_at(1001), ["answer"])
         self.voice_state = "cancel"  # said and discarded between two looks
-        self.assertEqual(self.spoken_at(1002), ["."])
+        self.assertEqual(self.spoken_at(1002), [STOP])
 
     def phone_shows_speaking(self, now):
         self.chat_sync.beat_at = 0  # send the status now
@@ -378,7 +384,7 @@ class Loop(SyncTest):
         self.calls = []
         with mock.patch.object(self.sync.sys, "argv", ["claude-chat-sync.py", "--stop"]):
             self.sync.main()
-        self.assertEqual([body["speak"] for _, body in self.calls], ["."])
+        self.assertEqual(self.spoken(), [STOP])
         self.assertEqual(self.phone_shows_speaking(1002), [False])
         self.assertFalse(os.path.exists(self.sync.STOPPED))
 
