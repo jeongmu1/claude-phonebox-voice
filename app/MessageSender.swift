@@ -98,9 +98,7 @@ final class MessageSender {
         phone.show(.sending, body)
         api("/work", method: "GET") { _, data in
             let open = sessions(data)
-            if let title = switchTitle(body, among: open.map { $0.title }),
-                let session = open.first(where: { $0.title == title })
-            {
+            if let session = sessionMeant(by: body, among: open, current: Int(pid)) {
                 return self.choose(session)
             }
             let target = open.first { String($0.pid) == pid }

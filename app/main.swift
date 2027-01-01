@@ -28,7 +28,8 @@ func printMeaning(of speech: String, titles: [String]) {
         print("capture|" + body)
     case .ending(let body), .finished(let body):
         let text = correct(body)
-        if let name = switchName(text) ?? switchTitle(text, among: titles) {
+        let open = titles.map { Session(id: $0, pid: 0, title: $0, project: "", isWaiting: false) }
+        if let name = switchName(text) ?? sessionMeant(by: text, among: open, current: nil)?.title {
             print("switch|" + name)
         } else {
             print("send|" + text)

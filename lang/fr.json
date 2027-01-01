@@ -90,6 +90,7 @@
   "wake_suffix": "",
   "switch": "^(?:chang(?:e|es|er|ez|é)\\s+de\\s+(session)|(?:pass(?:e|es|er|ez|é)|bascul(?:e|es|er|ez|é)|vas?|retourne|reviens)\\s+(?:à|a|sur|vers|dans)\\s+(?:(?:la\\s+|ma\\s+)?sessions?\\s+(?:de\\s+l['’]\\s*|(?:du|des|de\\s+la|de)\\s+)?(?!(?:du|des|de)\\s)(\\S+(?:\\s+\\S+){0,3}?)|(?:la\\s+|une\\s+|l['’]\\s*)?(prochaine|autre)\\s+session))(?:,?\\s+s['’]\\s*il\\s+(?:te|vous)\\s+pla[iî]t)?$",
   "switch_not": "",
+  "switch_maybe": "",
   "switch_max": 60,
   "next": [
     "suivante",
