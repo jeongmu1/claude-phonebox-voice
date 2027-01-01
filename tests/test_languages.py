@@ -204,6 +204,17 @@ class Languages(unittest.TestCase):
                 self.assertEqual(self.parse(code, words, said, "other", title), "switch|" + title)
                 self.assertTrue(self.parse(code, words, said, "other").startswith("send|"))
 
+    def test_only_the_name_of_an_open_session(self):
+        words = load("ko")["words"]
+        for said, want in (
+            ("클로드 백엔드 결제 세션 전송", "switch|백엔드 결제 버그"),
+            ("클로드 로그인 세션 전송", "send|로그인 세션"),
+            ("클로드 새 세션 전송", "send|새 세션"),
+            ("클로드 백엔드 결제 세션 만료 시간 알려 줘 전송", "send|백엔드 결제 세션 만료 시간 알려 줘"),
+        ):
+            with self.subTest(said):
+                self.assertEqual(self.parse("ko", words, said, "화면 정리", "백엔드 결제 버그"), want)
+
     def test_a_pause_before_the_end_word(self):
         japanese = load("ja")["words"]
         self.assertEqual(self.parse("ja", japanese, "クロード ポートは8080#|以上"), "send|ポートは8080")
@@ -216,6 +227,11 @@ class Languages(unittest.TestCase):
 
         japanese = dict(load("ja")["words"], send_after_pause=["送信"])
         self.assertEqual(self.parse("ja", japanese, "クロード、ポートを8080送信"), "send|ポートを8080")
+
+        # A words file of an earlier version has a shorter list
+        old = dict(load("ko")["words"], stop_reading=["그만", "쉿"])
+        for word in ("쉿", "멈춰"):
+            self.assertEqual(self.parse("ko", old, "클로드 " + word), "stop")
 
         blank = dict(load("en")["words"], wake=[" "])
         self.assertEqual(self.parse("en", blank, "run the tests over and out"), "none")

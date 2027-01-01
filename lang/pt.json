@@ -90,6 +90,7 @@
   "wake_suffix": "",
   "switch": "^(?:por\\s+favor,?\\s+)?(?:mud(?:a|e|ar)|tro(?:ca|que|car)|vai|v[aá]|ir|pass(?:a|e|ar)|volt(?:a|e|ar))\\s+(?:para|pra|à)\\s+(?:a\\s+)?(?:(pr[oó]xima|outra)\\s+(?:sess[aã]o|se[cç][aã]o)|(?:minha\\s+)?(?:sess[aã]o|se[cç][aã]o)\\s+(?:d[aeo]\\s+)?(?!(?:n[aã]o|expirar|durar|ficar|ser|ter|usar)\\s)(.+?))(?:,?\\s+por\\s+favor)?$",
   "switch_not": "",
+  "switch_maybe": "",
   "switch_max": 60,
   "next": [
     "próxima",

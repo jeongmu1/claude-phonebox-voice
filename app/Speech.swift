@@ -11,7 +11,8 @@ let wakeWords = list("wake")
 let lastWords = list("send_after_pause")
 let finishWords = list("send_now")
 let cancelWords = list("cancel")
-let stopReadingWords = list("stop_reading")
+/// The words file keeps the list of the version it was made with, so add what is new since
+let stopReadingWords = list("stop_reading") + defaultList("stop_reading")
 
 let wake = pattern(wakeWords) + (lang["wake_suffix"] as? String ?? "")
 private let wakeAtStart = "^[\\s\(punctuation)]*" + wake
@@ -331,6 +332,16 @@ func switchName(_ body: String) -> String? {
     return isMore ? nil : nameAfterSwitch(body)
 }
 
+/// The session of a message that is not clearly a switch command, but means one that is open:
+/// it has exactly the title that was said, or the message is nothing but its name, as in "backend session"
+func sessionMeant(by body: String, among open: [Session], current: Int?) -> Session? {
+    if let title = switchTitle(body, among: open.map { $0.title }) {
+        return open.first { $0.title == title }
+    }
+    guard let name = nameAfterSwitch(body, pattern: "switch_maybe"), plain(name).count > 1 else { return nil }
+    return pick(name, from: open, current: current)
+}
+
 /// A title may contain words that usually start another instruction, as in "switch to the X and Y session".
 /// So if a session has exactly this title, it is a switch command after all
 func switchTitle(_ body: String, among titles: [String]) -> String? {
@@ -338,11 +349,11 @@ func switchTitle(_ body: String, among titles: [String]) -> String? {
     return titles.first { same($0, name) }
 }
 
-private func nameAfterSwitch(_ body: String) -> String? {
+private func nameAfterSwitch(_ body: String, pattern key: String = "switch") -> String? {
     let said = body.trimmingCharacters(in: marks)
     let maxLength = lang["switch_max"] as? Int ?? 30
     guard said.count <= maxLength,
-        let pattern = lang["switch"] as? String,
+        let pattern = lang[key] as? String, !pattern.isEmpty,
         let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
         let match = regex.firstMatch(in: said, range: NSRange(said.startIndex..., in: said))
     else { return nil }
