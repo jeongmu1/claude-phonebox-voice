@@ -38,6 +38,13 @@ def claude(*blocks):
     return {"type": "assistant", "message": {"content": list(blocks)}}
 
 
+def working(*blocks):
+    """Claude goes on with a tool after this."""
+    entry = claude(*blocks)
+    entry["message"]["stop_reason"] = "tool_use"
+    return entry
+
+
 def text(value):
     return {"type": "text", "text": value}
 
@@ -386,6 +393,42 @@ class Loop(SyncTest):
         self.assertIn(heartbeat, self.calls_at(1001))
         self.assertNotIn(heartbeat, self.calls_at(1002))
         self.assertIn(heartbeat, self.calls_at(1010))
+
+    def test_reads_the_first_reply_while_claude_works(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.calls_at(1000)
+        self.write_log(user("first", "1"), working(text("on it")))
+        self.assertEqual(self.spoken_at(1001), ["on it"])
+        self.write_log(working(text("looking further")))
+        self.assertEqual(self.spoken_at(1002), [])
+
+        # A message the user sends meanwhile gets a reply too
+        prompt = {"type": "queued_command", "prompt": "second"}
+        self.write_log({"type": "attachment", "timestamp": "2", "attachment": prompt}, working(text("sure")))
+        self.assertEqual(self.spoken_at(1003), ["sure"])
+
+        self.write_log(claude(text("all done")), TURN_FINISHED)
+        self.assertEqual(self.spoken_at(1004), ["all done"])
+
+    def test_does_not_read_a_reply_twice(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.calls_at(1000)
+        self.write_log(user("first", "1"), working(text("on it")))
+        self.assertEqual(self.spoken_at(1001), ["on it"])
+        self.write_log(TURN_FINISHED)  # without any more text
+        self.assertEqual(self.spoken_at(1002), [])
+
+        # A final answer waits for the end of the turn, so that it is read only once
+        self.write_log(user("second", "2"), claude(text("answer")))
+        self.assertEqual(self.spoken_at(1003), [])
+        self.write_log(TURN_FINISHED)
+        self.assertEqual(self.spoken_at(1004), ["answer"])
+
+    def test_reads_only_the_answer_if_the_reply_is_just_as_new(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.calls_at(1000)
+        self.write_log(user("first", "1"), working(text("on it")), claude(text("answer")), TURN_FINISHED)
+        self.assertEqual(self.spoken_at(1001), ["answer"])
 
     def test_skips_an_answer_when_the_user_asked_something_new(self):
         open(self.sync.VOICE_ON, "w").close()

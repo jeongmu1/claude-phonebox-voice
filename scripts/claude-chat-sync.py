@@ -256,6 +256,9 @@ class Transcript:
         self.asked = ""  # time of the user's last message
         self.answer = ""  # Claude's latest text in this turn
         self.done = None  # the final answer, once the turn has finished
+        self.unanswered = False  # Claude has not written anything since the user's last message
+        self.reply = None  # the first text after that message, if Claude goes on working
+        self.replied = ""  # the same text, to notice when it is the final answer too
 
     def add(self, kind, text, note=None):
         """Secrets are hidden before cutting, because half a secret would not be recognized."""
@@ -277,8 +280,9 @@ class Transcript:
         if kind == "queue-operation":
             self.change_queue(entry.get("operation"), entry.get("content"))
         elif kind == "system" and entry.get("subtype") == "turn_duration":
-            self.done = self.answer
-            self.answer = ""
+            # Without more text, the answer is the reply that was already read
+            self.done = self.answer if self.answer != self.replied else None
+            self.answer = self.replied = ""
         elif kind == "attachment":
             attachment = entry.get("attachment") or {}
             if attachment.get("type") == "queued_command":
@@ -288,8 +292,9 @@ class Transcript:
             self.finish_tools(content)
             self.add_user(content, entry.get("origin"), entry.get("timestamp"))
         elif kind == "assistant":
-            for block in (entry.get("message") or {}).get("content") or []:
-                self.add_claude(block)
+            message = entry.get("message") or {}
+            for block in message.get("content") or []:
+                self.add_claude(block, goes_on=message.get("stop_reason") == "tool_use")
 
     def change_queue(self, operation, text):
         if operation == "enqueue":
@@ -319,11 +324,16 @@ class Transcript:
         if text and typed_by_human and not text.startswith("<"):
             self.add("u", text)
             self.asked = timestamp or self.asked
+            self.unanswered = True
+            self.reply = None
 
-    def add_claude(self, block):
+    def add_claude(self, block, goes_on):
         if block.get("type") == "text" and block.get("text", "").strip():
             text = block["text"].strip()
             self.answer = mask(text)
+            if self.unanswered and goes_on:
+                self.reply = self.replied = self.answer
+            self.unanswered = False
             self.add("a", text)
         elif block.get("type") == "tool_use":
             item = self.add("t", block.get("name") or "?", tool_note(block.get("input")))
@@ -374,20 +384,25 @@ class Transcript:
 
 
 class Reader:
-    """Reads finished answers aloud, but only from the session the user spoke to last."""
+    """Reads aloud, but only from the session the user spoke to last.
+
+    While Claude works, only its first reply to each message is read, so the user knows it was heard.
+    The final answer is read when the work is finished.
+    """
 
     def __init__(self):
         self.waiting = None  # (session id, time of the question, text to read)
         self.speaking_until = 0  # estimated end of the current answer
 
     def collect(self, logs, session_ids, voice_on):
-        """Take the answers that have just finished, even while reading is off, so old ones are never read."""
+        """Take new replies and the answers that have just finished, even while reading is off, so old ones are never read."""
         latest = max(session_ids, key=lambda session_id: logs[session_id].asked, default=None)
         for session_id in session_ids:
             log = logs[session_id]
-            done, log.done = log.done, None
-            if voice_on and done and session_id == latest:
-                text = spoken(done)
+            answer = log.done or log.reply
+            log.done = log.reply = None
+            if voice_on and answer and session_id == latest:
+                text = spoken(answer)
                 if text:
                     self.waiting = (session_id, log.asked, text)
 
@@ -495,7 +510,8 @@ class ChatSync:
         if session_id not in self.logs or not self.logs[session_id].path:
             self.logs[session_id] = Transcript(session_id)
             self.logs[session_id].read()
-            self.logs[session_id].done = None  # do not read aloud what finished before we started
+            # Do not read aloud what was written before we started
+            self.logs[session_id].done = self.logs[session_id].reply = None
         self.logs[session_id].read()
 
     def send_chat(self, session_id, now):
