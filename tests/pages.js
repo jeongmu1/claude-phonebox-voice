@@ -326,8 +326,30 @@ async function checkReading(name, frame) {
   }
 }
 
+// A brush of the finger must not stop the log, and reading stops it only for a while
+async function checkFollowing(name, page) {
+  const log = page.document.getElementById('log');
+  const distance = () => log.scrollHeight - log.scrollTop - log.clientHeight;
+  const moveUp = (pixels) => {
+    log.dispatchEvent(new page.WheelEvent('wheel'));
+    log.scrollTop = log.scrollHeight - log.clientHeight - pixels;
+  };
+
+  feed(page);
+  page.document.querySelectorAll('.tab')[0].click();
+  moveUp(40);
+  feed(page, 'listen', '', MESSAGES + 2);
+  check(name, distance() < 4, 'stops following after a brush: ' + distance());
+
+  moveUp(200);
+  feed(page, 'listen', '', MESSAGES + 3);
+  check(name, distance() > 150, 'does not stay while the user reads: ' + distance());
+  await wait(32000);
+  check(name, distance() < 4, 'does not follow again after reading: ' + distance());
+}
+
 // The voice page may only choose the speech target while it is visible.
-// A tap brings the session to the front
+// A tap chooses the session, but must not bring its tab to the front on the Mac
 async function checkVoicePage(page) {
   const calls = () => JSON.stringify(page.calls.filter((call) => call[0] !== 'claude-chat-sync'));
   if (calls() !== '[]') problems.push('ran while hidden: ' + calls());
@@ -339,7 +361,13 @@ async function checkVoicePage(page) {
   page.document.querySelectorAll('.tab')[1].click();
   await wait(50);
   const lastCall = page.calls[page.calls.length - 1];
-  if (lastCall.join() !== 'claude-front,102') problems.push('tap: ' + lastCall);
+  if (lastCall.join() !== 'claude-target,102') problems.push('tap: ' + lastCall);
+
+  const callsBefore = page.calls.length;
+  page.document.querySelectorAll('.tab')[1].click();
+  await wait(50);
+  const again = page.calls.slice(callsBefore).join();
+  if (again !== 'claude-target,102') problems.push('second tap on the same session ran: ' + again);
 }
 
 // The page starts the sync script when it is silent, but not while the Mac is away
@@ -388,6 +416,7 @@ async function checkPage(language, kind, html) {
     await checkTouch(name, page);
     await checkMissingSession(name, page);
     await checkSyncStart(name, page);
+    await checkFollowing(name, page);
   }
   for (const error of page.errors) problems.push(name + ' error: ' + error);
   frame.remove();

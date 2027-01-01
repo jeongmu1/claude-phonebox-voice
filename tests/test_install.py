@@ -9,6 +9,7 @@ import json
 import os
 import pty
 import select
+import shutil
 import signal
 import subprocess
 import tempfile
@@ -205,6 +206,23 @@ class Install(unittest.TestCase):
         self.assertEqual(FakePhoneBox.settings, EMPTY)
         self.assertFalse(os.path.exists(self.scripts))
 
+    def test_builds_for_the_processor_of_this_mac(self):
+        """Also when the installer itself runs as an Intel program on Apple silicon."""
+        silicon = subprocess.run(["/usr/sbin/sysctl", "-n", "hw.optional.arm64"], capture_output=True, text=True)
+        is_silicon = silicon.stdout.strip() == "1"
+        can_run_intel = subprocess.run(["/usr/bin/arch", "-x86_64", "/usr/bin/true"], capture_output=True)
+        installer = [os.path.join(ROOT, "install-claude-phonebox-voice"), "--lang", "en"]
+        as_intel = ["/usr/bin/arch", "-x86_64"] if can_run_intel.returncode == 0 else []
+        with tempfile.TemporaryDirectory() as tools:
+            shutil.copy(self.swiftc, tools)  # without the app that another test has built
+            environment = dict(os.environ, HOME=self.home.name, SWIFTC=os.path.join(tools, "swiftc"))
+            command = [*as_intel, "/usr/bin/python3", *installer]
+            result = subprocess.run(command, capture_output=True, text=True, env=environment)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        app = os.path.join(self.scripts, "ClaudeListen.app/Contents/MacOS/ClaudeListen")
+        built_for = subprocess.run(["/usr/bin/lipo", "-archs", app], capture_output=True, text=True).stdout
+        self.assertEqual(built_for.strip(), "arm64" if is_silicon else "x86_64")
+
     def test_says_when_it_builds(self):
         building = "Building the voice app"
         self.assertIn(building, self.run_installer("--lang", "en").stdout)
@@ -310,6 +328,18 @@ chmod +x "$output"
         self.install("--uninstall")
         self.assertEqual(FakePhoneBox.settings, EMPTY)
         self.assertEqual(os.listdir(self.scripts), [])
+
+    def test_update_removes_parts_of_earlier_versions(self):
+        self.install("--lang", "en")
+        old_script = os.path.join(self.scripts, "claude-front.sh")
+        for command in ([], ["--uninstall"]):
+            with self.subTest(command=command):
+                FakePhoneBox.settings["shortcuts"].append({"id": "claude-front", "label": "To front"})
+                open(old_script, "w").close()
+                self.install(*command)
+                self.assertNotIn("claude-front", [item["id"] for item in FakePhoneBox.settings["shortcuts"]])
+                self.assertIn("mute", [item["id"] for item in FakePhoneBox.settings["shortcuts"]])
+                self.assertFalse(os.path.exists(old_script))
 
     def test_broken_words_file_stops_before_any_change(self):
         self.install("--lang", "en")

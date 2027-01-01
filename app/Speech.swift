@@ -13,6 +13,7 @@ let finishWords = list("send_now")
 let cancelWords = list("cancel")
 
 let wake = pattern(wakeWords) + (lang["wake_suffix"] as? String ?? "")
+private let wakeAtStart = "^[\\s\(punctuation)]*" + wake
 let finish = pattern(finishWords)
 let cancel = pattern(cancelWords) + atEnd
 let last = lastPattern()
@@ -110,7 +111,10 @@ struct Dictation {
     var capturing = false
     /// Also true while the last message is being sent and nobody has acted on the new one yet
     var hasStarted: Bool { capturing || find(wake, in: all) != nil }
+    /// The best guess for the current part, if another guess was used because it has the wake word
+    private var passedOver = ""
     private var finished = ""
+    private var finishedPassedOver = ""
     private var finishedAt = Date.distantPast
 
     var all: String { committed + current }
@@ -125,13 +129,50 @@ struct Dictation {
         current = ""
     }
 
+    /// Takes the recognizer's guesses for the same speech, best first. The best one may have lost the wake word:
+    /// "클로드" can become "플로" in the last result. So until the wake word was said, look for it in the others too
+    mutating func hear(_ guesses: [String], at now: Date = Date()) {
+        let guesses = guesses.map(singleSpaced)
+        guard let best = guesses.first else { return }
+        if let repeated = repeatOfFinished(best, at: now) {
+            passedOver = ""
+            return hear(repeated, at: now)
+        }
+        // A new part keeps the best guess. Another guess may begin like the part before and would replace it
+        let isNewPart = find(wake, in: current) != nil && startsOver(best)
+        let isWaiting = !isNewPart && find(wake, in: committed) == nil && find(wake, in: best) == nil
+        // Only at the beginning, because a guess further on is more likely to be wrong
+        let woken = isWaiting ? guesses.first { find(wakeAtStart, in: $0) != nil } : nil
+        hear(woken ?? best, at: now)
+        passedOver = woken == nil ? "" : best
+    }
+
+    /// The recognizer can repeat a finished part with the guess that was passed over. Returns the repeat as it
+    /// was accepted the first time, so that it is recognized as one
+    private func repeatOfFinished(_ best: String, at now: Date) -> String? {
+        guard !finishedPassedOver.isEmpty, hasJustFinished(at: now), best.hasPrefix(finishedPassedOver) else {
+            return nil
+        }
+        let more = best.dropFirst(finishedPassedOver.count)
+        // A longer word is another word: "플로" is not repeated in "플로차트"
+        if let next = more.first, next.isLetter || next.isNumber { return nil }
+        return finished + more
+    }
+
+    private func hasJustFinished(at now: Date) -> Bool {
+        !finished.isEmpty && now.timeIntervalSince(finishedAt) < 1.5
+    }
+
+    /// One space is enough. The patterns look past a single one
+    private func singleSpaced(_ text: String) -> String {
+        text.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
+    }
+
     /// Takes a partial result, which usually repeats the current part with more words
     mutating func hear(_ result: String, at now: Date = Date()) {
-        // One space is enough. The patterns look past a single one
-        var text = result.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
+        var text = singleSpaced(result)
         // The recognizer can repeat a part right after finishing it. That part is already in committed
-        let justFinished = !finished.isEmpty && now.timeIntervalSince(finishedAt) < 1.5
-        if justFinished, text.hasPrefix(finished) {
+        if hasJustFinished(at: now), text.hasPrefix(finished) {
             if !continuesLastWord(text) {
                 text = String(text.dropFirst(finished.count)).trimmingCharacters(in: marks)
             } else if isMoreThanOneWord(finished) {
@@ -169,6 +210,7 @@ struct Dictation {
     mutating func end(at now: Date = Date()) {
         if !current.isEmpty {
             finished = current
+            finishedPassedOver = passedOver
             finishedAt = now
         }
         commit()

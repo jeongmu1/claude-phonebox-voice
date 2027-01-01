@@ -115,7 +115,7 @@
     "waiting": "送信していません。Claudeが承認または回答を待っています。ターミナルで選んでください",
     "searching": "「{0}」セッションを検索中",
     "not_found": "「{0}」セッションが見つかりません。現在のセッション: {1}",
-    "open_fail": "セッションのウインドウを開けません",
+    "switch_fail": "セッションを切り替えられません",
     "switched": "「{0}」に切り替えました",
     "idle_cancel": "1分間無音だったためキャンセルしました"
   },
@@ -194,7 +194,6 @@
     "voice": "Claude 音声",
     "claude-chat-sync": "Claude 会話の同期",
     "claude-voice-toggle": "Claude 読み上げ",
-    "claude-front": "Claude ターミナルを前面へ",
     "claude-target": "Claude 送信先の選択",
     "claude-send": "Claudeに音声を送信",
     "claude-listen": "Claude 音声待機",

@@ -39,7 +39,6 @@ WORDS = "claude-voice-words.json"  # words of another language are stored next t
 SOURCE_FILES = ["install-claude-phonebox-voice", "app", "lang", "pages", "scripts"]
 SCRIPTS = [
     "claude-chat-sync.py",
-    "claude-front.sh",
     "claude-target.sh",
     "claude-send.sh",
     "claude-listen.sh",
@@ -47,6 +46,9 @@ SCRIPTS = [
     "claude-learn.py",
     "claude-words.py",
 ]
+# Parts of earlier versions. Updating and uninstalling remove them
+FORMER_SCRIPTS = ["claude-front.sh"]
+FORMER_SHORTCUTS = ["claude-front"]
 # Written by the app and the scripts while they run. Listed here so that uninstalling removes them
 STATE = [
     ".claude-voice-target",
@@ -177,7 +179,6 @@ def shortcuts(lang):
         shortcut("claude-chat-sync", lang, "🔄", "claude-chat-sync.py"),
         shortcut("claude-voice-toggle", lang, "🔊", "claude-chat-sync.py", " --voice"),
         # {value} is the process id of a Claude session
-        shortcut("claude-front", lang, "🖥️", "claude-front.sh", " {value}", takes_number=True),
         shortcut("claude-target", lang, "🎯", "claude-target.sh", " {value}", takes_number=True),
         shortcut("claude-send", lang, "💬", "claude-send.sh", " {value}", takes_number=True),
         shortcut("claude-learn-toggle", lang, "📖", "claude-learn.py", " --toggle"),
@@ -298,6 +299,7 @@ def rename(item, key, new_name, all_languages):
 
 def merge(settings, lang, all_languages):
     """Add our shortcuts and pages to the settings, or update the ones that are there."""
+    settings["shortcuts"] = [item for item in settings["shortcuts"] if item["id"] not in FORMER_SHORTCUTS]
     existing_shortcuts = {item["id"]: item for item in settings["shortcuts"]}
     for new in shortcuts(lang):
         old = existing_shortcuts.get(new["id"])
@@ -330,7 +332,7 @@ def update_widgets(old_page, new_page):
 
 def remove(settings, lang):
     """Take our shortcuts and pages out of the settings."""
-    our_shortcuts = {item["id"] for item in shortcuts(lang)}
+    our_shortcuts = {item["id"] for item in shortcuts(lang)}.union(FORMER_SHORTCUTS)
     settings["shortcuts"] = [item for item in settings["shortcuts"] if item["id"] not in our_shortcuts]
     settings["pages"] = [
         item for item in settings["pages"] if not (item["id"] in ("claude", "voice") and ours(item))
@@ -385,6 +387,15 @@ def permission_texts(known):
     return files
 
 
+def native_arch():
+    """The processor type of this Mac. Started from an Intel program on Apple silicon, this script and the
+    compiler run as Intel programs too, and so would the voice app. It then crashes while listening.
+    """
+    command = ["/usr/sbin/sysctl", "-n", "hw.optional.arm64"]
+    answer = subprocess.run(command, capture_output=True, text=True).stdout
+    return "arm64" if answer.strip() == "1" else "x86_64"
+
+
 def build(lang, known):
     """Build the voice app on this Mac. Returns False if the installed app is up to date.
 
@@ -396,7 +407,8 @@ def build(lang, known):
     texts = permission_texts(known)
 
     all_code = "".join(read(path) for path in sources)
-    fingerprint = hashlib.sha256(b"".join(texts.values()) + all_code.encode()).hexdigest()
+    arch = native_arch()
+    fingerprint = hashlib.sha256(b"".join(texts.values()) + (all_code + arch).encode()).hexdigest()
     if os.path.isdir(app) and os.path.exists(stamp) and read(stamp) == fingerprint:
         return False
 
@@ -413,7 +425,7 @@ def build(lang, known):
             with open(path, "wb") as f:
                 f.write(content)
         try:
-            subprocess.run([SWIFTC, "-O", *sources, "-o", program], check=True)
+            subprocess.run(["/usr/bin/arch", "-" + arch, SWIFTC, "-O", *sources, "-o", program], check=True)
             subprocess.run(["/usr/bin/codesign", "--force", "-s", "-", new_app], check=True)
         except (OSError, subprocess.CalledProcessError):
             sys.exit(lang["install"]["build_fail"])
@@ -440,6 +452,13 @@ def copy_scripts():
     for name in SCRIPTS:
         shutil.copy(os.path.join(HERE, "scripts", name), DEST)
         os.chmod(os.path.join(DEST, name), 0o700)
+
+
+def delete_former_scripts():
+    for name in FORMER_SCRIPTS:
+        path = os.path.join(DEST, name)
+        if os.path.exists(path):
+            os.remove(path)
 
 
 def keep_source():
@@ -518,8 +537,8 @@ def delete_files(language_codes):
     found = []
     for pattern in (WORDS + ".unknown*", ".claude-voice-text*", ".claude-voice-typing*"):
         found += glob.glob(os.path.join(glob.escape(DEST), pattern))
-    for name in SCRIPTS + STATE + [WORDS, LANG] + stored_words + found:  # joining a full path keeps it
-        path = os.path.join(DEST, name)
+    for name in SCRIPTS + FORMER_SCRIPTS + STATE + [WORDS, LANG] + stored_words + found:
+        path = os.path.join(DEST, name)  # keeps a full path as it is
         if os.path.exists(path):
             os.remove(path)
     for folder in (APP, SOURCE):
@@ -545,6 +564,7 @@ def install(lang, old_code, known, before, version):
 
     messages = lang["install"]
     save_settings(settings, before, version, messages)
+    delete_former_scripts()  # after the settings, which may still have called them
     page_name = lang["names"]["voice"]
     if old_code is None:  # the first time
         print(messages["next"])

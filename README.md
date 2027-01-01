@@ -54,7 +54,7 @@ Or ask Claude Code to do it:
 2. Open the `Claude Voice` page on the phone.
 3. Tap the listening button.
 4. Allow microphone, speech recognition and Terminal control if your Mac asks. If you denied the microphone or speech recognition, the matching page of System Settings opens when you turn listening on.
-5. To hear answers read aloud, turn on **Settings > General > Display > Let notifications speak** in PhoneBox.
+5. To hear answers read aloud, turn on **Settings > General > Display > Let notifications speak** in PhoneBox. If you hear nothing, choose another text-to-speech engine in the phone's Android settings and restart the PhoneBox app on the phone.
 
 ### Update or remove
 
@@ -77,7 +77,7 @@ curl -fsSL https://raw.githubusercontent.com/jeongmu1/claude-phonebox-voice/main
 | "Hey Claude …" | Starts taking dictation |
 | "… over and out" or "… end message" | Sends after 0.8 seconds of silence |
 | "… cancel message" | Discards it after 0.8 seconds of silence |
-| "Hey Claude, switch to the backend session, over and out" | Switches to the session with the closest title or project name, and brings its tab to the front |
+| "Hey Claude, switch to the backend session, over and out" | Switches to the session with the closest title or project name |
 | "Hey Claude, switch to the next session, over and out" | Switches to the next session |
 
 If the end word is misheard, tap **Send** or **Discard** on the voice page. The buttons appear while you dictate and act right away.
@@ -95,7 +95,7 @@ Default words in each language:
 | German | hey Claude | Ende der Durchsage | Diktat abbrechen |
 | Portuguese (Brazil) | ei Claude | câmbio desligo | cancelar mensagem |
 | Japanese | クロード | 以上 | 音声キャンセル |
-| Korean | 클로드 | 오버 | 음성취소 |
+| Korean | 클로드 | 전송 | 음성취소 |
 
 Most languages have only been checked with written samples, not with real speech. If a phrase in your language is misheard or sounds odd, please open an issue.
 

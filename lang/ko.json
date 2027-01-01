@@ -13,9 +13,9 @@
       "Claude"
     ],
     "send_after_pause": [
+      "전송",
       "오버",
-      "오바",
-      "전송"
+      "오바"
     ],
     "send_now": [
       "음성종료",
@@ -114,7 +114,7 @@
     "waiting": "보내지 않았습니다. Claude가 승인이나 답변을 기다리고 있습니다. 터미널에서 선택하세요",
     "searching": "“{0}” 세션 찾는 중",
     "not_found": "“{0}” 세션을 못 찾음. 열린 세션: {1}",
-    "open_fail": "세션 창을 열 수 없습니다",
+    "switch_fail": "세션을 바꿀 수 없습니다",
     "switched": "“{0}” 세션으로 바꿈",
     "idle_cancel": "1분간 말이 없어 취소함"
   },
@@ -193,7 +193,6 @@
     "voice": "Claude 음성",
     "claude-chat-sync": "Claude 대화 동기화",
     "claude-voice-toggle": "Claude 읽어주기",
-    "claude-front": "Claude 터미널 앞으로",
     "claude-target": "Claude 세션 고르기",
     "claude-send": "Claude에 말 보내기",
     "claude-listen": "Claude 듣기 켜기/끄기",

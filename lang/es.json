@@ -125,7 +125,7 @@
     "waiting": "No enviado. Claude espera tu aprobación o respuesta. Elige en Terminal",
     "searching": "Buscando la sesión “{0}”",
     "not_found": "No existe la sesión “{0}”. Disponibles: {1}",
-    "open_fail": "No se ha podido abrir la ventana de la sesión",
+    "switch_fail": "No se ha podido cambiar de sesión",
     "switched": "Has cambiado a “{0}”",
     "idle_cancel": "Cancelado tras un minuto de silencio"
   },
@@ -204,7 +204,6 @@
     "voice": "Voz de Claude",
     "claude-chat-sync": "Sincronizar chat de Claude",
     "claude-voice-toggle": "Claude: leer en voz alta",
-    "claude-front": "Traer al frente la terminal de Claude",
     "claude-target": "Elegir sesión de Claude",
     "claude-send": "Enviar voz a Claude",
     "claude-listen": "Claude: escuchar",

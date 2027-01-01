@@ -8,7 +8,7 @@ var statusLine = document.getElementById('step');
 var IS_VOICE_PAGE = '{{voice}}' === 'true';
 
 // Times in milliseconds
-var READING_TIME = 120000; // how long older messages stay in place after the last touch
+var READING_TIME = 30000; // how long older messages stay in place after the last touch
 var SYNC_SILENCE = 45000; // start the sync script after this long without a sign of life
 var FIRST_SYNC_WAIT = 5000; // the same, right after the page opens
 var SYNC_RETRY = 60000; // shortest time between two starts
@@ -18,6 +18,7 @@ var MISSING_TIME = 10000; // PhoneBox may leave out a session for a moment, so w
 
 // Scrolling by touch. Speeds are in pixels per millisecond
 var AT_BOTTOM = 3; // this many pixels from the end still counts as the bottom
+var BRUSH = 60; // moving up by less than this, about two lines, does not count as reading
 var FLICK_PAUSE = 80; // a finger that rested longer than this before lifting does not start a glide
 var MAX_FRAME = 40; // longest step of the glide, so that a slow frame does not make it jump
 var GLIDE_FRICTION = 0.996; // part of the speed that is left after each millisecond
@@ -372,12 +373,16 @@ function toolState(state) {
 // ---- Scrolling ----
 // Follow the newest message, but stay put while the user reads older ones
 
+function distanceToBottom() {
+  return log.scrollHeight - log.scrollTop - log.clientHeight;
+}
+
 function isAway() {
-  return log.scrollHeight - log.scrollTop - log.clientHeight > AT_BOTTOM;
+  return distanceToBottom() > AT_BOTTOM;
 }
 
 function isReading() {
-  return isAway() && Date.now() - touchedAt < READING_TIME;
+  return distanceToBottom() > BRUSH && Date.now() - touchedAt < READING_TIME;
 }
 
 function scrollToBottom() {
@@ -575,15 +580,10 @@ function startVoice() {
     updateTarget();
   }, { threshold: [0, 0.95] }).observe(log);
 
-  // Only a tap brings the Terminal tab of the session to the front
-  tabs.addEventListener('click', function (event) {
-    // The tab redraws the tabs first, so the tapped element may already be gone from the page
-    var tabTapped = event.target.closest('.tab') || !event.target.isConnected;
-    var session = tabTapped ? findSession(shownId) : null;
-    if (session && session.pid) {
-      targetPid = session.pid;
-      phonebox.run('claude-front', session.pid);
-    }
+  // A tap always sends the choice, because a spoken switch or a failed call may have left another session chosen
+  tabs.addEventListener('click', function () {
+    targetPid = null;
+    updateTarget();
   });
 
   setInterval(updateTarget, 1000);

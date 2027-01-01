@@ -4,7 +4,7 @@
 
 안 쓰는 폰을 Claude Code 전용 화면으로 만들고, 말로 지시하는 [PhoneBox](https://github.com/ersinkoc/phonebox) 애드온입니다.
 
-> "클로드, 테스트 돌리고 실패한 것만 고쳐 줘, 오버"
+> "클로드, 테스트 돌리고 실패한 것만 고쳐 줘, 전송"
 
 - **대화 화면**: 실행 중인 Claude Code 세션의 대화를 최대 5개까지 폰에서 실시간으로 봅니다.
 - **음성 입력**: 고른 세션에 말을 전송합니다. 보고 있던 터미널 탭은 바뀌지 않습니다.
@@ -54,7 +54,7 @@ Claude Code에 맡겨도 됩니다.
 2. 폰에서 `Claude 음성` 페이지를 엽니다.
 3. 듣기 버튼을 누릅니다.
 4. 맥에 마이크, 음성 인식, 터미널 제어 권한 창이 뜨면 허용합니다. 마이크나 음성 인식을 거부했다면 듣기를 켤 때 시스템 설정의 해당 화면이 열립니다.
-5. 답변을 소리로 들으려면 PhoneBox의 **Settings > General > Display > Let notifications speak**를 켭니다.
+5. 답변을 소리로 들으려면 PhoneBox의 **Settings > General > Display > Let notifications speak**를 켭니다. 소리가 나지 않으면 폰의 Android 설정에서 다른 음성 합성(TTS) 엔진을 고르고 폰의 PhoneBox 앱을 다시 시작하세요.
 
 ### 업데이트와 제거
 
@@ -75,10 +75,10 @@ curl -fsSL https://raw.githubusercontent.com/jeongmu1/claude-phonebox-voice/main
 | 말 | 동작 |
 |---|---|
 | "클로드 …" | 받아쓰기 시작 |
-| "… 오버" 또는 "… 전송" | 0.8초 동안 말이 없으면 전송 |
+| "… 전송" 또는 "… 오버" | 0.8초 동안 말이 없으면 전송 |
 | "… 음성취소" | 0.8초 동안 말이 없으면 버리기 |
-| "클로드 백엔드 세션으로 오버" | 제목이나 프로젝트 이름이 비슷한 세션으로 전환하고 그 탭을 앞으로 가져옴 |
-| "클로드 다음 세션으로 오버" | 다음 세션으로 전환 |
+| "클로드 백엔드 세션으로 전송" | 제목이나 프로젝트 이름이 비슷한 세션으로 전환 |
+| "클로드 다음 세션으로 전송" | 다음 세션으로 전환 |
 
 끝말을 잘못 알아들으면 음성 화면의 **보내기**나 **버리기** 버튼을 누르세요. 받아쓰는 동안 나타나며, 누르면 바로 처리됩니다.
 
@@ -92,7 +92,7 @@ Claude가 승인이나 답변을 기다리는 동안에는 보내지 않습니�
 호출어, 끝말, 취소말은 터미널에서도 바꿀 수 있습니다.
 
 ```sh
-~/Library/Application\ Support/PhoneBox/scripts/claude-words.py --wake "컴퓨터야" --end "오버" --cancel "음성취소"
+~/Library/Application\ Support/PhoneBox/scripts/claude-words.py --wake "컴퓨터야" --end "전송" --cancel "음성취소"
 ```
 
 평소에 잘 안 쓰는 말로 고르세요. 약 10초 안에 적용됩니다. 전체 설정은 `~/Library/Application Support/PhoneBox/scripts/claude-voice-words.json`에 있습니다.
