@@ -23,7 +23,7 @@ Tap ✕ on the tab you are looking at to close it. You are asked first:
 | "… over and out" or "… end message" | Sends after 0.8 seconds of silence |
 | "… cancel message" | Discards it after 0.8 seconds of silence |
 | "Hey Claude, stop" | Stops the answer being read aloud. Nothing is sent |
-| "Hey Claude, switch to the backend session, over and out" | Switches to the session with the closest title or project name |
+| "Hey Claude, switch to the backend session, over and out" | Switches to the session with the closest title or project name. Words that sound alike count too, also if the name is written in another script |
 | "Hey Claude, switch to the next session, over and out" | Switches to the next session |
 | "Hey Claude, switch to the waiting session, over and out" | Switches to a session that waits for your approval or answer. Answer it in Terminal |
 
