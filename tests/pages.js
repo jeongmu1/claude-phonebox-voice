@@ -326,6 +326,28 @@ async function checkReading(name, frame) {
   }
 }
 
+// A brush of the finger must not stop the log, and reading stops it only for a while
+async function checkFollowing(name, page) {
+  const log = page.document.getElementById('log');
+  const distance = () => log.scrollHeight - log.scrollTop - log.clientHeight;
+  const moveUp = (pixels) => {
+    log.dispatchEvent(new page.WheelEvent('wheel'));
+    log.scrollTop = log.scrollHeight - log.clientHeight - pixels;
+  };
+
+  feed(page);
+  page.document.querySelectorAll('.tab')[0].click();
+  moveUp(40);
+  feed(page, 'listen', '', MESSAGES + 2);
+  check(name, distance() < 4, 'stops following after a brush: ' + distance());
+
+  moveUp(200);
+  feed(page, 'listen', '', MESSAGES + 3);
+  check(name, distance() > 150, 'does not stay while the user reads: ' + distance());
+  await wait(32000);
+  check(name, distance() < 4, 'does not follow again after reading: ' + distance());
+}
+
 // The voice page may only choose the speech target while it is visible.
 // A tap chooses the session, but must not bring its tab to the front on the Mac
 async function checkVoicePage(page) {
@@ -394,6 +416,7 @@ async function checkPage(language, kind, html) {
     await checkTouch(name, page);
     await checkMissingSession(name, page);
     await checkSyncStart(name, page);
+    await checkFollowing(name, page);
   }
   for (const error of page.errors) problems.push(name + ' error: ' + error);
   frame.remove();
