@@ -11,12 +11,15 @@ let wakeWords = list("wake")
 let lastWords = list("send_after_pause")
 let finishWords = list("send_now")
 let cancelWords = list("cancel")
+let stopReadingWords = list("stop_reading")
 
 let wake = pattern(wakeWords) + (lang["wake_suffix"] as? String ?? "")
 private let wakeAtStart = "^[\\s\(punctuation)]*" + wake
 let finish = pattern(finishWords)
 let cancel = pattern(cancelWords) + atEnd
 let last = lastPattern()
+/// Only these words and nothing else: the wake word has stopped the reading, so there is nothing to send
+private let stopReading = "^" + pattern(stopReadingWords) + atEnd
 /// The user cancels and starts again without a pause
 private let cancelThenWake = pattern(cancelWords) + "[\\s\(punctuation)]*(?=\(wake))"
 
@@ -235,6 +238,8 @@ enum Meaning: Equatable {
     case nothing
     /// The cancel word was said: discard if silence follows
     case canceling(String)
+    /// Only a word such as "stop" was said: stop reading aloud if silence follows
+    case stoppingReading
     case dictating(String)
     /// The end word was said: send if silence follows
     case ending(String)
@@ -250,6 +255,9 @@ func meaning(of all: String) -> Meaning {
         return meaning(of: String(rest[canceled.upperBound...]))
     }
     let body = rest.trimmingCharacters(in: marks)
+    if find(stopReading, in: body) != nil {
+        return .stoppingReading
+    }
     // Before the end words, because the cancel word may end with one of them
     if isCanceled(body) {
         return .canceling(message(body))
@@ -273,7 +281,7 @@ private func message<Text: StringProtocol>(_ text: Text) -> String {
 /// nil if the user has canceled it
 func messageToSend(_ meaning: Meaning) -> String? {
     switch meaning {
-    case .nothing, .canceling:
+    case .nothing, .canceling, .stoppingReading:
         return nil
     case .dictating(let body), .ending(let body), .finished(let body):
         return body

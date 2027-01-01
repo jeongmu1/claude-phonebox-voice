@@ -38,10 +38,18 @@ def claude(*blocks):
     return {"type": "assistant", "message": {"content": list(blocks)}}
 
 
+def working(*blocks):
+    """Claude goes on with a tool after this."""
+    entry = claude(*blocks)
+    entry["message"]["stop_reason"] = "tool_use"
+    return entry
+
+
 def text(value):
     return {"type": "text", "text": value}
 
 
+STOP = object()
 TURN_FINISHED = {"type": "system", "subtype": "turn_duration"}
 
 
@@ -304,7 +312,12 @@ class Loop(SyncTest):
 
     def spoken_at(self, now):
         self.calls_at(now)
-        return [body["speak"] for path, body in self.calls if path == "/notify"]
+        return self.spoken()
+
+    def spoken(self):
+        """What the phone was told to say, or STOP."""
+        notices = [body for path, body in self.calls if path == "/notify"]
+        return [STOP if body.get("stopSpeaking") is True else body["speak"] for body in notices]
 
     def test_sends_changes_and_repeats_before_they_expire(self):
         chat = "/push/claude-chat-%s?ttl=120" % SESSION
@@ -346,8 +359,127 @@ class Loop(SyncTest):
         self.voice_state = "listen"
         self.assertEqual(self.spoken_at(1002), ["new answer"])
         self.voice_state = "capture"
-        self.assertEqual(self.spoken_at(1003), ["."])  # the user interrupts
+        self.assertEqual(self.spoken_at(1003), [STOP])  # the user interrupts
         self.assertEqual(self.spoken_at(1004), [])
+
+    def test_a_short_stop_command_is_not_missed(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.calls_at(1000)
+        self.write_log(user("first", "1"), claude(text("answer")), TURN_FINISHED)
+        self.assertEqual(self.spoken_at(1001), ["answer"])
+        self.voice_state = "cancel"  # said and discarded between two looks
+        self.assertEqual(self.spoken_at(1002), [STOP])
+
+    def phone_shows_speaking(self, now):
+        self.chat_sync.beat_at = 0  # send the status now
+        self.calls_at(now)
+        return [body["speaking"] for path, body in self.calls if path == "/push/claude-chat?ttl=60"]
+
+    def test_stops_only_the_current_answer(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.calls_at(1000)
+        self.write_log(user("first", "1"), claude(text("long answer " * 20)), TURN_FINISHED)
+        self.assertEqual(self.phone_shows_speaking(1001), [True])
+
+        self.calls = []
+        with mock.patch.object(self.sync.sys, "argv", ["claude-chat-sync.py", "--stop"]):
+            self.sync.main()
+        self.assertEqual(self.calls, [])  # left to the running copy
+        self.assertEqual(self.phone_shows_speaking(1002), [False])
+        self.assertEqual(self.spoken(), [STOP])
+        self.assertFalse(os.path.exists(self.sync.STOPPED))
+
+        self.write_log(user("second", "2"), claude(text("next answer")), TURN_FINISHED)
+        self.assertEqual(self.spoken_at(1003), ["next answer"])
+
+    def test_stop_drops_a_waiting_answer(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.calls_at(1000)
+        self.voice_state = "capture"  # the answer is finished while the user says "stop"
+        self.write_log(user("first", "1"), claude(text("answer")), TURN_FINISHED)
+        self.assertEqual(self.spoken_at(1001), [])
+        open(self.sync.STOPPED, "w").close()
+        self.voice_state = "listen"
+        self.assertEqual(self.spoken_at(1002), [STOP])
+        self.assertEqual(self.spoken_at(1003), [])
+
+    def test_tells_the_phone_when_an_answer_starts_and_ends(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.calls_at(1000)
+        self.write_log(user("first", "1"), claude(text("answer")), TURN_FINISHED)
+        heartbeat = "/push/claude-chat?ttl=60"
+        self.assertIn(heartbeat, self.calls_at(1001))
+        self.assertNotIn(heartbeat, self.calls_at(1002))
+        self.assertIn(heartbeat, self.calls_at(1010))
+
+    def test_reads_the_first_reply_while_claude_works(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.calls_at(1000)
+        self.write_log(user("first", "1"), working(text("on it")))
+        self.assertEqual(self.spoken_at(1001), ["on it"])
+        self.write_log(working(text("looking further")))
+        self.assertEqual(self.spoken_at(1002), [])
+
+        # A message the user sends meanwhile gets a reply too
+        prompt = {"type": "queued_command", "prompt": "second"}
+        self.write_log({"type": "attachment", "timestamp": "2", "attachment": prompt}, working(text("sure")))
+        self.assertEqual(self.spoken_at(1003), ["sure"])
+
+        self.write_log(claude(text("all done")), TURN_FINISHED)
+        self.assertEqual(self.spoken_at(1004), ["all done"])
+
+    def test_does_not_read_a_reply_twice(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.calls_at(1000)
+        self.write_log(user("first", "1"), working(text("on it")))
+        self.assertEqual(self.spoken_at(1001), ["on it"])
+        self.write_log(TURN_FINISHED)  # without any more text
+        self.assertEqual(self.spoken_at(1002), [])
+
+        # A final answer waits for the end of the turn, so that it is read only once
+        self.write_log(user("second", "2"), claude(text("answer")))
+        self.assertEqual(self.spoken_at(1003), [])
+        self.write_log(TURN_FINISHED)
+        self.assertEqual(self.spoken_at(1004), ["answer"])
+
+    def test_finds_the_reply_without_a_stop_reason(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.calls_at(1000)
+        self.write_log(user("first", "1"), claude(text("on it")))
+        self.assertEqual(self.spoken_at(1001), [])  # may still be the final answer
+        self.write_log(claude({"type": "tool_use", "id": "t1", "name": "Bash", "input": {}}))
+        self.assertEqual(self.spoken_at(1002), ["on it"])
+        self.write_log(claude(text("looking further")), claude({"type": "tool_use", "id": "t2", "name": "Bash"}))
+        self.assertEqual(self.spoken_at(1003), [])
+
+    def test_reads_the_answer_if_the_reply_was_not_read(self):
+        self.calls_at(1000)
+        self.write_log(user("first", "1"), working(text("on it")))
+        self.assertEqual(self.spoken_at(1001), [])  # reading is off
+        open(self.sync.VOICE_ON, "w").close()
+        self.write_log(TURN_FINISHED)
+        self.assertEqual(self.spoken_at(1002), ["on it"])
+
+        # The same after a start in the middle of a turn
+        self.write_log(user("second", "2"), working(text("sure")))
+        self.chat_sync = self.sync.ChatSync()
+        self.assertEqual(self.spoken_at(1003), [])
+        self.write_log(TURN_FINISHED)
+        self.assertEqual(self.spoken_at(1004), ["sure"])
+
+    def test_the_same_words_in_the_next_turn_are_read(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.calls_at(1000)
+        self.write_log(user("first", "1"), working(text("done")), claude(text("answer")), TURN_FINISHED)
+        self.assertEqual(self.spoken_at(1001), ["answer"])
+        self.write_log(user("second", "2"), claude(text("done")), TURN_FINISHED)
+        self.assertEqual(self.spoken_at(1002), ["done"])
+
+    def test_reads_only_the_answer_if_the_reply_is_just_as_new(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.calls_at(1000)
+        self.write_log(user("first", "1"), working(text("on it")), claude(text("answer")), TURN_FINISHED)
+        self.assertEqual(self.spoken_at(1001), ["answer"])
 
     def test_skips_an_answer_when_the_user_asked_something_new(self):
         open(self.sync.VOICE_ON, "w").close()

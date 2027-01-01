@@ -77,6 +77,7 @@ function feed(page, state = 'listen', text = '', messages = MESSAGES, again = fa
   const status = {
     n: 1,
     voice: true,
+    speaking: true,
     words: { wake: 'my own word', end: 'end word', cancel: 'cancel word' },
   };
   const chat = { items: Array.from({ length: messages }, (_, index) => sampleMessage(index)), queue: [] };
@@ -150,7 +151,7 @@ function checkClipping(name, page) {
   if (body.scrollWidth > page.innerWidth + 1) found.push('body-x ' + body.scrollWidth);
   if (body.scrollHeight > page.innerHeight + 1) found.push('body-y ' + body.scrollHeight);
 
-  for (const id of ['log', 'guide', 'said', 'step', 'mic', 'speak', 'head', 'learn', 'words', 'send', 'discard', 'again']) {
+  for (const id of ['log', 'guide', 'said', 'step', 'mic', 'speak', 'stop', 'head', 'learn', 'words', 'send', 'discard', 'again']) {
     const element = page.document.getElementById(id);
     if (element && element.offsetWidth) found.push(...checkElement(page, element));
   }
@@ -368,6 +369,14 @@ async function checkVoicePage(page) {
   await wait(50);
   const again = page.calls.slice(callsBefore).join();
   if (again !== 'claude-target,102') problems.push('second tap on the same session ran: ' + again);
+
+  const stop = page.document.getElementById('stop');
+  check('stop button', stop.offsetWidth > 0, 'is not shown while an answer is read');
+  stop.click();
+  await wait(50);
+  const stopCall = page.calls[page.calls.length - 1].join();
+  check('stop button', stopCall === 'claude-voice-stop', 'ran: ' + stopCall);
+  check('stop button', stop.offsetWidth === 0, 'stays after a tap');
 }
 
 // The page starts the sync script when it is silent, but not while the Mac is away

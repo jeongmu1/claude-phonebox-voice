@@ -19,6 +19,7 @@ import urllib.request
 BASE = os.path.expanduser("~/Library/Application Support/PhoneBox")
 SCRIPTS = os.path.join(BASE, "scripts")
 VOICE_ON = os.path.join(SCRIPTS, ".claude-voice-on")  # answers are read aloud while this file exists
+STOPPED = os.path.join(SCRIPTS, ".claude-voice-stop")  # written by the page and the voice app to stop the answer
 
 # How much of each session the phone gets
 MAX_SESSIONS = 5
@@ -73,7 +74,7 @@ def call(path, body=None):
     return json.loads(raw) if raw else None
 
 
-def notify(text, speak):
+def notify(text, speak, **more):
     """Show a notice on the phone and read `speak` aloud. New speech cuts off old speech."""
     notice = {
         "title": "Claude",
@@ -81,20 +82,28 @@ def notify(text, speak):
         "speak": speak,
         "lang": LANG["locale"],
         "level": "info",
+        **more,
     }
     call("/notify", notice)
 
 
 def stop_speech(notice):
-    """Cut off the current answer. PhoneBox has no stop call, so speak something that makes no sound."""
-    notify(notice, speak=".")
+    """Cut off the current answer.
+
+    Early 0.13 versions of PhoneBox do not know stopSpeaking and read the dot instead, which also cuts it off.
+    Newer ones ignore the dot. Some engines say it out loud.
+    """
+    notify(notice, speak=".", stopSpeaking=True)
 
 
 def listening():
-    """Whether the voice app is taking dictation or sending."""
+    """Whether the voice app is taking dictation or sending, or has just discarded something.
+
+    A short "stop" can be over before we look, so the result of it counts too.
+    """
     items = (call("/push") or {}).get("items") or {}
     app = items.get("claude-voice") or {}
-    return (app.get("data") or {}).get("state") in ("capture", "sending")
+    return (app.get("data") or {}).get("state") in ("capture", "sending", "cancel")
 
 
 # --- Text that leaves the Mac ---
@@ -252,6 +261,10 @@ class Transcript:
         self.asked = ""  # time of the user's last message
         self.answer = ""  # Claude's latest text in this turn
         self.done = None  # the final answer, once the turn has finished
+        self.unanswered = False  # Claude has not written anything since the user's last message
+        self.reply = None  # the first text after that message, if Claude goes on working
+        self.first_text = ""  # the same text, until it is known that Claude goes on
+        self.replied = ""  # a reply that was taken to be read, to notice when it is the final answer too
 
     def add(self, kind, text, note=None):
         """Secrets are hidden before cutting, because half a secret would not be recognized."""
@@ -273,8 +286,9 @@ class Transcript:
         if kind == "queue-operation":
             self.change_queue(entry.get("operation"), entry.get("content"))
         elif kind == "system" and entry.get("subtype") == "turn_duration":
-            self.done = self.answer
-            self.answer = ""
+            # Without more text, the answer is the reply that was already read
+            self.done = self.answer if self.answer != self.replied else None
+            self.answer = self.first_text = self.replied = ""
         elif kind == "attachment":
             attachment = entry.get("attachment") or {}
             if attachment.get("type") == "queued_command":
@@ -284,8 +298,9 @@ class Transcript:
             self.finish_tools(content)
             self.add_user(content, entry.get("origin"), entry.get("timestamp"))
         elif kind == "assistant":
-            for block in (entry.get("message") or {}).get("content") or []:
-                self.add_claude(block)
+            message = entry.get("message") or {}
+            for block in message.get("content") or []:
+                self.add_claude(block, goes_on=message.get("stop_reason") == "tool_use")
 
     def change_queue(self, operation, text):
         if operation == "enqueue":
@@ -315,16 +330,26 @@ class Transcript:
         if text and typed_by_human and not text.startswith("<"):
             self.add("u", text)
             self.asked = timestamp or self.asked
+            self.unanswered = True
+            self.reply = None
+            self.first_text = ""
 
-    def add_claude(self, block):
+    def add_claude(self, block, goes_on):
         if block.get("type") == "text" and block.get("text", "").strip():
             text = block["text"].strip()
             self.answer = mask(text)
+            if self.unanswered:
+                self.first_text = self.answer
+            self.unanswered = False
             self.add("a", text)
         elif block.get("type") == "tool_use":
             item = self.add("t", block.get("name") or "?", tool_note(block.get("input")))
             item["s"] = "run"
             self.running_tools[block.get("id")] = item
+            goes_on = True  # the text before it may have been logged without a stop reason
+        if goes_on and self.first_text:
+            self.reply = self.first_text
+            self.first_text = ""
 
     def read(self):
         """Take in what was written to the log since the last call."""
@@ -370,28 +395,34 @@ class Transcript:
 
 
 class Reader:
-    """Reads finished answers aloud, but only from the session the user spoke to last."""
+    """Reads aloud, but only from the session the user spoke to last.
+
+    While Claude works, only its first reply to each message is read, so the user knows it was heard.
+    The final answer is read when the work is finished.
+    """
 
     def __init__(self):
         self.waiting = None  # (session id, time of the question, text to read)
         self.speaking_until = 0  # estimated end of the current answer
 
     def collect(self, logs, session_ids, voice_on):
-        """Take the answers that have just finished, even while reading is off, so old ones are never read."""
+        """Take new replies and finished answers, even while reading is off, so old ones are never read."""
         latest = max(session_ids, key=lambda session_id: logs[session_id].asked, default=None)
         for session_id in session_ids:
             log = logs[session_id]
             done, log.done = log.done, None
-            if voice_on and done and session_id == latest:
-                text = spoken(done)
+            reply, log.reply = log.reply, None
+            if voice_on and (done or reply) and session_id == latest:
+                if not done:
+                    log.replied = reply
+                text = spoken(done or reply)
                 if text:
                     self.waiting = (session_id, log.asked, text)
 
     def update(self, logs, voice_on, now):
         """Start the waiting answer when the user is quiet, and stop reading when they start speaking."""
         if not voice_on:
-            self.waiting = None
-            self.speaking_until = 0
+            self.forget()
             return
         speaking = now < self.speaking_until
         if not self.waiting and not speaking:
@@ -402,6 +433,11 @@ class Reader:
             stop_speech(TEXT["paused"])
         if self.waiting and not user_is_talking:
             self.read_waiting(logs, now)
+
+    def forget(self):
+        """Drop the current and the waiting answer. Later answers are read again."""
+        self.waiting = None
+        self.speaking_until = 0
 
     def read_waiting(self, logs, now):
         session_id, asked, text = self.waiting
@@ -432,6 +468,13 @@ def main_words():
     return {"wake": first("wake"), "end": first("send_after_pause"), "cancel": first("cancel")}
 
 
+def wait_for_stop(seconds):
+    """Sleep, but only until the user stops the answer, so that it ends right away."""
+    end = time.monotonic() + seconds
+    while time.monotonic() < end and not os.path.exists(STOPPED):
+        time.sleep(0.1)
+
+
 class ChatSync:
     """Keeps the phone up to date with the running sessions until the phone or PhoneBox is gone."""
 
@@ -443,7 +486,7 @@ class ChatSync:
 
         self.beat = 0
         self.beat_at = 0
-        self.voice_sent = None  # last read-aloud state the phone was told
+        self.voice_sent = None  # last (reading is on, an answer is being read) the phone was told
 
         self.phone_checked_at = 0
         self.phone_seen_at = self.phonebox_seen_at = time.time()
@@ -458,9 +501,14 @@ class ChatSync:
                 pass  # PhoneBox may be restarting: try again until PHONEBOX_GONE
             if now - self.phonebox_seen_at > PHONEBOX_GONE or now - self.phone_seen_at > PHONE_GONE:
                 return
-            time.sleep(1)
+            wait_for_stop(1)
 
     def update(self, now):
+        # First, because wait_for_stop does not wait while the file exists, also if PhoneBox does not answer
+        if os.path.exists(STOPPED):
+            os.remove(STOPPED)
+            self.reader.forget()
+            stop_speech(TEXT["stopped"])
         session_ids = claude_sessions()
         for session_id in session_ids:
             try:
@@ -484,7 +532,8 @@ class ChatSync:
         if session_id not in self.logs or not self.logs[session_id].path:
             self.logs[session_id] = Transcript(session_id)
             self.logs[session_id].read()
-            self.logs[session_id].done = None  # do not read aloud what finished before we started
+            # Do not read aloud what was written before we started
+            self.logs[session_id].done = self.logs[session_id].reply = None
         self.logs[session_id].read()
 
     def send_chat(self, session_id, now):
@@ -498,12 +547,14 @@ class ChatSync:
 
     def send_heartbeat(self, voice_on, now):
         """The page starts this script again when the number stops changing."""
-        if now - self.beat_at < HEARTBEAT_EVERY and voice_on == self.voice_sent:
+        speaking = now < self.reader.speaking_until
+        voice = (voice_on, speaking)
+        if now - self.beat_at < HEARTBEAT_EVERY and voice == self.voice_sent:
             return
         self.beat += 1
         self.beat_at = now
-        self.voice_sent = voice_on
-        status = {"n": self.beat, "voice": voice_on, "words": main_words()}
+        self.voice_sent = voice
+        status = {"n": self.beat, "voice": voice_on, "speaking": speaking, "words": main_words()}
         call("/push/claude-chat?ttl=%d" % HEARTBEAT_TTL, status)
 
     def check_phone(self, now):
@@ -529,6 +580,14 @@ def toggle_voice():
         pass  # reading is off either way
 
 
+def stop_answer():
+    """Stop the current answer and keep reading aloud on.
+
+    The running copy does it, because a stop sent from here could arrive after it has started the next answer.
+    """
+    open(STOPPED, "w").close()
+
+
 def lock_single_copy():
     """Returns the locked file, or None if another copy is running. The lock lasts while the file is open."""
     lock = open(os.path.join(SCRIPTS, ".claude-chat-sync.lock"), "w")
@@ -550,6 +609,9 @@ def detach():
 
 
 def main():
+    if sys.argv[1:] == ["--stop"]:
+        stop_answer()
+        return
     if sys.argv[1:] == ["--voice"]:
         toggle_voice()
     lock = lock_single_copy()  # keep the variable: closing the file would release the lock

@@ -23,6 +23,11 @@
     "cancel": [
       "cancel message"
     ],
+    "stop_reading": [
+      "stop",
+      "stop reading",
+      "be quiet"
+    ],
     "chime": true,
     "lower_music": true,
     "vocabulary": [
@@ -131,6 +136,7 @@
     "cut": "…(truncated)",
     "hidden": "[hidden]",
     "paused": "Reading paused while you speak",
+    "stopped": "Reading stopped",
     "voice_off": "Read aloud off"
   },
   "page": {
@@ -166,6 +172,7 @@
     "again": "Send again",
     "label_learn": "Learn words",
     "label_words": "Claude voice settings",
+    "label_stop": "Stop reading this answer",
     "label_speak": "Read aloud"
   },
   "dialog": {
@@ -199,6 +206,7 @@
     "voice": "Claude Voice",
     "claude-chat-sync": "Claude chat sync",
     "claude-voice-toggle": "Claude read aloud",
+    "claude-voice-stop": "Claude stop reading",
     "claude-target": "Claude target session",
     "claude-send": "Send speech to Claude",
     "claude-listen": "Claude listening",

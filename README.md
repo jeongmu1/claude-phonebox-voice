@@ -8,7 +8,7 @@ Turn a spare phone into a Claude Code screen you can talk to. An add-on for [Pho
 
 - **Chat view**: follow up to five running Claude Code sessions live on the phone.
 - **Voice input**: your words go to the session you picked, without switching the terminal tab you are looking at.
-- **Read aloud**: the phone reads Claude's answer when it finishes.
+- **Read aloud**: the phone reads Claude's answer when it finishes, and its first reply if it goes on working.
 
 This is a personal project, not affiliated with PhoneBox or Anthropic.
 
@@ -77,6 +77,7 @@ curl -fsSL https://raw.githubusercontent.com/jeongmu1/claude-phonebox-voice/main
 | "Hey Claude …" | Starts taking dictation |
 | "… over and out" or "… end message" | Sends after 0.8 seconds of silence |
 | "… cancel message" | Discards it after 0.8 seconds of silence |
+| "Hey Claude, stop" | Stops the answer being read aloud. Nothing is sent |
 | "Hey Claude, switch to the backend session, over and out" | Switches to the session with the closest title or project name |
 | "Hey Claude, switch to the next session, over and out" | Switches to the next session |
 
@@ -113,6 +114,8 @@ The words that start, send and discard a message can also be changed in Terminal
 Pick phrases you would not say otherwise. The change takes effect within about 10 seconds. All settings are in `~/Library/Application Support/PhoneBox/scripts/claude-voice-words.json`.
 
 Unusual words you use often are also learned automatically, up to 30. A word is learned only if both you and Claude used it in at least three messages in recent sessions. Everyday words, addresses, paths, code, numbers and messages that mention passwords or tokens are skipped. Learned words only help recognition and never change what you said. See them in `claude-voice-learned.json` next to the words file, block one with `never_learn`, or turn learning on and off with the 📖 button next to the listening button. Turning it off deletes the learned words.
+
+To stop an answer while it is read aloud, say "Hey Claude, stop" or tap ⏹ next to 🔊 on the voice page. The next answer is read again. ⏹ may stay for a moment after the answer ends.
 
 The volume is lowered while you speak. The ⚙️ window also has switches for this and for the sounds when a message starts and is sent.
 
