@@ -108,6 +108,10 @@ let alike = [
 for (name, pid) in [("배포", 1), ("배포 롤백", 2), ("이슈 12", 3), ("이슈 12번", 3), ("이슈 112", 4), ("로그인 화면", 5)] {
     check("finds " + name, pick(name, from: alike, current: nil)?.pid == pid)
 }
+check("one number", pick("issue 1000", from: [named(1, "issue #1,000 deployment")], current: nil)?.pid == 1)
+check("other number", pick("issue 1", from: [named(1, "issue #1,000 deployment")], current: nil) == nil)
+check("half by sound", pick("phonebox issue", from: [named(1, "폰박스")], current: nil) == nil)
+check("split word", pick("백 엔드", from: [named(1, "backend")], current: nil)?.pid == 1)
 // Another session is worse than none
 for name in ["이슈 13번", "모바일 로그인", "서버", "승인 필요한", "이슈"] {
     check("does not guess " + name, pick(name, from: alike, current: nil) == nil)

@@ -157,6 +157,7 @@ class Languages(unittest.TestCase):
             ("en", "hey claude##|Hey, Claude. run the tests over and out", "send|run the tests"),
             ("ja", "クロード##|クロード、テストして 以上", "send|テストして"),
             # A part of the message
+            ("ja", "クロード##|クロード コードを更新して以上", "send|Claude Codeを更新して"),
             ("ko", "클로드 클로드 설정 보여 줘 전송", "send|클로드 설정 보여 줘"),
             ("ko", "클로드##|클로드 코드 업데이트해 줘 전송", "send|클로드 코드 업데이트해 줘"),
             ("ko", "클로드##|클로드가 만든 파일 보여 줘 전송", "send|클로드가 만든 파일 보여 줘"),
@@ -210,10 +211,12 @@ class Languages(unittest.TestCase):
             ("클로드 백엔드 결제 세션 전송", "switch|백엔드 결제 버그"),
             ("클로드 로그인 세션 전송", "send|로그인 세션"),
             ("클로드 새 세션 전송", "send|새 세션"),
+            ("클로드 새로운 세션 전송", "send|새로운 세션"),
+            ("클로드 화면 정리 #12 세션으로 전송", "switch|화면 정리 #12"),
             ("클로드 백엔드 결제 세션 만료 시간 알려 줘 전송", "send|백엔드 결제 세션 만료 시간 알려 줘"),
         ):
             with self.subTest(said):
-                self.assertEqual(self.parse("ko", words, said, "화면 정리", "백엔드 결제 버그"), want)
+                self.assertEqual(self.parse("ko", words, said, "새로운 기능", "백엔드 결제 버그"), want)
 
     def test_a_pause_before_the_end_word(self):
         japanese = load("ja")["words"]

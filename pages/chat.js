@@ -305,17 +305,20 @@ function isWaiting(session) {
 
 function newTab() {
   var tab = element('div');
-  var close = element('button');
+  var choose = element('button', 'name');
+  var close = element('button', 'close');
   close.setAttribute('aria-label', '{{label_close}}');
-  tab.setAttribute('role', 'button');
-  tab.append(element('span'), element('b'), close);
+  choose.append(element('span'), element('b'));
+  tab.append(choose, close);
   return tab;
 }
 
 function updateTab(tab, session) {
   tab.className = 'tab' + (session.id === shownId ? ' on' : '');
-  tab.firstChild.className = dotClass(session);
-  tab.children[1].textContent = sessionName(session);
+  var choose = tab.firstChild;
+  choose.setAttribute('aria-pressed', session.id === shownId);
+  choose.firstChild.className = dotClass(session);
+  choose.lastChild.textContent = sessionName(session);
   tab.onclick = function () {
     closePanels();
     if (session.id !== shownId) tabChosenAt = Date.now();
@@ -351,12 +354,15 @@ function isHidden(session) {
   return processOf(session) in hiddenTabs;
 }
 
-// A hidden session gets its tab back when it starts to work or to wait, so that nothing is missed
+// A hidden session gets its tab back when it starts to work or to wait, so that nothing is missed. So does the
+// chosen one: PhoneBox may have left it out for a moment when the user switched to it by voice
 function updateSessions() {
   running.forEach(function (session) {
     if (!isHidden(session)) return;
-    if (activity(session) > hiddenTabs[processOf(session)]) delete hiddenTabs[processOf(session)];
-    else hiddenTabs[processOf(session)] = activity(session);
+    var before = hiddenTabs[processOf(session)];
+    var now = activity(session);
+    if ((now && now !== before) || session.id === pickedId) delete hiddenTabs[processOf(session)];
+    else hiddenTabs[processOf(session)] = now;
   });
   var open = running.filter(function (session) {
     return !endingTabs[processOf(session)];

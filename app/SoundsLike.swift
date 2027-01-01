@@ -17,6 +17,8 @@ func soundScore(_ spoken: String, in names: [String], similarity: (String) -> Do
         let best = named.map { bestSound(said[run], in: $0) }.max() ?? 0
         for index in run { credit[index] = max(credit[index], best * sameSound) }
     }
+    // One word must not make up for another: "phonebox issue" is not "폰박스". A single letter may be a particle
+    guard zip(said, credit).allSatisfy({ $0.count == 1 || $1 >= 0.5 }) else { return 0 }
     let length = said.reduce(0) { $0 + $1.count }
     guard length > 0 else { return 0 }
     return zip(said, credit).reduce(0) { $0 + Double($1.0.count) * $1.1 } / Double(length)

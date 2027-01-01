@@ -625,8 +625,8 @@ def install(lang, old_code, known, before, version):
     stop_sync()
 
     messages = lang["install"]
-    write_json(os.path.join(DEST, GRIDS), hidden)
     save_settings(settings, before, version, messages)
+    write_json(os.path.join(DEST, GRIDS), hidden)  # only now, because it must match the saved settings
     delete_former_scripts()  # after the settings, which may still have called them
     page_name = lang["names"]["voice"]
     if old_code is None:  # the first time

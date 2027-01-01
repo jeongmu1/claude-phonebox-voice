@@ -80,7 +80,13 @@ func nextWaiting(in open: [Session], after current: Int?) -> Session? {
 }
 
 private func numbers(_ text: String) -> Set<String> {
-    Set(text.split { !$0.isNumber }.map(String.init))
+    // "1,000" is one number
+    let ungrouped = text.replacingOccurrences(
+        of: "(?<=\\d),(?=\\d{3}(?!\\d))",
+        with: "",
+        options: .regularExpression
+    )
+    return Set(ungrouped.split { !$0.isNumber }.map(String.init))
 }
 
 /// The part of the pairs of letters that one of the names has too

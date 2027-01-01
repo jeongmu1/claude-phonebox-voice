@@ -14,7 +14,9 @@ func printMeaning(of speech: String, titles: [String]) {
     var now = Date()
     for part in speech.split(separator: "|") {
         let isLast = part.hasSuffix("#")
-        let guesses = part.prefix { $0 != "#" }.split(separator: "~").map(String.init)
+        // Only at the end, because a name may contain one: "issue #12"
+        let speech = part.hasSuffix("##") ? part.dropLast(2) : isLast ? part.dropLast() : part
+        let guesses = speech.split(separator: "~").map(String.init)
         heard.hear(guesses, at: now)
         if meaning(of: heard.all) != .nothing { heard.capturing = true }
         if isLast { heard.end(at: now) }

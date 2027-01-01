@@ -57,7 +57,19 @@ body {
   background: #d9775733;
   border-color: #d97757;
 }
-.tab button {
+.tab .name {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  gap: 7px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.tab .close {
   flex: none;
   align-self: stretch;
   width: 30px;
@@ -68,11 +80,11 @@ body {
   color: #fff;
   font: inherit;
 }
-.tab button::before {
+.tab .close::before {
   content: '✕';
 }
 /* Its place is kept, so that the tabs do not move under the finger when another one is chosen */
-.tab:not(.on) button {
+.tab:not(.on) .close {
   visibility: hidden;
 }
 .dot {
@@ -425,7 +437,7 @@ body:not(.listening) #bar #guide,
   #talk {
     height: 38px;
   }
-  .tab button {
+  .tab .close {
     width: 38px;
   }
   .panel button {

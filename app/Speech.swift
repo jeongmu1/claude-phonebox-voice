@@ -300,7 +300,8 @@ private func sameWake(_ first: String, _ second: String) -> Bool {
 /// The message may be about "Claude Code" when the wake word is "Claude"
 private func startsWithLongerPhrase(_ text: String, than wake: String) -> Bool {
     let text = text.trimmingCharacters(in: marks)
-    return vocabulary.contains { phrase in
+    // Also as the recognizer misspells it, because the corrections are made later
+    return (vocabulary + corrections.map { $0.key }).contains { phrase in
         plain(phrase).count > plain(wake).count && find("^" + pattern([phrase]), in: text) != nil
     }
 }

@@ -16,6 +16,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EMPTY = {"pages": [{"id": "home", "widgets": []}], "shortcuts": [{"id": "mute", "label": "Mute"}], "other": 1}
@@ -367,6 +368,16 @@ chmod +x "$output"
         for command in ([], ["--uninstall"]):
             self.install(*command)
             self.assertEqual(self.page("deck")["widgets"][0]["options"], {"ids": ["claude-listen"]})
+
+    def test_grid_is_restored_after_a_failed_update(self):
+        FakePhoneBox.settings["pages"].append({"id": "deck", "widgets": [{"id": "grid", "type": "shortcuts"}]})
+        self.install("--lang", "en")
+        FakePhoneBox.settings["shortcuts"].append({"id": "lock", "label": "lock"})
+        refuse = lambda handler: (handler.send_response(409), handler.end_headers())
+        with mock.patch.object(FakePhoneBox, "do_PUT", refuse):
+            self.assertNotEqual(self.run_installer().returncode, 0)
+        self.install("--uninstall")
+        self.assertFalse(self.page("deck")["widgets"][0].get("options"))
 
     def test_grid_without_other_shortcuts(self):
         """An empty choice would show all of them, so there is nothing to choose."""

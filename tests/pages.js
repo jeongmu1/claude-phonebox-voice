@@ -334,7 +334,7 @@ async function checkClosing(name, page) {
   const pressCross = async (index) => {
     get('tabs').children[index].click();
     await wait(600);
-    get('tabs').children[index].querySelector('button').click();
+    get('tabs').children[index].querySelector('.close').click();
   };
   const ended = () => page.calls.filter((call) => call[0] === 'claude-close').join();
   feedSessions(page, [1, 2, 3, 4]);
@@ -387,12 +387,18 @@ async function checkClosing(name, page) {
   check(name, names() === '234', 'does not hide it again');
   page.H.work({ sessions: [{ ...sampleSession(1), waitingFor: 'permission' }, ...[2, 3, 4].map(sampleSession)] });
   check(name, names() === '1234', 'keeps a busy session hidden when it waits: ' + names());
+  check(name, get('tabs').querySelector('.on .name').getAttribute('aria-pressed') === 'true', 'does not say which tab is chosen');
   // Hidden while it waits, the edge still tells
   await pressCross(0);
   get('close-hide').click();
   check(name, names() === '234' && page.document.body.classList.contains('waiting'), 'hides that one waits');
-  // After a new id it is still the same session
+  // It works again after the answer
+  page.H.work({ sessions: [{ ...sampleSession(1), status: 'busy' }, ...[2, 3, 4].map(sampleSession)] });
+  check(name, names() === '1234', 'keeps a session hidden when it goes on: ' + names());
   feedSessions(page, [1, 2, 3, 4]);
+  await pressCross(0);
+  get('close-hide').click();
+  // After a new id it is still the same session
   page.H.work({ sessions: [{ ...sampleSession(1), id: 'claude:new' }, ...[2, 3, 4].map(sampleSession)] });
   check(name, names() === '234', 'shows a hidden session with a new id: ' + names());
 
@@ -409,8 +415,16 @@ async function checkClosing(name, page) {
   // A double tap on another tab only chooses it
   feedSessions(page, [1, 2, 3, 4]);
   get('tabs').children[2].click();
-  get('tabs').children[2].querySelector('button').click();
+  get('tabs').children[2].querySelector('.close').click();
   check(name, closed(), 'asks after a double tap');
+
+  // PhoneBox leaves out a hidden session just when the user switches to it by voice
+  await pressCross(1);
+  get('close-hide').click();
+  feedSessions(page, [1, 3, 4]);
+  page.H.push({ items: { 'claude-voice': { at: 1900000, data: { pick: { id: 'claude:s2', at: 1900 } } } } });
+  feedSessions(page, [1, 2, 3, 4]);
+  check(name, names() === '1234' && shown() === '2', 'loses a switch by voice: ' + names() + ' ' + shown());
 
   // A switch by voice leaves the question behind
   await pressCross(1);
@@ -455,7 +469,7 @@ async function checkWaiting(name, page) {
   check(name, step.textContent.endsWith('+1'), 'does not count who waits: ' + step.textContent);
   page.document.querySelectorAll('.tab')[3].click();
   await wait(600);
-  page.document.querySelectorAll('.tab')[3].querySelector('button').click();
+  page.document.querySelectorAll('.tab')[3].querySelector('.close').click();
   page.document.getElementById('close-hide').click();
   page.document.querySelectorAll('.tab')[0].click();
   delete sessions[2].waitingFor;
