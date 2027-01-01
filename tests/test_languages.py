@@ -146,6 +146,27 @@ class Languages(unittest.TestCase):
         # A new word begins like the finished part
         check(["hey claude#", "add#", "address the bug over and out"], "send|add address the bug")
 
+    def test_repeated_wake_word(self):
+        """Said again after a pause, it is not a part of the message. ## marks the pause."""
+        for code, said, want in (
+            ("ko", "클로드##|클로드 테스트 돌려 줘", "capture|테스트 돌려 줘"),
+            ("ko", "클로드##|클로드 테스트 돌려 줘 전송", "send|테스트 돌려 줘"),
+            ("ko", "클로드.##|클로드야, 테스트 돌려 줘 전송", "send|테스트 돌려 줘"),
+            ("ko", "클로드##|클로드##|클로드 테스트 돌려 줘 전송", "send|테스트 돌려 줘"),
+            ("ko", "클로드##|클로드 그만", "stop"),
+            ("en", "hey claude##|Hey, Claude. run the tests over and out", "send|run the tests"),
+            ("ja", "クロード##|クロード、テストして 以上", "send|テストして"),
+            # A part of the message
+            ("ko", "클로드 클로드 설정 보여 줘 전송", "send|클로드 설정 보여 줘"),
+            ("ko", "클로드##|클로드 코드 업데이트해 줘 전송", "send|클로드 코드 업데이트해 줘"),
+            ("ko", "클로드##|클로드가 만든 파일 보여 줘 전송", "send|클로드가 만든 파일 보여 줘"),
+            ("ko", "클로드##|클라우드 설정 보여 줘 전송", "send|클라우드 설정 보여 줘"),
+            ("ko", "클로드 이건##|클로드 설정이야 전송", "send|이건 클로드 설정이야"),
+            ("ja", "Claude##|claude.mdを見せて 以上", "send|claude.mdを見せて"),
+        ):
+            with self.subTest(said):
+                self.assertEqual(self.parse(code, load(code)["words"], said), want)
+
     def test_wake_word_in_other_guesses(self):
         """~ separates the guesses of one result, best first."""
         words = load("ko")["words"]
