@@ -11,7 +11,7 @@ var statusLine = document.getElementById('step');
 var IS_VOICE_PAGE = '{{voice}}' === 'true';
 
 // Times in milliseconds
-var READING_TIME = 30000; // how long older messages stay in place after the last touch
+var READING_TIME = 300000; // how long older messages stay in place after the last touch
 var SYNC_SILENCE = 45000; // start the sync script after this long without a sign of life
 var FIRST_SYNC_WAIT = 5000; // the same, right after the page opens
 var SYNC_RETRY = 60000; // shortest time between two starts

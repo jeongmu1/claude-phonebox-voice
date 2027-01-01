@@ -377,8 +377,17 @@ async function checkFollowing(name, page) {
   moveUp(200);
   feed(page, 'listen', '', MESSAGES + 3);
   check(name, distance() > 150, 'does not stay while the user reads: ' + distance());
-  await wait(32000);
+  // A long answer takes minutes to read. Move the clock of the page instead of waiting
+  const realNow = page.Date.now;
+  const later = async (minutes) => {
+    page.Date.now = () => realNow() + minutes * 60000;
+    await wait(1100);
+  };
+  await later(4);
+  check(name, distance() > 150, 'jumps to the end while the user reads: ' + distance());
+  await later(6);
   check(name, distance() < 4, 'does not follow again after reading: ' + distance());
+  page.Date.now = realNow;
 }
 
 // The voice page may only choose the speech target while it is visible.
