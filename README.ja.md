@@ -47,7 +47,7 @@ PhoneBoxを起動した状態で、ターミナルに貼り付けます。
 curl -fsSL https://raw.githubusercontent.com/jeongmu1/claude-phonebox-voice/main/setup.sh | bash
 ```
 
-最新リリースをダウンロードしてMac上で音声アプリをビルドします。ファイルはすべてPhoneBoxの`scripts`フォルダに入ります。先に[setup.sh](setup.sh)を読んで確認することもできます。
+最新リリースをダウンロードしてMac上で音声アプリをビルドします。ファイルはすべてPhoneBoxの`scripts`フォルダに入ります。PhoneBoxの設定は先にバックアップし、ページ2つとそれが使うショートカットを追加して、既存の[ショートカット一覧](docs/guide.ja.md#ショートカット)には表示されないようにします。先に[setup.sh](setup.sh)を読んで確認することもできます。
 
 Claude Codeに任せることもできます。
 

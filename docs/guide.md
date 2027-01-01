@@ -76,7 +76,7 @@ The installer asks for your language the first time and keeps it afterward. To c
 
 ## Shortcuts
 
-The pages run their actions as PhoneBox shortcuts. The installer hides these from every shortcut grid that shows all shortcuts, by choosing your other ones in it. Do not delete them, or the buttons on the pages stop working. A shortcut you add later does not appear in such a grid by itself: choose it in the settings of the grid. A grid in which you chose the shortcuts yourself is not changed.
+The pages run their actions as PhoneBox shortcuts. The installer hides these from every shortcut grid that shows all shortcuts, by choosing your other ones in it. Do not delete them, or the buttons on the pages stop working. A shortcut you add later appears in such a grid after the next update, or when you choose it in the settings of the grid. Uninstalling shows all shortcuts there again. A grid in which you chose the shortcuts yourself is not changed.
 
 ## Add a language
 
