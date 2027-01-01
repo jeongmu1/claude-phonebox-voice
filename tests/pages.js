@@ -331,14 +331,15 @@ async function checkClosing(name, page) {
   const get = (id) => page.document.getElementById(id);
   const names = () => [...page.document.querySelectorAll('.tab')].map((tab) => tab.textContent.slice(-1)).join('');
   const shown = () => page.document.querySelector('.tab.on').textContent.slice(-1);
-  const pressCross = (index) => {
+  const pressCross = async (index) => {
     get('tabs').children[index].click();
+    await wait(600);
     get('tabs').children[index].querySelector('button').click();
   };
   const ended = () => page.calls.filter((call) => call[0] === 'claude-close').join();
   feedSessions(page, [1, 2, 3, 4]);
 
-  pressCross(1);
+  await pressCross(1);
   check(name, get('close-ask').offsetHeight > 0 && get('close-ask').textContent.includes('title 2'), 'does not ask');
   checkClipping(name + ' closing', page);
   for (const id of ['close-end', 'close-hide', 'close-keep']) {
@@ -348,11 +349,11 @@ async function checkClosing(name, page) {
   get('close-keep').click();
   check(name, closed() && names() === '1234' && !ended(), 'closes after Cancel');
 
-  pressCross(1);
+  await pressCross(1);
   get('close-hide').click();
   check(name, closed() && names() === '134' && shown() === '3', 'hides wrongly: ' + names() + shown());
   check(name, get('hidden').textContent === '+1' && !ended(), 'does not count the hidden tab');
-  pressCross(2);
+  await pressCross(2);
   get('close-hide').click();
   check(name, names() === '13' && shown() === '3', 'hides the last one wrongly: ' + names() + shown());
   const choices = () => [...get('choices').children];
@@ -367,7 +368,7 @@ async function checkClosing(name, page) {
   check(name, names() === '1234' && !get('hidden').offsetWidth, 'does not bring the last one back');
 
   // A busy session stays hidden until it starts to work again
-  pressCross(0);
+  await pressCross(0);
   get('close-hide').click();
   feedSessions(page, [1, 2, 3, 4]);
   check(name, names() === '234', 'shows a busy session again at once: ' + names());
@@ -379,12 +380,50 @@ async function checkClosing(name, page) {
   page.H.work({ sessions });
   check(name, names() === '1234', 'keeps a waiting session hidden: ' + names());
 
+  // The other way: it waits while it works, without a break
   feedSessions(page, [1, 2, 3, 4]);
-  pressCross(3);
+  await pressCross(0);
+  get('close-hide').click();
+  check(name, names() === '234', 'does not hide it again');
+  page.H.work({ sessions: [{ ...sampleSession(1), waitingFor: 'permission' }, ...[2, 3, 4].map(sampleSession)] });
+  check(name, names() === '1234', 'keeps a busy session hidden when it waits: ' + names());
+  // Hidden while it waits, the edge still tells
+  await pressCross(0);
+  get('close-hide').click();
+  check(name, names() === '234' && page.document.body.classList.contains('waiting'), 'hides that one waits');
+  // After a new id it is still the same session
+  feedSessions(page, [1, 2, 3, 4]);
+  page.H.work({ sessions: [{ ...sampleSession(1), id: 'claude:new' }, ...[2, 3, 4].map(sampleSession)] });
+  check(name, names() === '234', 'shows a hidden session with a new id: ' + names());
+
+  for (const index of [0, 0, 0]) {
+    await pressCross(index);
+    get('close-hide').click();
+  }
+  check(name, get('hidden').textContent === '+4' && get('log').textContent.includes('+'), 'says nothing is running');
+  while (!get('hidden').hidden) {
+    get('hidden').click();
+    choices()[0].click();
+  }
+
+  // A double tap on another tab only chooses it
+  feedSessions(page, [1, 2, 3, 4]);
+  get('tabs').children[2].click();
+  get('tabs').children[2].querySelector('button').click();
+  check(name, closed(), 'asks after a double tap');
+
+  // A switch by voice leaves the question behind
+  await pressCross(1);
+  const push = (at) => page.H.push({ items: { 'claude-voice': { at: at * 1000, data: { pick: { id: 'claude:s4', at } } } } });
+  push(2000);
+  check(name, closed() && shown() === '4', 'still asks after a switch by voice: ' + shown());
+  feed(page);
+
+  await pressCross(3);
   feedSessions(page, [1, 2, 3]);
   check(name, closed(), 'still asks about a session that is gone');
 
-  pressCross(1);
+  await pressCross(1);
   get('close-end').click();
   check(name, ended() === 'claude-close,102' && names() === '13', 'does not end the session: ' + ended());
   feedSessions(page, [1, 2, 3, 4]);
@@ -634,10 +673,10 @@ async function checkPage(language, kind, html) {
     await checkWaiting(name, page);
     await checkTouch(name, page);
     await checkManyTabs(name, page);
-    await checkClosing(name, page);
     await checkMissingSession(name, page);
     await checkSyncStart(name, page);
     await checkFollowing(name, page);
+    await checkClosing(name, page); // last, because it takes longer than the sync script may be silent
   }
   for (const error of page.errors) problems.push(name + ' error: ' + error);
   frame.remove();

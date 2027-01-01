@@ -23,6 +23,7 @@ var PICK_MAX_AGE = 60000; // ignore older session switches made by voice
 var MISSING_TIME = 10000; // PhoneBox may leave out a session for a moment, so wait before showing another
 
 var END_TIME = 15000; // show a session again if it is still running this long after the user ended it
+var DOUBLE_TAP = 500; // a second tap this soon after choosing a tab is not meant for its cross
 var TAB_PEEK = 24; // pixels of the neighboring tab to show, so that it is clear that there are more
 
 // Scrolling by touch. Speeds are in pixels per millisecond
@@ -36,7 +37,10 @@ var GLIDE_MIN_SPEED = 0.03;
 // Sessions and their chats
 var running = []; // all sessions PhoneBox knows
 var sessions = []; // the ones that have a tab
-var hiddenTabs = {}; // session id -> whether it was working or waiting when last seen
+// By process, because the id of a session can change
+var hiddenTabs = {}; // process -> what the session did when last seen, see activity()
+var endingTabs = {}; // process -> true while a session the user ended may still be listed
+var tabChosenAt = 0;
 var closingSession = null; // session the user is asked about
 var chats = {}; // chat by session id, without the "claude:" part
 var pickedId = null; // session chosen by a tap or by voice
@@ -312,14 +316,14 @@ function updateTab(tab, session) {
   tab.firstChild.className = dotClass(session);
   tab.children[1].textContent = sessionName(session);
   tab.onclick = function () {
-    closeQuestion();
-    showHidden(false);
+    closePanels();
+    if (session.id !== shownId) tabChosenAt = Date.now();
     pickSession(session.id, session.pid);
     draw();
   };
   tab.lastChild.onclick = function (event) {
     event.stopPropagation(); // not a tap on the tab
-    askToClose(session);
+    if (Date.now() - tabChosenAt >= DOUBLE_TAP) askToClose(session);
   };
 }
 
@@ -333,28 +337,41 @@ function sessionName(session) {
 
 // ---- Closing and hiding sessions ----
 
-function isActive(session) {
-  return isWaiting(session) || session.status === 'busy';
+function processOf(session) {
+  return session.pid || session.id;
+}
+
+// The more the user should know about it, the higher
+function activity(session) {
+  return isWaiting(session) ? 2 : session.status === 'busy' ? 1 : 0;
+}
+
+function isHidden(session) {
+  return processOf(session) in hiddenTabs;
 }
 
 // A hidden session gets its tab back when it starts to work or to wait, so that nothing is missed
 function updateSessions() {
   running.forEach(function (session) {
-    if (!(session.id in hiddenTabs)) return;
-    if (isActive(session) && !hiddenTabs[session.id]) delete hiddenTabs[session.id];
-    else hiddenTabs[session.id] = isActive(session);
+    if (!isHidden(session)) return;
+    if (activity(session) > hiddenTabs[processOf(session)]) delete hiddenTabs[processOf(session)];
+    else hiddenTabs[processOf(session)] = activity(session);
   });
-  sessions = running.filter(function (session) {
-    return !(session.id in hiddenTabs);
+  var open = running.filter(function (session) {
+    return !endingTabs[processOf(session)];
   });
-  var hidden = running.filter(function (session) {
-    return session.id in hiddenTabs;
+  var hidden = open.filter(isHidden);
+  sessions = open.filter(function (session) {
+    return !isHidden(session);
   });
   hiddenButton.hidden = !hidden.length;
   hiddenButton.textContent = '+' + hidden.length;
   replaceContent(document.getElementById('choices'), hidden.map(hiddenChoice));
   if (!hidden.length) showHidden(false);
-  if (closingSession && !findSession(closingSession.id)) closeQuestion();
+  var isListed = closingSession && sessions.some(function (session) {
+    return processOf(session) === processOf(closingSession);
+  });
+  if (!isListed) closeQuestion();
 }
 
 function hiddenChoice(session) {
@@ -362,7 +379,7 @@ function hiddenChoice(session) {
   choice.append(element('span', dotClass(session)), element('b', '', sessionName(session)));
   choice.onclick = function () {
     showHidden(false);
-    showTab(session.id);
+    showTab(session);
     pickSession(session.id, session.pid);
     draw();
   };
@@ -374,17 +391,18 @@ function showHidden(isOpen) {
   hiddenButton.setAttribute('aria-expanded', isOpen);
 }
 
-function showTab(id) {
-  delete hiddenTabs[id];
+function showTab(session) {
+  delete hiddenTabs[processOf(session)];
   updateSessions();
 }
 
 // Show the next tab instead, or the one before if it was the last
-function hideTab(session) {
-  var index = sessions.indexOf(findSession(session.id));
+function leaveTab(session) {
+  var index = sessions.findIndex(function (other) {
+    return processOf(other) === processOf(session);
+  });
   var next = sessions[index + 1] || sessions[index - 1];
-  hiddenTabs[session.id] = isActive(session);
-  if (session.id === shownId) {
+  if (index >= 0 && sessions[index].id === shownId) {
     shownId = null;
     pickSession(next ? next.id : null, next ? next.pid : null);
   }
@@ -407,19 +425,30 @@ function closeQuestion() {
   closing.hidden = true;
 }
 
+function closePanels() {
+  closeQuestion();
+  showHidden(false);
+}
+
+log.addEventListener('click', closePanels);
+
 document.getElementById('close-keep').onclick = closeQuestion;
 document.getElementById('close-hide').onclick = function () {
   var session = closingSession;
   closeQuestion();
-  hideTab(session);
+  var now = findSession(session.id) || session; // it may have changed since the question
+  hiddenTabs[processOf(now)] = activity(now);
+  leaveTab(now);
 };
 document.getElementById('close-end').onclick = function () {
   var session = closingSession;
   closeQuestion();
   phonebox.run('claude-close', session.pid);
-  hideTab(session);
+  endingTabs[processOf(session)] = true;
+  leaveTab(session);
   setTimeout(function () {
-    showTab(session.id);
+    delete endingTabs[processOf(session)];
+    updateSessions();
     draw();
   }, END_TIME);
 };
@@ -430,7 +459,7 @@ hiddenButton.onclick = function () {
 
 // The edge of the card is red while any session waits, also one that is not shown
 function drawStatus() {
-  document.body.classList.toggle('waiting', sessions.some(isWaiting));
+  document.body.classList.toggle('waiting', running.some(isWaiting));
   var session = findSession(shownId);
   var text = '';
   if (session && isWaiting(session)) text = '{{waiting}}';
@@ -442,7 +471,7 @@ function drawLog(sessionChanged) {
   var chat = shownId && chats[shownId.split(':')[1]];
   var items = (chat && chat.items) || [];
   var queue = (chat && chat.queue) || [];
-  var key = JSON.stringify([shownId, !!chat, items, queue]);
+  var key = JSON.stringify([shownId, !!chat, items, queue, !shownId && running.some(isHidden)]);
   if (key === drawnLog) return;
   // Do not redraw while the log moves by touch, or the element under the finger disappears
   if (!sessionChanged && (drag || glide)) return;
@@ -483,7 +512,7 @@ function topMessage() {
 
 function emptyNote(chat) {
   var text = '{{loading}}';
-  if (!shownId) text = '{{no_session}}';
+  if (!shownId) text = running.some(isHidden) ? '{{all_hidden}}' : '{{no_session}}';
   else if (chat) text = '{{no_chat}}';
   return element('div', 'empty', text);
 }
@@ -678,7 +707,11 @@ function readVoicePick(entry) {
   // pick.at is in seconds
   var now = entry.at || Date.now();
   if (now - pick.at * 1000 >= PICK_MAX_AGE) return;
-  showTab(pick.id);
+  closePanels(); // they belong to the session before
+  var session = running.find(function (other) {
+    return other.id === pick.id;
+  });
+  if (session) showTab(session);
   pickSession(pick.id, null);
 }
 

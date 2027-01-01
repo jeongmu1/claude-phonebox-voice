@@ -157,6 +157,7 @@
     "waiting": "● En attente de votre accord ou réponse",
     "working": "✻ En cours…",
     "no_session": "Aucune session Claude en cours",
+    "all_hidden": "Tous les onglets sont masqués. Touchez + en haut pour en rétablir un",
     "no_chat": "Aucun message",
     "loading": "Chargement des messages…",
     "running": "Exécution…",

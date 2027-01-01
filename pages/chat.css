@@ -71,8 +71,9 @@ body {
 .tab button::before {
   content: '✕';
 }
+/* Its place is kept, so that the tabs do not move under the finger when another one is chosen */
 .tab:not(.on) button {
-  display: none;
+  visibility: hidden;
 }
 .dot {
   width: 8px;
@@ -179,9 +180,7 @@ body {
 .panel p {
   flex: 1 0 100%;
   margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   color: #fff;
 }
 .panel button {
@@ -403,6 +402,23 @@ body:not(.listening) #bar #guide,
 }
 #bar #guide span:not(:nth-child(8))::after {
   content: ' ·';
+}
+
+/* With enough space, everything above the chat is as big as a finger */
+@media (min-height: 400px) {
+  .tab,
+  #hidden,
+  #speak,
+  #stop,
+  #talk {
+    height: 38px;
+  }
+  .tab button {
+    width: 38px;
+  }
+  .panel button {
+    min-height: 42px;
+  }
 }
 
 /* In a low card the chat needs the space of the guide */

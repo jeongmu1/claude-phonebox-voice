@@ -150,6 +150,7 @@
     "waiting": "● Waiting for your approval or answer",
     "working": "✻ Working…",
     "no_session": "No Claude sessions running",
+    "all_hidden": "All tabs are hidden. Tap + above to bring one back",
     "no_chat": "No messages yet",
     "loading": "Loading messages…",
     "running": "Running…",

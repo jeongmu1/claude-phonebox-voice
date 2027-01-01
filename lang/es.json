@@ -157,6 +157,7 @@
     "waiting": "● Esperando tu aprobación o respuesta",
     "working": "✻ Trabajando…",
     "no_session": "No hay sesiones de Claude abiertas",
+    "all_hidden": "Todas las pestañas están ocultas. Toca + arriba para recuperar una",
     "no_chat": "Aún no hay mensajes",
     "loading": "Cargando mensajes…",
     "running": "Ejecutando…",

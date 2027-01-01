@@ -159,6 +159,7 @@
     "waiting": "● 等待你批准或回答",
     "working": "✻ 处理中…",
     "no_session": "没有正在运行的 Claude 会话",
+    "all_hidden": "所有标签都已隐藏。点按上方的 + 恢复",
     "no_chat": "还没有消息",
     "loading": "正在加载消息…",
     "running": "运行中…",
