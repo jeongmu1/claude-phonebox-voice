@@ -21,6 +21,11 @@ func script(_ name: String) -> URL {
     base.appendingPathComponent("scripts/" + name)
 }
 
+/// Tells the sync script to stop the answer it reads aloud, and to drop one that is waiting
+func stopReadingAloud() {
+    try? Data().write(to: script(".claude-voice-stop"))
+}
+
 private func argument(_ index: Int) -> URL {
     URL(fileURLWithPath: CommandLine.arguments[index])
 }

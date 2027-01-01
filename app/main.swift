@@ -22,6 +22,8 @@ func printMeaning(of speech: String, titles: [String]) {
         print("none")
     case .canceling:
         print("cancel")
+    case .stoppingReading:
+        print("stop")
     case .dictating(let body):
         print("capture|" + body)
     case .ending(let body), .finished(let body):

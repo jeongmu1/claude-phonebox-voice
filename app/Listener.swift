@@ -149,6 +149,9 @@ final class Listener: NSObject, NSApplicationDelegate {
         case .canceling(let body):
             phone.show(.capture, body)
             actAfterSilence()
+        case .stoppingReading:
+            phone.show(.capture, "")
+            actAfterSilence()
         case .dictating(let body):
             phone.show(.capture, body)
         case .ending(let body):
@@ -187,6 +190,9 @@ final class Listener: NSObject, NSApplicationDelegate {
             // "8080 以上" means "8080 or more"
             switch meaning(of: self.said.all) {
             case .canceling:
+                self.discard()
+            case .stoppingReading:
+                stopReadingAloud()
                 self.discard()
             case .ending(let body):
                 self.sendOrDrop(body)

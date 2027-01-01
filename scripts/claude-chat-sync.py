@@ -19,7 +19,7 @@ import urllib.request
 BASE = os.path.expanduser("~/Library/Application Support/PhoneBox")
 SCRIPTS = os.path.join(BASE, "scripts")
 VOICE_ON = os.path.join(SCRIPTS, ".claude-voice-on")  # answers are read aloud while this file exists
-STOPPED = os.path.join(SCRIPTS, ".claude-voice-stop")  # the user stopped the current answer
+STOPPED = os.path.join(SCRIPTS, ".claude-voice-stop")  # written by the page and the voice app to stop the answer
 
 # How much of each session the phone gets
 MAX_SESSIONS = 5
@@ -440,6 +440,13 @@ def main_words():
     return {"wake": first("wake"), "end": first("send_after_pause"), "cancel": first("cancel")}
 
 
+def wait_for_stop(seconds):
+    """Sleep, but only until the user stops the answer, so that it ends right away."""
+    end = time.monotonic() + seconds
+    while time.monotonic() < end and not os.path.exists(STOPPED):
+        time.sleep(0.1)
+
+
 class ChatSync:
     """Keeps the phone up to date with the running sessions until the phone or PhoneBox is gone."""
 
@@ -466,9 +473,14 @@ class ChatSync:
                 pass  # PhoneBox may be restarting: try again until PHONEBOX_GONE
             if now - self.phonebox_seen_at > PHONEBOX_GONE or now - self.phone_seen_at > PHONE_GONE:
                 return
-            time.sleep(1)
+            wait_for_stop(1)
 
     def update(self, now):
+        # First, because wait_for_stop does not wait while the file exists, also if PhoneBox does not answer
+        if os.path.exists(STOPPED):
+            os.remove(STOPPED)
+            self.reader.forget()
+            stop_speech(TEXT["stopped"])
         session_ids = claude_sessions()
         for session_id in session_ids:
             try:
@@ -478,9 +490,6 @@ class ChatSync:
                 continue  # one broken session must not stop the others
         session_ids = [session_id for session_id in session_ids if session_id in self.logs]
 
-        if os.path.exists(STOPPED):
-            os.remove(STOPPED)
-            self.reader.forget()
         voice_on = os.path.exists(VOICE_ON)
         self.reader.collect(self.logs, session_ids, voice_on)
         self.reader.update(self.logs, voice_on, now)
@@ -543,9 +552,11 @@ def toggle_voice():
 
 
 def stop_answer():
-    """Stop the current answer and keep reading aloud on. The running copy notices the file."""
+    """Stop the current answer and keep reading aloud on.
+
+    The running copy does it, because a stop sent from here could arrive after it has started the next answer.
+    """
     open(STOPPED, "w").close()
-    stop_speech(TEXT["stopped"])
 
 
 def lock_single_copy():
