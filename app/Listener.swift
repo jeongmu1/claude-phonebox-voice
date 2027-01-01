@@ -40,7 +40,7 @@ final class Listener: NSObject, NSApplicationDelegate {
         phone.canSendAgain = { self.unsent.text() != nil }
         recognizer.onMicrophoneReady = { self.startListening() }
         recognizer.onFailure = { problem in self.fail(problem) }
-        recognizer.onText = { text, ended in self.hear(text, ended: ended) }
+        recognizer.onText = { guesses, ended in self.hear(guesses, ended: ended) }
         recognizer.onInterruption = { error in self.keepWords(interruptedBy: error) }
         sender.onDone = { message, outcome in self.finishSending(message, outcome) }
     }
@@ -117,10 +117,10 @@ final class Listener: NSObject, NSApplicationDelegate {
         recognizer.listen()
     }
 
-    private func hear(_ text: String, ended: Bool) {
-        if !text.isEmpty {
+    private func hear(_ guesses: [String], ended: Bool) {
+        if guesses.first?.isEmpty == false {
             let before = said.all
-            said.hear(text)
+            said.hear(guesses)
             lastHeard = Date()
             if !same(said.all, before) { changes += 1 }
         }

@@ -138,6 +138,22 @@ class Languages(unittest.TestCase):
         # A new word begins like the finished part
         check(["hey claude#", "add#", "address the bug over and out"], "send|add address the bug")
 
+    def test_wake_word_in_other_guesses(self):
+        """~ separates the guesses of one result, best first."""
+        words = load("ko")["words"]
+        for said, want in (
+            # The last result before a pause loses the wake word
+            ("클로드|플로~클로드#|테스트 돌려 줘 전송", "send|테스트 돌려 줘"),
+            ("클로드 안녕|글로드 안녕 전송~클로드 안녕 전송", "send|안녕"),
+            # Ordinary speech
+            ("플로 차트~플로우 차트 전송", "none"),
+            ("어제 플로 봤어~어제 클로드 봤어 전송", "none"),
+            # Later parts of a message keep the best guess
+            ("클로드 이건#|플로 차트 전송~클로드 차트 전송", "send|이건 플로 차트"),
+        ):
+            with self.subTest(said):
+                self.assertEqual(self.parse("ko", words, said), want)
+
     def test_titles_of_open_sessions(self):
         for code, said, title in (
             ("es", "Oye Claude ve a la sesión API para leer logs cambio y fuera", "API para leer logs"),

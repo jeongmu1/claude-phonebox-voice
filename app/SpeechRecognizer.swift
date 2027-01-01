@@ -9,8 +9,9 @@ final class SpeechRecognizer {
     var onMicrophoneReady: () -> Void = {}
     /// Listening is not possible. The text says why
     var onFailure: (String) -> Void = { _ in }
-    /// Everything heard since the last start or pause, and whether this is the last result before a pause
-    var onText: (_ text: String, _ ended: Bool) -> Void = { _, _ in }
+    /// Everything heard since the last start or pause as a few guesses, best first,
+    /// and whether this is the last result before a pause
+    var onText: (_ guesses: [String], _ ended: Bool) -> Void = { _, _ in }
     /// Recognition stopped and starts again by itself. The error is nil if it simply finished
     var onInterruption: (Error?) -> Void = { _ in }
 
@@ -20,6 +21,7 @@ final class SpeechRecognizer {
 
     private let microphoneRetryDelay = 0.5
     private let restartDelay = 0.2
+    private let maxGuesses = 4  // later ones are too unlikely
 
     private let expected: ExpectedWords
     private let feed = AudioFeed()
@@ -106,7 +108,7 @@ final class SpeechRecognizer {
         if let result {
             // Metadata comes with the last result before a pause
             let ended = result.isFinal || result.speechRecognitionMetadata != nil
-            onText(result.bestTranscription.formattedString, ended)
+            onText(result.transcriptions.prefix(maxGuesses).map { $0.formattedString }, ended)
         }
         // onText may have started a new request already
         guard mine == generation else { return }

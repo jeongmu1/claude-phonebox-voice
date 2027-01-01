@@ -13,6 +13,7 @@ let finishWords = list("send_now")
 let cancelWords = list("cancel")
 
 let wake = pattern(wakeWords) + (lang["wake_suffix"] as? String ?? "")
+private let wakeAtStart = "^[\\s\(punctuation)]*" + wake
 let finish = pattern(finishWords)
 let cancel = pattern(cancelWords) + atEnd
 let last = lastPattern()
@@ -123,6 +124,16 @@ struct Dictation {
             committed = ""
         }
         current = ""
+    }
+
+    /// Takes the recognizer's guesses for the same speech, best first. The best one may have lost the wake word:
+    /// "클로드" can become "플로" in the last result. So until the wake word was said, look for it in the others too
+    mutating func hear(_ guesses: [String], at now: Date = Date()) {
+        guard let best = guesses.first else { return }
+        let isWaiting = find(wake, in: committed) == nil && find(wake, in: best) == nil
+        // Only at the beginning, because a guess further on is more likely to be wrong
+        let woken = isWaiting ? guesses.first { find(wakeAtStart, in: $0) != nil } : nil
+        hear(woken ?? best, at: now)
     }
 
     /// Takes a partial result, which usually repeats the current part with more words
