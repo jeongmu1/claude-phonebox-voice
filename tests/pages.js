@@ -446,6 +446,23 @@ async function checkWaiting(name, page) {
   check(name, isMarked(), 'does not mark the card while another session waits');
   check(name, edge().pointerEvents === 'none', 'the mark catches taps');
   checkClipping(name + ' waiting', page);
+  // The line at the bottom names it and leads to it, also if its tab is hidden
+  const step = page.document.getElementById('step');
+  const shown = () => page.document.querySelector('.tab.on').textContent.slice(-1);
+  check(name, !step.disabled && step.textContent.includes('4'), 'does not say who waits: ' + step.textContent);
+  sessions[2].waitingFor = 'permission';
+  page.H.work({ sessions });
+  check(name, step.textContent.endsWith('+1'), 'does not count who waits: ' + step.textContent);
+  page.document.querySelectorAll('.tab')[3].click();
+  await wait(600);
+  page.document.querySelectorAll('.tab')[3].querySelector('button').click();
+  page.document.getElementById('close-hide').click();
+  page.document.querySelectorAll('.tab')[0].click();
+  delete sessions[2].waitingFor;
+  page.H.work({ sessions });
+  step.click();
+  check(name, shown() === '4' && step.disabled, 'does not go to who waits: ' + shown());
+  page.document.querySelectorAll('.tab')[0].click();
   feedSessions(page, [1, 2, 3, 4]);
   check(name, !isMarked(), 'keeps the mark after the answer');
 }

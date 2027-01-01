@@ -155,6 +155,7 @@
   "page": {
     "latest": "↓ Recentes",
     "waiting": "● Aguardando sua aprovação ou resposta",
+    "waiting_other": "● “{0}” está esperando ›",
     "working": "✻ Trabalhando…",
     "no_session": "Nenhuma sessão do Claude aberta",
     "all_hidden": "Todas as abas estão ocultas. Toque em + acima para trazer uma de volta",

@@ -148,6 +148,7 @@
   "page": {
     "latest": "↓ 最新",
     "waiting": "● 承認・回答待ち",
+    "waiting_other": "● 「{0}」が待っています ›",
     "working": "✻ 作業中…",
     "no_session": "実行中のClaudeセッションなし",
     "all_hidden": "タブはすべて隠れています。上の + ボタンで戻せます",
