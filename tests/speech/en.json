@@ -18,9 +18,9 @@
   ["Hey Claude add a cancel message button", "capture|add a cancel message button"],
   ["Hey Claude never mind cancel message over and out", "cancel"],
   ["Hey Claude delete the logs, cancel message. Hey Claude, list files, over and out", "send|list files"],
-  ["hey Claude stop", "cancel"],
-  ["hey Claude stop reading.", "cancel"],
-  ["hey Claude be quiet", "cancel"],
+  ["hey Claude stop", "stop"],
+  ["hey Claude stop reading.", "stop"],
+  ["hey Claude be quiet", "stop"],
   ["hey Claude stop over and out", "send|stop"],
   ["Hey Claude stop the server", "capture|stop the server"],
   ["stop", "none"]

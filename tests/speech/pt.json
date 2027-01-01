@@ -22,8 +22,8 @@
   ["Ei Claude troca a sessão por um token câmbio desligo", "send|troca a sessão por um token"],
   ["Ei Claude muda para a sessão expirar em uma hora câmbio desligo", "send|muda para a sessão expirar em uma hora"],
   ["Ei Claude muda para a próxima versão câmbio desligo", "send|muda para a próxima versão"],
-  ["ei Claude pare", "cancel"],
-  ["ei Claude silêncio.", "cancel"],
-  ["ei Claude pare de ler", "cancel"],
+  ["ei Claude pare", "stop"],
+  ["ei Claude silêncio.", "stop"],
+  ["ei Claude pare de ler", "stop"],
   ["ei Claude pare câmbio desligo", "send|pare"]
 ]

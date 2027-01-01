@@ -384,12 +384,24 @@ class Loop(SyncTest):
         self.calls = []
         with mock.patch.object(self.sync.sys, "argv", ["claude-chat-sync.py", "--stop"]):
             self.sync.main()
-        self.assertEqual(self.spoken(), [STOP])
+        self.assertEqual(self.calls, [])  # left to the running copy
         self.assertEqual(self.phone_shows_speaking(1002), [False])
+        self.assertEqual(self.spoken(), [STOP])
         self.assertFalse(os.path.exists(self.sync.STOPPED))
 
         self.write_log(user("second", "2"), claude(text("next answer")), TURN_FINISHED)
         self.assertEqual(self.spoken_at(1003), ["next answer"])
+
+    def test_stop_drops_a_waiting_answer(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.calls_at(1000)
+        self.voice_state = "capture"  # the answer is finished while the user says "stop"
+        self.write_log(user("first", "1"), claude(text("answer")), TURN_FINISHED)
+        self.assertEqual(self.spoken_at(1001), [])
+        open(self.sync.STOPPED, "w").close()
+        self.voice_state = "listen"
+        self.assertEqual(self.spoken_at(1002), [STOP])
+        self.assertEqual(self.spoken_at(1003), [])
 
     def test_tells_the_phone_when_an_answer_starts_and_ends(self):
         open(self.sync.VOICE_ON, "w").close()

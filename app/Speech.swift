@@ -238,6 +238,8 @@ enum Meaning: Equatable {
     case nothing
     /// The cancel word was said: discard if silence follows
     case canceling(String)
+    /// Only a word such as "stop" was said: stop reading aloud if silence follows
+    case stoppingReading
     case dictating(String)
     /// The end word was said: send if silence follows
     case ending(String)
@@ -254,7 +256,7 @@ func meaning(of all: String) -> Meaning {
     }
     let body = rest.trimmingCharacters(in: marks)
     if find(stopReading, in: body) != nil {
-        return .canceling("")
+        return .stoppingReading
     }
     // Before the end words, because the cancel word may end with one of them
     if isCanceled(body) {
@@ -279,7 +281,7 @@ private func message<Text: StringProtocol>(_ text: Text) -> String {
 /// nil if the user has canceled it
 func messageToSend(_ meaning: Meaning) -> String? {
     switch meaning {
-    case .nothing, .canceling:
+    case .nothing, .canceling, .stoppingReading:
         return nil
     case .dictating(let body), .ending(let body), .finished(let body):
         return body
