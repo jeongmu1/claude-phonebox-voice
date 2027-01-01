@@ -4,6 +4,7 @@ import Foundation
 
 enum Outcome {
     case done
+    case switched
     case failed
     /// Failed before anything was typed into a session, so the message can be sent again
     case notTyped
@@ -73,16 +74,23 @@ final class MessageSender {
     func send(_ body: String) {
         let pid = savedTarget()
         guard Int(pid) != nil else {
-            return onDone(tr("pick_session"), .notTyped)
+            return finish(tr("pick_session"), .notTyped)
         }
         guard body.count <= maxLength else {
-            return onDone(tr("too_long"), .failed)
+            return finish(tr("too_long"), .failed)
         }
         if let name = switchName(body) {
             switchSession(to: name, from: Int(pid))
         } else {
             sendUnlessWaiting(body, to: pid)
         }
+    }
+
+    /// Without a look at the phone, only the voice tells that a command went wrong or which session it chose.
+    /// `spoken` replaces a text that is too long to listen to
+    private func finish(_ message: String, _ outcome: Outcome, spoken: String? = nil) {
+        if outcome != .done { phone.say(spoken ?? message) }
+        onDone(message, outcome)
     }
 
     /// The pid of the session that receives speech
@@ -105,7 +113,7 @@ final class MessageSender {
             }
             let target = open.first { String($0.pid) == pid }
             if target?.isWaiting == true {
-                return self.onDone(tr("waiting"), .notTyped)
+                return self.finish(tr("waiting"), .notTyped)
             }
             self.typeText(body, into: pid)
         }
@@ -121,11 +129,11 @@ final class MessageSender {
             attributes: [.posixPermissions: 0o600]
         )
         guard saved else {
-            return onDone(tr("save_fail"), .notTyped)
+            return finish(tr("save_fail"), .notTyped)
         }
         api("/run/claude-send", ["value": pid]) { code, _ in
             guard code == 200 else {
-                return self.onDone(tr("send_fail") + " (\(code))", giveUp(file, typing: typing))
+                return self.finish(tr("send_fail") + " (\(code))", giveUp(file, typing: typing))
             }
             self.waitUntilTyped(body, file: file, typing: typing, checks: self.maxChecks)
         }
@@ -135,10 +143,10 @@ final class MessageSender {
     /// Look at `file` first, because the script renames it to `typing`
     private func waitUntilTyped(_ body: String, file: URL, typing: URL, checks: Int) {
         if ![file, typing].contains(where: { FileManager.default.fileExists(atPath: $0.path) }) {
-            return onDone(body, .done)
+            return finish(body, .done)
         }
         if checks == 0 {
-            return onDone(tr("send_fail"), giveUp(file, typing: typing))
+            return finish(tr("send_fail"), giveUp(file, typing: typing))
         }
         after(checkDelay) {
             self.waitUntilTyped(body, file: file, typing: typing, checks: checks - 1)
@@ -153,7 +161,8 @@ final class MessageSender {
             let open = sessions(data)
             guard let session = pick(name, from: open, current: pid) else {
                 let titles = open.map { $0.title }.joined(separator: ", ")
-                return self.onDone(tr("not_found", name, titles), .failed)
+                let spoken = tr("not_found_spoken", name)
+                return self.finish(tr("not_found", name, titles), .failed, spoken: spoken)
             }
             self.choose(session)
         }
@@ -163,7 +172,7 @@ final class MessageSender {
     private func choose(_ session: Session) {
         api("/run/claude-target", ["value": String(session.pid)]) { code, _ in
             guard code == 200 else {
-                return self.onDone(tr("switch_fail"), .failed)
+                return self.finish(tr("switch_fail"), .failed)
             }
             self.waitUntilTarget(session, checks: self.maxChecks)
         }
@@ -173,10 +182,10 @@ final class MessageSender {
     private func waitUntilTarget(_ session: Session, checks: Int) {
         if savedTarget() == String(session.pid) {
             phone.picked = ["id": session.id, "at": Int(Date().timeIntervalSince1970)]
-            return onDone(tr("switched", session.title), .done)
+            return finish(tr("switched", session.title), .switched)
         }
         guard checks > 0 else {
-            return onDone(tr("switch_fail"), .failed)
+            return finish(tr("switch_fail"), .failed)
         }
         after(checkDelay) {
             self.waitUntilTarget(session, checks: checks - 1)

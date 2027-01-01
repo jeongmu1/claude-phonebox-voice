@@ -137,6 +137,7 @@
     "waiting": "Non envoyé. Claude attend votre accord ou votre réponse. Choisissez dans le Terminal",
     "searching": "Recherche de la session « {0} »",
     "not_found": "Session « {0} » introuvable. Disponibles : {1}",
+    "not_found_spoken": "Session « {0} » introuvable",
     "switch_fail": "Impossible de changer de session",
     "switched": "Session active : « {0} »",
     "idle_cancel": "Annulé après une minute de silence"

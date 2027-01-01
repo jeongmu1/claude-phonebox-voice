@@ -137,6 +137,7 @@
     "waiting": "Não enviado. O Claude aguarda sua aprovação ou resposta. Escolha no Terminal",
     "searching": "Procurando a sessão “{0}”",
     "not_found": "Não há sessão “{0}”. Disponíveis: {1}",
+    "not_found_spoken": "Não encontrei a sessão “{0}”",
     "switch_fail": "Não foi possível mudar de sessão",
     "switched": "Mudou para “{0}”",
     "idle_cancel": "Cancelado após um minuto de silêncio"

@@ -47,6 +47,7 @@ CUT_AFTER = 600  # shorten a long answer at the last space between here and MAX_
 MAX_NOTICE_CHARS = 120
 SPEECH_DELAY = 5  # seconds until the phone starts to speak
 SPEECH_CHARS_PER_SECOND = 4  # slow estimate, so we do not think it is finished too early
+NOTICE_MAX_AGE = 20  # do not say what the voice app reported longer ago than this
 WAITING_BEFORE_ALERT = 3  # seconds a question stays open before the phone says so, in case it is answered at once
 
 with open(os.path.join(SCRIPTS, "claude-lang.json"), encoding="utf-8") as f:
@@ -408,7 +409,8 @@ class Reader:
 
     def __init__(self):
         self.waiting = None  # (session id, time of the question, text to read)
-        self.speaking_until = 0  # estimated end of the current answer
+        self.speaking_until = 0  # estimated end of what is being read
+        self.announcing_until = 0  # the same, but only for short announcements. An answer waits for them
 
     def collect(self, logs, session_ids, voice_on):
         """Take new replies and finished answers, even while reading is off, so old ones are never read."""
@@ -434,15 +436,15 @@ class Reader:
             return
         user_is_talking = is_listening(voice_app())
         if user_is_talking and speaking:
-            self.speaking_until = 0
+            self.speaking_until = self.announcing_until = 0
             stop_speech(TEXT["paused"])
-        if self.waiting and not user_is_talking:
+        if self.waiting and not user_is_talking and now >= self.announcing_until:
             self.read_waiting(logs, now)
 
     def forget(self):
         """Drop the current and the waiting answer. Later answers are read again."""
         self.waiting = None
-        self.speaking_until = 0
+        self.speaking_until = self.announcing_until = 0
 
     def read_waiting(self, logs, now):
         session_id, asked, text = self.waiting
@@ -454,6 +456,30 @@ class Reader:
     def read(self, text, now):
         notify(text[:MAX_NOTICE_CHARS], speak=text)
         self.speaking_until = now + SPEECH_DELAY + len(text) / SPEECH_CHARS_PER_SECOND
+
+    def announce(self, text, now):
+        self.read(text, now)
+        self.announcing_until = self.speaking_until
+
+
+class Notices:
+    """Says what became of a voice command: the session it chose, or why nothing was sent."""
+
+    def __init__(self):
+        self.said_at = 0  # time of the last notice, in milliseconds as sent by the app
+
+    def update(self, reader, voice_on, now):
+        if not voice_on:
+            return
+        app = voice_app()
+        notice = app.get("notice") or {}
+        at = notice.get("at") or 0
+        if at <= self.said_at:
+            return
+        # If the user already goes on speaking, it is too late
+        if now - at / 1000 <= NOTICE_MAX_AGE and not is_listening(app):
+            reader.announce(spoken(mask(notice["text"])), now)
+        self.said_at = at
 
 
 class Alerts:
@@ -486,7 +512,7 @@ class Alerts:
             return
         session = waiting[due[0]]
         name = session.get("title") or session.get("name") or session.get("project") or ""
-        reader.read(TEXT["needs_you"].format(spoken(mask(name))), now)
+        reader.announce(TEXT["needs_you"].format(spoken(mask(name))), now)
         self.told.add(due[0])  # only now, so that it is tried again if PhoneBox did not take it
 
     def switched_to(self, session_id, app):
@@ -537,6 +563,7 @@ class ChatSync:
         self.sent_at = {}
         self.reader = Reader()
         self.alerts = Alerts()
+        self.notices = Notices()
 
         self.beat = 0
         self.beat_at = 0
@@ -575,6 +602,10 @@ class ChatSync:
 
         voice_on = os.path.exists(VOICE_ON)
         self.reader.collect(self.logs, session_ids, voice_on)
+        try:
+            self.notices.update(self.reader, voice_on, now)  # first, so that an answer does not get in between
+        except Exception:
+            pass  # tried again next time
         self.reader.update(self.logs, voice_on, now)
         try:
             self.alerts.update(sessions, self.reader, voice_on, now)  # all sessions, like the red edge on the page

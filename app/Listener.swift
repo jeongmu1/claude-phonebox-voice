@@ -251,8 +251,10 @@ final class Listener: NSObject, NSApplicationDelegate {
         sending = false
         if outcome == .notTyped { unsent.keep(outgoing) }
         outgoing = ""
-        chime(outcome == .done ? "Pop" : "Basso")
-        phone.show(outcome == .done ? .sent : .error, message)
+        let isDone = outcome == .done || outcome == .switched
+        // A switch sounds different, so that the user notices if it was typed as a message instead
+        chime(outcome == .switched ? "Glass" : isDone ? "Pop" : "Basso")
+        phone.show(isDone ? .sent : .error, message)
         actOnWhatWasSaid()  // a new message may have started meanwhile
     }
 

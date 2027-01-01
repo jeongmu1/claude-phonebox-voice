@@ -136,6 +136,7 @@
     "waiting": "Nicht gesendet. Claude wartet auf deine Freigabe oder Antwort. Wähle im Terminal",
     "searching": "Suche Session „{0}“",
     "not_found": "Keine Session „{0}“. Verfügbar: {1}",
+    "not_found_spoken": "Session „{0}“ nicht gefunden",
     "switch_fail": "Session konnte nicht gewechselt werden",
     "switched": "Gewechselt zu „{0}“",
     "idle_cancel": "Nach einer Minute Stille abgebrochen"
