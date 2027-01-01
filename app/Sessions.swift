@@ -31,7 +31,8 @@ func sessions(_ data: Data) -> [Session] {
 }
 
 /// Finds the session with the most similar name, or nil if none is clearly the best.
-/// Speech rarely matches a name exactly, so this compares how many pairs of letters they share
+/// Speech rarely matches a name exactly, so this compares how many pairs of letters they share, and how words
+/// sound that are written in another script
 func pick(_ name: String, from open: [Session], current: Int?) -> Session? {
     let nextWords = lang["next"] as? [String] ?? []
     if nextWords.contains(name.lowercased()) {
@@ -43,21 +44,22 @@ func pick(_ name: String, from open: [Session], current: Int?) -> Session? {
     }
 
     let spoken = plain(name)
-    let wanted = pairs(spoken)
-    guard !wanted.isEmpty else { return nil }
+    guard !spoken.isEmpty else { return nil }
 
     let scored = open.map { session -> (session: Session, score: Double) in
-        // A single letter has no pairs, so compare letters
-        let has =
-            spoken.count < 2
-            ? letters(plain(session.title + session.project))
-            : pairs(plain(session.title)).union(pairs(plain(session.project)))
-        return (session, Double(wanted.intersection(has).count) / Double(wanted.count))
+        let names = [session.title, session.project]
+        let score = max(
+            similarity(spoken, to: names),
+            soundScore(name, in: names) { word in similarity(plain(word), to: names) }
+        )
+        return (session, score)
     }
     let ranked = scored.sorted { $0.score > $1.score }
-    guard let best = ranked.first, best.score >= 0.5 else { return nil }
-    let tied = ranked.count > 1 && ranked[1].score == best.score
-    return tied ? nil : best.session
+    guard let best = ranked.first else { return nil }
+    let lead = best.score - (ranked.count > 1 ? ranked[1].score : 0)
+    // Half of the name is enough. With less, no other session may come close
+    let isClear = best.score >= 0.5 ? lead > 0 : best.score >= 0.35 && lead >= 0.25
+    return isClear ? best.session : nil
 }
 
 /// Goes around, so saying "next" again and again reaches every session
@@ -72,6 +74,15 @@ func nextWaiting(in open: [Session], after current: Int?) -> Session? {
     let index = open.firstIndex { $0.pid == current } ?? -1
     let inTurn = open[(index + 1)...] + open[..<(index + 1)]
     return inTurn.first { $0.isWaiting }
+}
+
+/// The part of the pairs of letters that one of the names has too
+private func similarity(_ spoken: [Character], to names: [String]) -> Double {
+    let wanted = pairs(spoken)
+    // A single letter has no pairs, so compare letters
+    let has = names.map { spoken.count < 2 ? letters(plain($0)) : pairs(plain($0)) }
+    let shared = wanted.intersection(has.reduce([]) { $0.union($1) })
+    return wanted.isEmpty ? 0 : Double(shared.count) / Double(wanted.count)
 }
 
 private func letters(_ text: [Character]) -> Set<String> {

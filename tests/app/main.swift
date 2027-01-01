@@ -73,6 +73,43 @@ check("only the current one waits", nextWaiting(in: [open[0], open[1]], after: 1
 check("nobody waits", nextWaiting(in: [open[1]], after: 2) == nil)
 check("no sessions", nextWaiting(in: [], after: 1) == nil)
 
+// A name may be written in another script than the speech
+for (spoken, written) in [
+    ("폰박스", "phonebox"), ("백엔드", "backend"), ("프론트엔드", "frontend"), ("서버", "server"), ("도커", "docker"),
+    ("깃허브", "github"), ("리액트", "react"), ("노션", "notion"), ("위젯", "widget"), ("데이터베이스", "database"),
+    ("테스팅", "testing"), ("컨트롤러", "controller"), ("풀리퀘스트", "pullrequest"),
+    ("バックエンド", "backend"), ("フロントエンド", "frontend"), ("サーバー", "server"),
+] {
+    let sounds = (consonants(spoken), consonants(written))
+    check("\(spoken) sounds like \(written): \(sounds)", sounds.0 == sounds.1)
+}
+func named(_ pid: Int, _ title: String, project: String = "") -> Session {
+    Session(id: "claude:\(pid)", pid: pid, title: title, project: project, isWaiting: false)
+}
+let mixed = [
+    named(1, "API 문서 쓰기", project: "shop-backend"),
+    named(2, "PhoneBox 이슈 #12 위젯 이름"),
+    named(3, "폰박스 화면 정리"),
+    named(4, "docker 배포"),
+]
+for (name, pid) in [
+    ("폰박스 이슈", 2), ("PhoneBox 이슈", 2), ("폰 박스 이슈", 2), ("폰박스이슈", 2), ("이슈 위젯", 2),
+    ("폰박스 화면", 3), ("폰박스 정리", 3), ("PhoneBox 정리", 3), ("API 문서", 1), ("백엔드", 1), ("백 엔드", 1),
+    ("도커", 4), ("도커 배포", 4), ("docker 배포", 4),
+    // Misheard
+    ("폰막스 이슈", 2), ("폼박스 화면", 3), ("백앤", 1),
+] {
+    check("finds " + name, pick(name, from: mixed, current: nil)?.pid == pid)
+}
+check("part of the name, and no other comes close", pick("배포 하던거", from: mixed, current: nil)?.pid == 4)
+check("part of two names", pick("이슈 화면 음", from: mixed, current: nil) == nil)
+check("prefers the same letters", pick("폰박스", from: mixed, current: nil)?.pid == 3)
+check("one sound of five is different", abs(soundSimilarity("pnmks", "pnpks") - 0.8) < 0.001)
+check("one sound is missing", abs(soundSimilarity("pnpk", "pnpks") - 0.8) < 0.001)
+check("no sounds", soundSimilarity("", "") == 0)
+check("fits none", pick("결제 오류", from: mixed, current: nil) == nil)
+check("the same script is compared by letters", pick("소비", from: [named(1, "서버")], current: nil) == nil)
+
 // Problems stay longer than other results, and nothing else goes away by itself
 check("problem", PhoneStatus.State.error.showTime == 10)
 check("results", [.sent, .cancel].allSatisfy { (state: PhoneStatus.State) in state.showTime == 4 })
