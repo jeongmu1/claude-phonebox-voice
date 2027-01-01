@@ -159,6 +159,7 @@
   "page": {
     "latest": "↓ 最新",
     "waiting": "● 等待你批准或回答",
+    "waiting_other": "● “{0}”正在等你 ›",
     "working": "✻ 处理中…",
     "no_session": "没有正在运行的 Claude 会话",
     "all_hidden": "所有标签都已隐藏。点按上方的 + 恢复",

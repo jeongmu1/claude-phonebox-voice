@@ -350,11 +350,23 @@ body {
 /* Status line: working or waiting for an answer */
 #step {
   flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
   color: #d97757;
   font-size: 11px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Another session waits: a tap shows it */
+#step:enabled {
+  min-height: 32px;
+  color: #ff8a8a;
+  font-weight: 600;
 }
 
 /* Bar for talking. It holds listen.html with the text above the buttons, and only the most useful part of the guide */

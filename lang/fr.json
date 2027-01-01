@@ -157,6 +157,7 @@
   "page": {
     "latest": "↓ Récents",
     "waiting": "● En attente de votre accord ou réponse",
+    "waiting_other": "● « {0} » attend ›",
     "working": "✻ En cours…",
     "no_session": "Aucune session Claude en cours",
     "all_hidden": "Tous les onglets sont masqués. Touchez + en haut pour en rétablir un",

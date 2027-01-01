@@ -41,6 +41,7 @@ var sessions = []; // the ones that have a tab
 var hiddenTabs = {}; // process -> what the session did when last seen, see activity()
 var endingTabs = {}; // process -> true while a session the user ended may still be listed
 var tabChosenAt = 0;
+var waitingElsewhere = null; // the session the status line names
 var closingSession = null; // session the user is asked about
 var chats = {}; // chat by session id, without the "claude:" part
 var pickedId = null; // session chosen by a tap or by voice
@@ -462,10 +463,31 @@ function drawStatus() {
   document.body.classList.toggle('waiting', running.some(isWaiting));
   var session = findSession(shownId);
   var text = '';
+  // The tab of another one may be out of view or hidden, so say which it is
+  var others = running.filter(function (other) {
+    return isWaiting(other) && other.id !== shownId && !endingTabs[processOf(other)];
+  });
+  waitingElsewhere = null;
   if (session && isWaiting(session)) text = '{{waiting}}';
-  else if (session && session.status === 'busy') text = '{{working}}';
+  else if (others.length) {
+    waitingElsewhere = others[0];
+    text = '{{waiting_other}}'.replace('{0}', function () {
+      return sessionName(others[0]);
+    });
+    if (others.length > 1) text += ' +' + (others.length - 1);
+  } else if (session && session.status === 'busy') text = '{{working}}';
   statusLine.textContent = text;
+  statusLine.disabled = !waitingElsewhere;
 }
+
+statusLine.onclick = function () {
+  var session = waitingElsewhere;
+  if (!session) return;
+  closePanels();
+  showTab(session);
+  pickSession(session.id, session.pid);
+  draw();
+};
 
 function drawLog(sessionChanged) {
   var chat = shownId && chats[shownId.split(':')[1]];

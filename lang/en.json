@@ -150,6 +150,7 @@
   "page": {
     "latest": "↓ Latest",
     "waiting": "● Waiting for your approval or answer",
+    "waiting_other": "● “{0}” is waiting ›",
     "working": "✻ Working…",
     "no_session": "No Claude sessions running",
     "all_hidden": "All tabs are hidden. Tap + above to bring one back",

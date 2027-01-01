@@ -15,6 +15,8 @@ Tap ✕ on the tab you are looking at to close it. You are asked first:
 - **End session** ends Claude on the Mac, also if it is working. Terminal stays open, and `claude --resume` continues the chat later.
 - **Hide tab** only takes the tab away. It comes back when the session starts to work or waits for you, and when you switch to it by voice. Tap the button with the number of hidden tabs, such as **+2**, and choose the one you want back. They also come back when the page reloads, for example when you turn the phone.
 
+If another session waits for you, the line below the chat names it. Tap the line to see that session.
+
 ## What to say
 
 | Say | Result |

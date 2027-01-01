@@ -156,6 +156,7 @@
   "page": {
     "latest": "↓ Neueste",
     "waiting": "● Wartet auf deine Freigabe oder Antwort",
+    "waiting_other": "● „{0}“ wartet ›",
     "working": "✻ Arbeitet…",
     "no_session": "Keine Claude-Session aktiv",
     "all_hidden": "Alle Tabs sind ausgeblendet. Oben auf + tippen, um einen zurückzuholen",
