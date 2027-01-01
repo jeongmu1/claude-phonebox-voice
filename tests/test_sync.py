@@ -292,12 +292,21 @@ class Loop(SyncTest):
         self.calls = []
         self.session_ids = [SESSION]
         self.voice_state = "listen"
+        self.waiting = {}  # session id -> what it waits for
         self.sync.call = self.fake_call
         self.chat_sync = self.sync.ChatSync()
 
     def fake_call(self, path, body=None):
         if path == "/work":
-            running = [{"tool": "claude", "id": "claude:" + session_id} for session_id in self.session_ids]
+            running = [
+                {
+                    "tool": "claude",
+                    "id": "claude:" + session_id,
+                    "title": "backend",
+                    "waitingFor": self.waiting.get(session_id),
+                }
+                for session_id in self.session_ids
+            ]
             return {"sessions": running + [{"tool": "other", "id": "x:1"}]}
         if path == "/push":
             return {"items": {"claude-voice": {"data": {"state": self.voice_state}}}}
@@ -490,6 +499,74 @@ class Loop(SyncTest):
         self.voice_state = "listen"
         self.write_log(user("second", "2"))
         self.assertEqual(self.spoken_at(1002), [])
+
+    ALERT = "“backend” is waiting for your approval or answer"
+
+    def test_says_once_that_a_session_waits(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.calls_at(1000)
+        self.waiting = {SESSION: "permission"}
+        self.assertEqual(self.spoken_at(1001), [])
+        self.assertEqual(self.spoken_at(1004), [self.ALERT])
+        self.assertEqual(self.spoken_at(1100), [])
+        self.waiting = {}
+        self.calls_at(1101)
+        self.waiting = {SESSION: "permission"}
+        self.calls_at(1102)
+        self.assertEqual(self.spoken_at(1105), [self.ALERT])
+
+    def test_says_nothing_if_the_question_is_answered_at_once(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.waiting = {SESSION: "permission"}
+        self.calls_at(1000)
+        self.waiting = {}
+        self.assertEqual(self.spoken_at(1004), [])
+
+    def test_an_alert_does_not_interrupt(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.calls_at(1000)
+        self.write_log(user("first", "1"), working(text("on it")))
+        self.assertEqual(self.spoken_at(1001), ["on it"])
+        self.waiting = {SESSION: "permission"}
+        self.assertEqual(self.spoken_at(1002), [])
+        self.assertEqual(self.spoken_at(1006), [])
+        self.voice_state = "capture"
+        self.assertEqual(self.spoken_at(1030), [])
+        self.voice_state = "listen"
+        self.assertEqual(self.spoken_at(1031), [self.ALERT])
+
+    def test_no_alert_while_reading_is_off(self):
+        self.waiting = {SESSION: "permission"}
+        self.calls_at(1000)
+        self.assertEqual(self.spoken_at(1010), [])
+        open(self.sync.VOICE_ON, "w").close()
+        self.assertEqual(self.spoken_at(1020), [])
+
+    def test_says_it_for_each_session_in_turn(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.session_ids = [SESSION, "second"]
+        self.waiting = {SESSION: "permission", "second": "permission"}
+        self.calls_at(1000)
+        self.assertEqual(self.spoken_at(1003), [self.ALERT])
+        self.assertEqual(self.spoken_at(1004), [])
+        self.assertEqual(self.spoken_at(1060), [self.ALERT])
+
+    def test_says_it_for_a_session_without_a_chat_on_the_phone(self):
+        open(self.sync.VOICE_ON, "w").close()
+        others = ["other-%d" % number for number in range(self.sync.MAX_SESSIONS)]
+        self.session_ids = others + ["last"]
+        self.waiting = {"last": "permission"}
+        self.assertNotIn("/push/claude-chat-last?ttl=120", self.calls_at(1000))
+        self.assertEqual(self.spoken_at(1003), [self.ALERT])
+
+    def test_tries_an_alert_again_if_it_could_not_be_sent(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.waiting = {SESSION: "permission"}
+        self.calls_at(1000)
+        with mock.patch.object(self.sync, "notify", side_effect=OSError):
+            self.assertIn("/push/claude-chat?ttl=60", self.calls_at(1015))
+        self.assertEqual(self.spoken_at(1016), [self.ALERT])
+        self.assertEqual(self.spoken_at(1100), [])
 
 
 if __name__ == "__main__":

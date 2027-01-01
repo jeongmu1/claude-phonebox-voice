@@ -47,6 +47,7 @@ CUT_AFTER = 600  # shorten a long answer at the last space between here and MAX_
 MAX_NOTICE_CHARS = 120
 SPEECH_DELAY = 5  # seconds until the phone starts to speak
 SPEECH_CHARS_PER_SECOND = 4  # slow estimate, so we do not think it is finished too early
+WAITING_BEFORE_ALERT = 3  # seconds a question stays open before the phone says so, in case it is answered at once
 
 with open(os.path.join(SCRIPTS, "claude-lang.json"), encoding="utf-8") as f:
     LANG = json.load(f)
@@ -444,18 +445,54 @@ class Reader:
         self.waiting = None
         # Skip the old answer if the user has asked something new
         if session_id in logs and logs[session_id].asked == asked:
-            notify(text[:MAX_NOTICE_CHARS], speak=text)
-            self.speaking_until = now + SPEECH_DELAY + len(text) / SPEECH_CHARS_PER_SECOND
+            self.read(text, now)
+
+    def read(self, text, now):
+        notify(text[:MAX_NOTICE_CHARS], speak=text)
+        self.speaking_until = now + SPEECH_DELAY + len(text) / SPEECH_CHARS_PER_SECOND
+
+
+class Alerts:
+    """Says once when a session waits for the user's approval or answer. The page shows it as long as it lasts."""
+
+    def __init__(self):
+        self.waiting_since = {}  # session id -> when we first saw it waiting
+        self.told = set()
+
+    def update(self, sessions, reader, voice_on, now):
+        waiting = {session_id: session for session_id, session in sessions.items() if is_waiting(session)}
+        self.waiting_since = {session_id: self.waiting_since.get(session_id, now) for session_id in waiting}
+        self.told &= set(waiting)
+        if not voice_on:
+            self.told = set(waiting)  # so that turning reading on does not bring up old ones
+            return
+        due = [
+            session_id
+            for session_id, since in self.waiting_since.items()
+            if session_id not in self.told and now - since >= WAITING_BEFORE_ALERT
+        ]
+        # New speech cuts off old speech, so let the answer or the user finish first
+        if not due or reader.waiting or now < reader.speaking_until or listening():
+            return
+        session = waiting[due[0]]
+        name = session.get("title") or session.get("name") or session.get("project") or ""
+        reader.read(TEXT["needs_you"].format(spoken(mask(name))), now)
+        self.told.add(due[0])  # only now, so that it is tried again if PhoneBox did not take it
 
 
 # --- Main loop ---
 
 
 def claude_sessions():
-    """Ids of the running Claude sessions that PhoneBox knows, without its "claude:" prefix."""
+    """The running Claude sessions that PhoneBox knows, by id without its "claude:" prefix."""
     sessions = call("/work").get("sessions") or []
-    ids = [s["id"].split(":", 1)[1] for s in sessions if s.get("tool") == "claude" and ":" in s["id"]]
-    return ids[:MAX_SESSIONS]
+    running = [s for s in sessions if s.get("tool") == "claude" and ":" in s["id"]]
+    return {s["id"].split(":", 1)[1]: s for s in running}
+
+
+def is_waiting(session):
+    """Claude shows a question, for example whether it may run a command. The same as in chat.js."""
+    return bool(session.get("waitingFor")) or session.get("status") == "waiting"
 
 
 def main_words():
@@ -483,6 +520,7 @@ class ChatSync:
         self.sent = {}  # session id -> last view sent, as JSON
         self.sent_at = {}
         self.reader = Reader()
+        self.alerts = Alerts()
 
         self.beat = 0
         self.beat_at = 0
@@ -509,18 +547,23 @@ class ChatSync:
             os.remove(STOPPED)
             self.reader.forget()
             stop_speech(TEXT["stopped"])
-        session_ids = claude_sessions()
-        for session_id in session_ids:
+        sessions = claude_sessions()
+        with_chat = list(sessions)[:MAX_SESSIONS]
+        for session_id in with_chat:
             try:
                 self.read_log(session_id)
                 self.send_chat(session_id, now)
             except Exception:
                 continue  # one broken session must not stop the others
-        session_ids = [session_id for session_id in session_ids if session_id in self.logs]
+        session_ids = [session_id for session_id in with_chat if session_id in self.logs]
 
         voice_on = os.path.exists(VOICE_ON)
         self.reader.collect(self.logs, session_ids, voice_on)
         self.reader.update(self.logs, voice_on, now)
+        try:
+            self.alerts.update(sessions, self.reader, voice_on, now)  # all sessions, like the red edge on the page
+        except Exception:
+            pass  # tried again next time, and the phone must still get the heartbeat
 
         for session_id in set(self.logs) - set(session_ids):
             del self.logs[session_id]

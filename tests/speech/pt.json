@@ -25,5 +25,6 @@
   ["ei Claude pare", "stop"],
   ["ei Claude silêncio.", "stop"],
   ["ei Claude pare de ler", "stop"],
-  ["ei Claude pare câmbio desligo", "send|pare"]
+  ["ei Claude pare câmbio desligo", "send|pare"],
+  ["Ei Claude vai para a sessão em espera câmbio desligo", "switch|em espera"]
 ]

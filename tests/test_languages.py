@@ -84,7 +84,7 @@ class Languages(unittest.TestCase):
         for name in os.listdir(os.path.join(ROOT, "pages")):
             with open(os.path.join(ROOT, "pages", name), encoding="utf-8") as f:
                 used |= set(re.findall(r"\{\{(\w+)\}\}", f.read()))
-        set_by_installer = {"voice", "wake", "end", "cancel"}
+        set_by_installer = {"bar", "voice", "wake", "end", "cancel"}
         for code in LANGUAGES:
             page = load(code)["page"]
             self.assertEqual(set(page) | set_by_installer, used)
@@ -96,6 +96,14 @@ class Languages(unittest.TestCase):
             for said, want in cases:
                 with self.subTest(said):
                     self.assertEqual(self.parse(code, load(code)["words"], said), want)
+
+    def test_words_for_a_waiting_session(self):
+        """Every language has a sample that the app takes as the waiting session, not as a name."""
+        for code, cases in SPEECH.items():
+            lang = load(code)
+            said_names = {want[len("switch|") :] for _, want in cases if want.startswith("switch|")}
+            self.assertTrue(said_names & set(lang["waiting"]), code)
+            self.assertFalse(set(lang["next"]) & set(lang["waiting"]), code)
 
     def test_recognizer_results(self):
         """The recognizer revises its result while the user speaks. # marks a finished part."""

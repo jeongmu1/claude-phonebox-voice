@@ -1,6 +1,8 @@
 <!--
   Shows the running Claude Code sessions as tabs and the chat of the selected one.
   Used for both the chat page and the voice page.
+  On the chat page the microphone button opens a bar for talking, which is listen.html. The voice page has that
+  as a tile of its own.
   The installer puts the .css and .js files into this one and fills in the texts in double braces.
 -->
 <link rel="stylesheet" href="chat.css">
@@ -8,12 +10,14 @@
 <div id="head">
   <div id="tabs"></div>
   <button id="stop" aria-label="{{label_stop}}" hidden>⏹</button>
-  <button id="speak" aria-label="{{label_speak}}" hidden>🔇</button>
+  <button id="speak" aria-label="{{label_speak}}">🔇</button>
+  <button id="talk" aria-label="{{label_talk}}" aria-expanded="false" hidden>🎙️</button>
 </div>
 <div id="box">
   <div id="log"></div>
   <button id="down" hidden>{{latest}}</button>
 </div>
 <div id="step"></div>
+<div id="bar" hidden>{{bar}}</div>
 
 <script src="chat.js"></script>

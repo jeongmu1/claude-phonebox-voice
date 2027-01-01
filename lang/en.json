@@ -93,6 +93,11 @@
     "other",
     "another"
   ],
+  "waiting": [
+    "waiting",
+    "pending",
+    "blocked"
+  ],
   "speak_replace": [
     [
       "\\b(hey|okay|ok)[\\s,]+(claude|claud|clod|cloud)\\b",
@@ -137,6 +142,7 @@
     "hidden": "[hidden]",
     "paused": "Reading paused while you speak",
     "stopped": "Reading stopped",
+    "needs_you": "“{0}” is waiting for your approval or answer",
     "voice_off": "Read aloud off"
   },
   "page": {
@@ -172,6 +178,7 @@
     "again": "Send again",
     "label_learn": "Learn words",
     "label_words": "Claude voice settings",
+    "label_talk": "Talk to Claude",
     "label_stop": "Stop reading this answer",
     "label_speak": "Read aloud"
   },

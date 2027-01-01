@@ -97,6 +97,14 @@
     "seguinte",
     "outra"
   ],
+  "waiting": [
+    "em espera",
+    "esperando",
+    "que está esperando",
+    "aguardando",
+    "que está aguardando",
+    "pendente"
+  ],
   "speak_replace": [
     [
       "\\b(ei|hey)[\\s,]*(claude|claud|clod|cloud)\\b",
@@ -141,6 +149,7 @@
     "hidden": "[oculto]",
     "paused": "Leitura pausada enquanto você fala",
     "stopped": "Leitura interrompida",
+    "needs_you": "“{0}” aguarda sua aprovação ou resposta",
     "voice_off": "Leitura em voz alta desativada"
   },
   "page": {
@@ -176,6 +185,7 @@
     "again": "Reenviar",
     "label_learn": "Aprender palavras",
     "label_words": "Claude: ajustes de voz",
+    "label_talk": "Falar com Claude",
     "label_stop": "Parar a leitura desta resposta",
     "label_speak": "Ler em voz alta"
   },

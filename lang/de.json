@@ -98,6 +98,12 @@
     "weitere",
     "weiteren"
   ],
+  "waiting": [
+    "wartende",
+    "wartenden",
+    "offene",
+    "offenen"
+  ],
   "speak_replace": [
     [
       "\\b(hey|hallo|okay|ok)[\\s,]*(claude|cloud|clod|klaut)\\b",
@@ -142,6 +148,7 @@
     "hidden": "[ausgeblendet]",
     "paused": "Vorlesen pausiert, während du sprichst",
     "stopped": "Vorlesen gestoppt",
+    "needs_you": "„{0}“ wartet auf deine Freigabe oder Antwort",
     "voice_off": "Vorlesen aus"
   },
   "page": {
@@ -177,6 +184,7 @@
     "again": "Erneut senden",
     "label_learn": "Wörter lernen",
     "label_words": "Claude-Spracheinstellungen",
+    "label_talk": "Mit Claude sprechen",
     "label_stop": "Vorlesen dieser Antwort stoppen",
     "label_speak": "Vorlesen"
   },

@@ -27,5 +27,6 @@
   ["hey Claude stopp", "stop"],
   ["hey Claude stop.", "stop"],
   ["hey Claude Ruhe", "stop"],
-  ["hey Claude stopp Ende der Durchsage", "send|stopp"]
+  ["hey Claude stopp Ende der Durchsage", "send|stopp"],
+  ["Hey Claude, wechsle zur wartenden Sitzung. Ende der Durchsage.", "switch|wartenden"]
 ]

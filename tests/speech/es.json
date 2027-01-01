@@ -28,5 +28,6 @@
   ["oye Claude basta", "stop"],
   ["oye Claude silencio.", "stop"],
   ["oye Claude deja de leer", "stop"],
-  ["oye Claude basta cambio y fuera", "send|basta"]
+  ["oye Claude basta cambio y fuera", "send|basta"],
+  ["Oye Claude ve a la sesión en espera cambio y fuera", "switch|en espera"]
 ]

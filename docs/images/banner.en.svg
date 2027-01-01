@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" role="img" aria-labelledby="t d" lang="en">
+  <title id="t">claude-phonebox-voice</title>
+  <desc id="d">A phone shows a Claude Code chat and takes dictation.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Apple SD Gothic Neo', 'Hiragino Sans', 'Noto Sans CJK KR', sans-serif; fill: #fff; }
+    .chat { font-size: 18px; fill: #dfe5ec; }
+    .tab { font-size: 17px; font-weight: 600; }
+    .button { font-size: 18px; font-weight: 600; text-anchor: middle; }
+    .accent { fill: #e58a6b; }
+  </style>
+  <rect width="1280" height="420" rx="20" fill="#151413"/>
+
+  <text x="64" y="138" font-size="46" font-weight="700" letter-spacing="-1">claude-phonebox-voice</text>
+  <text font-size="27" style="fill:#b9b4ae"><tspan x="64" y="192">Turn a spare phone into a</tspan><tspan x="64" y="230">Claude Code screen you can talk to</tspan></text>
+  <text x="64" y="316" font-size="26" font-weight="600" xml:space="preserve"><tspan class="accent">“Hey Claude,</tspan> run the tests, <tspan class="accent">over and out”</tspan></text>
+
+  <!-- Phone, lying on its side -->
+  <rect x="632" y="46" width="592" height="328" rx="38" fill="#2b2927" stroke="#4a4643" stroke-width="2"/>
+  <rect x="647" y="61" width="562" height="298" rx="25" fill="#0c0c0c"/>
+  <circle cx="664" cy="210" r="5" fill="#2b2927"/>
+
+  <!-- Sessions, reading aloud, and the button that opens the bar for talking -->
+  <rect x="684" y="78" width="128" height="36" rx="7" fill="#d97757" fill-opacity=".2" stroke="#d97757"/>
+  <circle cx="702" cy="96" r="5" fill="#f59e0b"/>
+  <text class="tab" x="716" y="102">backend</text>
+  <rect x="822" y="78" width="122" height="36" rx="7" fill="none" stroke="#3a3a3a"/>
+  <circle cx="840" cy="96" r="5" fill="#5b6472"/>
+  <text class="tab" x="854" y="102" style="fill:#9aa4b2">website</text>
+  <g fill="#d97757" fill-opacity=".2" stroke="#d97757">
+    <rect x="1078" y="78" width="52" height="36" rx="7"/>
+    <rect x="1140" y="78" width="52" height="36" rx="7"/>
+  </g>
+  <g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1094 92h4l7-6v20l-7-6h-4zM1110 91q4 5 0 10M1114 87q7 9 0 18"/>
+    <rect x="1161.5" y="85" width="8" height="14" rx="4"/>
+    <path d="M1157 95q0 8 8.5 8t8.5-8M1165.5 103v4"/>
+  </g>
+  <circle cx="1184" cy="86" r="4.5" fill="#4ade80"/>
+
+  <!-- Chat -->
+  <rect x="684" y="130" width="508" height="36" rx="6" fill="#262626"/>
+  <text class="chat" x="696" y="154" xml:space="preserve"><tspan style="fill:#9a9a9a">❯</tspan>  add a login page</text>
+  <circle cx="701" cy="191" r="5" fill="#fff"/>
+  <text class="chat" x="716" y="197">The login page is ready.</text>
+
+  <!-- Bar for talking, while a message is dictated -->
+  <path d="M684 232h508" stroke="#2c2c2c"/>
+  <text x="686" y="265" font-size="19">run the tests</text>
+  <rect x="684" y="284" width="268" height="54" rx="14" fill="#d97757"/>
+  <g stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M706 306v10M715 300v22M724 304v14M733 297v28M742 305v12"/></g>
+  <text class="button" x="846" y="317">Go ahead</text>
+  <rect x="962" y="284" width="110" height="54" rx="14" fill="#4ade80" fill-opacity=".2" stroke="#4ade80"/>
+  <text class="button" x="1017" y="317">Send</text>
+  <rect x="1082" y="284" width="110" height="54" rx="14" fill="#fff" fill-opacity=".06" stroke="#888"/>
+  <text class="button" x="1137" y="317">Discard</text>
+</svg>

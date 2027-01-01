@@ -99,6 +99,12 @@
     "d’après",
     "session"
   ],
+  "waiting": [
+    "en attente",
+    "qui attend",
+    "qui m'attend",
+    "qui m’attend"
+  ],
   "speak_replace": [
     [
       "\\b(dis|dit|hey|hé)[\\s,]*(claude|clode|cloud)\\b",
@@ -143,6 +149,7 @@
     "hidden": "[masqué]",
     "paused": "Lecture en pause pendant que vous parlez",
     "stopped": "Lecture arrêtée",
+    "needs_you": "« {0} » attend votre accord ou votre réponse",
     "voice_off": "Lecture à voix haute désactivée"
   },
   "page": {
@@ -178,6 +185,7 @@
     "again": "Renvoyer",
     "label_learn": "Apprendre les mots",
     "label_words": "Réglages vocaux de Claude",
+    "label_talk": "Parler à Claude",
     "label_stop": "Arrêter la lecture de cette réponse",
     "label_speak": "Lecture à voix haute"
   },
