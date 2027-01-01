@@ -131,6 +131,7 @@
     "waiting": "Not sent. Claude is waiting for your approval or answer. Choose in Terminal",
     "searching": "Looking for the “{0}” session",
     "not_found": "No “{0}” session. Available: {1}",
+    "not_found_spoken": "No open session sounds like “{0}”",
     "switch_fail": "Could not switch the session",
     "switched": "Switched to “{0}”",
     "idle_cancel": "Canceled after one minute of silence"

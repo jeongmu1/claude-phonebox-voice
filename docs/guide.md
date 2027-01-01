@@ -33,6 +33,10 @@ If the end word is misheard, tap **Send** or **Discard** on the voice page. The 
 
 Nothing is sent while Claude waits for your approval or an answer. Choose in Terminal instead, because sending would also press Return and accept the highlighted answer. Then tap **Send again** on the voice page. The button appears when a message could not be sent and stays for up to 5 minutes, or until you start a new message. Until then the message is kept in memory only.
 
+## Hear what happened
+
+A switch and a sent message have different sounds. With 🔊 on, the phone also says which session you switched to, or why a message was not sent.
+
 ## When a session waits for you
 
 While any session waits, the edge of the chat is red. With 🔊 on, the phone also says once which session it is, after about 3 seconds and not while you speak or an answer is being read. A session that was already waiting when you turn 🔊 on is not announced, and neither is one you have just switched to by voice.
