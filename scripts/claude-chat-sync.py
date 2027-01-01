@@ -476,8 +476,8 @@ class Alerts:
             return
         session = waiting[due[0]]
         name = session.get("title") or session.get("name") or session.get("project") or ""
-        self.told.add(due[0])
         reader.read(TEXT["needs_you"].format(spoken(mask(name))), now)
+        self.told.add(due[0])  # only now, so that it is tried again if PhoneBox did not take it
 
 
 # --- Main loop ---
@@ -487,7 +487,7 @@ def claude_sessions():
     """The running Claude sessions that PhoneBox knows, by id without its "claude:" prefix."""
     sessions = call("/work").get("sessions") or []
     running = [s for s in sessions if s.get("tool") == "claude" and ":" in s["id"]]
-    return {s["id"].split(":", 1)[1]: s for s in running[:MAX_SESSIONS]}
+    return {s["id"].split(":", 1)[1]: s for s in running}
 
 
 def is_waiting(session):
@@ -548,18 +548,22 @@ class ChatSync:
             self.reader.forget()
             stop_speech(TEXT["stopped"])
         sessions = claude_sessions()
-        for session_id in sessions:
+        with_chat = list(sessions)[:MAX_SESSIONS]
+        for session_id in with_chat:
             try:
                 self.read_log(session_id)
                 self.send_chat(session_id, now)
             except Exception:
                 continue  # one broken session must not stop the others
-        session_ids = [session_id for session_id in sessions if session_id in self.logs]
+        session_ids = [session_id for session_id in with_chat if session_id in self.logs]
 
         voice_on = os.path.exists(VOICE_ON)
         self.reader.collect(self.logs, session_ids, voice_on)
         self.reader.update(self.logs, voice_on, now)
-        self.alerts.update(sessions, self.reader, voice_on, now)
+        try:
+            self.alerts.update(sessions, self.reader, voice_on, now)  # all sessions, like the red edge on the page
+        except Exception:
+            pass  # tried again next time, and the phone must still get the heartbeat
 
         for session_id in set(self.logs) - set(session_ids):
             del self.logs[session_id]
