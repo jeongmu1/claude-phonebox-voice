@@ -137,6 +137,7 @@
     "hidden": "[hidden]",
     "paused": "Reading paused while you speak",
     "stopped": "Reading stopped",
+    "needs_you": "“{0}” is waiting for your approval or answer",
     "voice_off": "Read aloud off"
   },
   "page": {

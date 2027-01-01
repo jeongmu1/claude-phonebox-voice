@@ -142,6 +142,7 @@
     "hidden": "[oculto]",
     "paused": "Lectura en pausa mientras hablas",
     "stopped": "Lectura detenida",
+    "needs_you": "“{0}” espera tu aprobación o respuesta",
     "voice_off": "Lectura en voz alta desactivada"
   },
   "page": {

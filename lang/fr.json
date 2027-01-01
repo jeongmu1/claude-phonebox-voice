@@ -143,6 +143,7 @@
     "hidden": "[masqué]",
     "paused": "Lecture en pause pendant que vous parlez",
     "stopped": "Lecture arrêtée",
+    "needs_you": "« {0} » attend votre accord ou votre réponse",
     "voice_off": "Lecture à voix haute désactivée"
   },
   "page": {
