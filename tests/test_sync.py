@@ -292,6 +292,8 @@ class Loop(SyncTest):
         self.calls = []
         self.session_ids = [SESSION]
         self.voice_state = "listen"
+        self.pick = None  # the last switch by voice
+        self.notice = None  # what the voice app wants to be said
         self.waiting = {}  # session id -> what it waits for
         self.sync.call = self.fake_call
         self.chat_sync = self.sync.ChatSync()
@@ -309,7 +311,8 @@ class Loop(SyncTest):
             ]
             return {"sessions": running + [{"tool": "other", "id": "x:1"}]}
         if path == "/push":
-            return {"items": {"claude-voice": {"data": {"state": self.voice_state}}}}
+            status = {"state": self.voice_state, "pick": self.pick, "notice": self.notice}
+            return {"items": {"claude-voice": {"data": status}}}
         if path == "/phones":
             return []
         self.calls.append((path, body))
@@ -500,6 +503,18 @@ class Loop(SyncTest):
         self.write_log(user("second", "2"))
         self.assertEqual(self.spoken_at(1002), [])
 
+    def test_sends_the_chat_of_every_session(self):
+        folder = os.path.dirname(self.log_path)
+        self.session_ids = ["s%d" % number for number in range(30)]
+        for session_id in self.session_ids:
+            self.log_path = os.path.join(folder, session_id + ".jsonl")
+            self.write_log(*[claude(text("a" * 1000))] * 30)
+        calls = self.calls_at(1000)
+        for session_id in self.session_ids:
+            self.assertIn("/push/claude-chat-%s?ttl=120" % session_id, calls)
+        # Together they are not bigger than five full chats
+        self.assertLess(sum(len(json.dumps(body)) for _, body in self.calls), 5 * self.sync.MAX_TOTAL * 1.2)
+
     ALERT = "“backend” is waiting for your approval or answer"
 
     def test_says_once_that_a_session_waits(self):
@@ -534,6 +549,51 @@ class Loop(SyncTest):
         self.assertEqual(self.spoken_at(1030), [])
         self.voice_state = "listen"
         self.assertEqual(self.spoken_at(1031), [self.ALERT])
+
+    def test_no_alert_after_switching_to_the_waiting_session(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.session_ids = [SESSION, "second"]
+        self.calls_at(1000)
+        self.waiting = {SESSION: "permission", "second": "permission"}
+        self.calls_at(1001.5)
+        self.pick = {"id": "claude:" + SESSION, "at": 1001}  # whole seconds
+        self.assertEqual(self.spoken_at(1005), [])
+        self.assertEqual(self.spoken_at(1006), [self.ALERT])  # the other one
+        self.assertEqual(self.spoken_at(1100), [])
+
+        # It waits again later, and the user may have left since the switch
+        self.waiting = {}
+        self.calls_at(1101)
+        self.waiting = {SESSION: "permission"}
+        self.calls_at(1102)
+        self.assertEqual(self.spoken_at(1106), [self.ALERT])
+
+    def test_says_what_became_of_a_command(self):
+        self.notice = {"text": "Switched to hey Claude", "at": 1000500}
+        self.assertEqual(self.spoken_at(1001), [])  # reading is off
+        open(self.sync.VOICE_ON, "w").close()
+        (said,) = self.spoken_at(1002)
+        self.assertNotIn("hey Claude", said)  # it would wake the voice app
+        self.assertEqual(self.spoken_at(1003), [])
+        self.notice = {"text": "Not found", "at": 1004500}
+        self.assertEqual(self.spoken_at(1005), ["Not found"])
+
+        self.notice = {"text": "old", "at": 1010000}
+        self.assertEqual(self.spoken_at(1060), [])
+        self.notice = {"text": "the user goes on", "at": 1070000}
+        self.voice_state = "capture"
+        self.assertEqual(self.spoken_at(1071), [])
+        self.voice_state = "listen"
+        self.assertEqual(self.spoken_at(1072), [])
+
+    def test_an_answer_waits_for_an_announcement(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.calls_at(1000)
+        self.notice = {"text": "Switched", "at": 1001000}
+        self.write_log(user("first", "1"), working(text("on it")))
+        self.assertEqual(self.spoken_at(1001), ["Switched"])
+        self.assertEqual(self.spoken_at(1003), [])
+        self.assertEqual(self.spoken_at(1010), ["on it"])
 
     def test_no_alert_while_reading_is_off(self):
         self.waiting = {SESSION: "permission"}

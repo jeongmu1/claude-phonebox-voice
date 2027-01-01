@@ -11,10 +11,14 @@ let wakeWords = list("wake")
 let lastWords = list("send_after_pause")
 let finishWords = list("send_now")
 let cancelWords = list("cancel")
-let stopReadingWords = list("stop_reading")
+/// The words file keeps the list of the version it was made with, so add what is new since
+let stopReadingWords = list("stop_reading") + defaultList("stop_reading")
 
 let wake = pattern(wakeWords) + (lang["wake_suffix"] as? String ?? "")
 private let wakeAtStart = "^[\\s\(punctuation)]*" + wake
+/// Not as a part of a longer word or expression: "클로드가", "claude.md"
+private let wakeAfterPause =
+    "^[ \(punctuation)]*\(pause)[\\s\(punctuation)]*" + wake + "(?=[,!?。、，！？]|\\.?(?:\\s|$))"
 let finish = pattern(finishWords)
 let cancel = pattern(cancelWords) + atEnd
 let last = lastPattern()
@@ -250,7 +254,7 @@ enum Meaning: Equatable {
 /// Looks at the whole text every time, because the recognizer may rewrite earlier words
 func meaning(of all: String) -> Meaning {
     guard let start = find(wake, in: all) else { return .nothing }
-    let rest = String(all[start.upperBound...])
+    let rest = withoutRepeatedWake(all[start.upperBound...], first: all[start])
     if let canceled = find(cancelThenWake, in: rest) {
         return meaning(of: String(rest[canceled.upperBound...]))
     }
@@ -271,6 +275,35 @@ func meaning(of all: String) -> Meaning {
         return isCanceled(message) ? .canceling(message) : .ending(message)
     }
     return .dictating(message(body))
+}
+
+/// The wake word can come twice: the user repeats it when nothing seems to happen, or the recognizer does.
+/// Only after a pause, and only the same word, because the message itself may begin with a similar one
+private func withoutRepeatedWake(_ rest: Substring, first: Substring) -> String {
+    var rest = String(rest)
+    while let again = find(wakeAfterPause, in: rest) {
+        let next = rest[again].trimmingCharacters(in: marks)
+        guard sameWake(next, String(first)), !startsWithLongerPhrase(rest, than: next) else { break }
+        rest = String(rest[again.upperBound...])
+    }
+    return rest
+}
+
+/// "클로드" and "클로드야" are the same wake word
+private func sameWake(_ first: String, _ second: String) -> Bool {
+    guard let first = find(pattern(wakeWords), in: first).map({ first[$0] }),
+        let second = find(pattern(wakeWords), in: second).map({ second[$0] })
+    else { return false }
+    return same(String(first), String(second))
+}
+
+/// The message may be about "Claude Code" when the wake word is "Claude"
+private func startsWithLongerPhrase(_ text: String, than wake: String) -> Bool {
+    let text = text.trimmingCharacters(in: marks)
+    // Also as the recognizer misspells it, because the corrections are made later
+    return (vocabulary + corrections.map { $0.key }).contains { phrase in
+        plain(phrase).count > plain(wake).count && find("^" + pattern([phrase]), in: text) != nil
+    }
 }
 
 private func message<Text: StringProtocol>(_ text: Text) -> String {
@@ -300,6 +333,16 @@ func switchName(_ body: String) -> String? {
     return isMore ? nil : nameAfterSwitch(body)
 }
 
+/// The session of a message that is not clearly a switch command, but means one that is open:
+/// it has exactly the title that was said, or the message is nothing but its name, as in "backend session"
+func sessionMeant(by body: String, among open: [Session], current: Int?) -> Session? {
+    if let title = switchTitle(body, among: open.map { $0.title }) {
+        return open.first { $0.title == title }
+    }
+    guard let name = nameAfterSwitch(body, pattern: "switch_maybe"), plain(name).count > 1 else { return nil }
+    return pick(name, from: open, current: current)
+}
+
 /// A title may contain words that usually start another instruction, as in "switch to the X and Y session".
 /// So if a session has exactly this title, it is a switch command after all
 func switchTitle(_ body: String, among titles: [String]) -> String? {
@@ -307,11 +350,11 @@ func switchTitle(_ body: String, among titles: [String]) -> String? {
     return titles.first { same($0, name) }
 }
 
-private func nameAfterSwitch(_ body: String) -> String? {
+private func nameAfterSwitch(_ body: String, pattern key: String = "switch") -> String? {
     let said = body.trimmingCharacters(in: marks)
     let maxLength = lang["switch_max"] as? Int ?? 30
     guard said.count <= maxLength,
-        let pattern = lang["switch"] as? String,
+        let pattern = lang[key] as? String, !pattern.isEmpty,
         let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
         let match = regex.firstMatch(in: said, range: NSRange(said.startIndex..., in: said))
     else { return nil }

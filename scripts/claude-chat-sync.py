@@ -22,11 +22,13 @@ VOICE_ON = os.path.join(SCRIPTS, ".claude-voice-on")  # answers are read aloud w
 STOPPED = os.path.join(SCRIPTS, ".claude-voice-stop")  # written by the page and the voice app to stop the answer
 
 # How much of each session the phone gets
-MAX_SESSIONS = 5
+MAX_SESSIONS = 100  # PhoneBox keeps at most 200 values, also those of other programs
 MAX_ITEMS = 80  # messages and tool calls kept per session
 MAX_CHARS = 4000  # per message
 MAX_TOTAL = 20000  # per session
 MAX_BYTES = 50000  # the same in bytes, because PhoneBox refuses more than 64 KB
+FULL_CHATS = 5  # with more sessions than this, each chat gets shorter, so that all together stay as small
+MIN_SHARE = 0.1  # but not shorter than this part of a full one
 ITEM_OVERHEAD = 60  # rough size of an item besides its text, counted towards MAX_TOTAL
 MAX_QUEUE = 10  # messages that are waiting for Claude
 MAX_QUEUED_CHARS = 300  # per waiting message
@@ -47,6 +49,7 @@ CUT_AFTER = 600  # shorten a long answer at the last space between here and MAX_
 MAX_NOTICE_CHARS = 120
 SPEECH_DELAY = 5  # seconds until the phone starts to speak
 SPEECH_CHARS_PER_SECOND = 4  # slow estimate, so we do not think it is finished too early
+NOTICE_MAX_AGE = 20  # do not say what the voice app reported longer ago than this
 WAITING_BEFORE_ALERT = 3  # seconds a question stays open before the phone says so, in case it is answered at once
 
 with open(os.path.join(SCRIPTS, "claude-lang.json"), encoding="utf-8") as f:
@@ -97,14 +100,18 @@ def stop_speech(notice):
     notify(notice, speak=".", stopSpeaking=True)
 
 
-def listening():
+def voice_app():
+    """What the voice app reported last, or {} if it is not running."""
+    items = (call("/push") or {}).get("items") or {}
+    return (items.get("claude-voice") or {}).get("data") or {}
+
+
+def is_listening(app):
     """Whether the voice app is taking dictation or sending, or has just discarded something.
 
     A short "stop" can be over before we look, so the result of it counts too.
     """
-    items = (call("/push") or {}).get("items") or {}
-    app = items.get("claude-voice") or {}
-    return (app.get("data") or {}).get("state") in ("capture", "sending", "cancel")
+    return app.get("state") in ("capture", "sending", "cancel")
 
 
 # --- Text that leaves the Mac ---
@@ -377,15 +384,18 @@ class Transcript:
             except (ValueError, AttributeError, TypeError):
                 continue  # the log format is not documented, so skip what we do not understand
 
-    def view(self):
-        """What the phone shows: the newest items that fit, and the messages waiting for Claude."""
+    def view(self, share=1):
+        """What the phone shows: the newest items that fit, and the messages waiting for Claude.
+
+        share: how much of a full chat may be used
+        """
         items = []
         size = 0
         size_in_bytes = 0
         for item in reversed(self.items):
             size += len(item["t"]) + ITEM_OVERHEAD
             size_in_bytes += len(to_bytes(item))
-            if items and (size > MAX_TOTAL or size_in_bytes > MAX_BYTES):
+            if items and (size > MAX_TOTAL * share or size_in_bytes > MAX_BYTES * share):
                 break
             items.insert(0, item)
         queue = [mask(text)[:MAX_QUEUED_CHARS] for text in self.queue if text and not text.startswith("<")]
@@ -404,7 +414,8 @@ class Reader:
 
     def __init__(self):
         self.waiting = None  # (session id, time of the question, text to read)
-        self.speaking_until = 0  # estimated end of the current answer
+        self.speaking_until = 0  # estimated end of what is being read
+        self.announcing_until = 0  # the same, but only for short announcements. An answer waits for them
 
     def collect(self, logs, session_ids, voice_on):
         """Take new replies and finished answers, even while reading is off, so old ones are never read."""
@@ -428,17 +439,17 @@ class Reader:
         speaking = now < self.speaking_until
         if not self.waiting and not speaking:
             return
-        user_is_talking = listening()
+        user_is_talking = is_listening(voice_app())
         if user_is_talking and speaking:
-            self.speaking_until = 0
+            self.speaking_until = self.announcing_until = 0
             stop_speech(TEXT["paused"])
-        if self.waiting and not user_is_talking:
+        if self.waiting and not user_is_talking and now >= self.announcing_until:
             self.read_waiting(logs, now)
 
     def forget(self):
         """Drop the current and the waiting answer. Later answers are read again."""
         self.waiting = None
-        self.speaking_until = 0
+        self.speaking_until = self.announcing_until = 0
 
     def read_waiting(self, logs, now):
         session_id, asked, text = self.waiting
@@ -450,6 +461,30 @@ class Reader:
     def read(self, text, now):
         notify(text[:MAX_NOTICE_CHARS], speak=text)
         self.speaking_until = now + SPEECH_DELAY + len(text) / SPEECH_CHARS_PER_SECOND
+
+    def announce(self, text, now):
+        self.read(text, now)
+        self.announcing_until = self.speaking_until
+
+
+class Notices:
+    """Says what became of a voice command: the session it chose, or why nothing was sent."""
+
+    def __init__(self):
+        self.said_at = 0  # time of the last notice, in milliseconds as sent by the app
+
+    def update(self, reader, voice_on, now):
+        if not voice_on:
+            return
+        app = voice_app()
+        notice = app.get("notice") or {}
+        at = notice.get("at") or 0
+        if at <= self.said_at:
+            return
+        # If the user already goes on speaking, it is too late
+        if now - at / 1000 <= NOTICE_MAX_AGE and not is_listening(app):
+            reader.announce(spoken(mask(notice["text"])), now)
+        self.said_at = at
 
 
 class Alerts:
@@ -472,12 +507,24 @@ class Alerts:
             if session_id not in self.told and now - since >= WAITING_BEFORE_ALERT
         ]
         # New speech cuts off old speech, so let the answer or the user finish first
-        if not due or reader.waiting or now < reader.speaking_until or listening():
+        if not due or reader.waiting or now < reader.speaking_until:
+            return
+        app = voice_app()
+        if is_listening(app):
+            return
+        if self.switched_to(due[0], app):
+            self.told.add(due[0])
             return
         session = waiting[due[0]]
         name = session.get("title") or session.get("name") or session.get("project") or ""
-        reader.read(TEXT["needs_you"].format(spoken(mask(name))), now)
+        reader.announce(TEXT["needs_you"].format(spoken(mask(name))), now)
         self.told.add(due[0])  # only now, so that it is tried again if PhoneBox did not take it
+
+    def switched_to(self, session_id, app):
+        """Whether the user went to the session by voice while it was waiting, and so knows about it."""
+        pick = app.get("pick") or {}
+        # pick["at"] is in whole seconds
+        return pick.get("id") == "claude:" + session_id and pick["at"] >= int(self.waiting_since[session_id])
 
 
 # --- Main loop ---
@@ -521,6 +568,7 @@ class ChatSync:
         self.sent_at = {}
         self.reader = Reader()
         self.alerts = Alerts()
+        self.notices = Notices()
 
         self.beat = 0
         self.beat_at = 0
@@ -549,16 +597,21 @@ class ChatSync:
             stop_speech(TEXT["stopped"])
         sessions = claude_sessions()
         with_chat = list(sessions)[:MAX_SESSIONS]
+        share = max(MIN_SHARE, min(1, FULL_CHATS / max(1, len(with_chat))))
         for session_id in with_chat:
             try:
                 self.read_log(session_id)
-                self.send_chat(session_id, now)
+                self.send_chat(session_id, share, now)
             except Exception:
                 continue  # one broken session must not stop the others
         session_ids = [session_id for session_id in with_chat if session_id in self.logs]
 
         voice_on = os.path.exists(VOICE_ON)
         self.reader.collect(self.logs, session_ids, voice_on)
+        try:
+            self.notices.update(self.reader, voice_on, now)  # first, so that an answer does not get in between
+        except Exception:
+            pass  # tried again next time
         self.reader.update(self.logs, voice_on, now)
         try:
             self.alerts.update(sessions, self.reader, voice_on, now)  # all sessions, like the red edge on the page
@@ -579,8 +632,8 @@ class ChatSync:
             self.logs[session_id].done = self.logs[session_id].reply = None
         self.logs[session_id].read()
 
-    def send_chat(self, session_id, now):
-        view = json.dumps(self.logs[session_id].view(), ensure_ascii=False)
+    def send_chat(self, session_id, share, now):
+        view = json.dumps(self.logs[session_id].view(share), ensure_ascii=False)
         unchanged = view == self.sent.get(session_id)
         if unchanged and now - self.sent_at.get(session_id, 0) < RESEND_EVERY:
             return

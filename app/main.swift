@@ -8,14 +8,19 @@ import Speech
 
 /// For tests: print what the speech means.
 /// Speech is split by "|" into recognizer results, and a result by "~" into guesses, best first.
-/// A result ending in "#" is the last one before a pause
+/// A result ending in "#" is the last one before a pause, and one ending in "##" before a pause of two seconds
 func printMeaning(of speech: String, titles: [String]) {
     var heard = Dictation()
+    var now = Date()
     for part in speech.split(separator: "|") {
         let isLast = part.hasSuffix("#")
-        heard.hear((isLast ? part.dropLast() : part).split(separator: "~").map(String.init))
+        // Only at the end, because a name may contain one: "issue #12"
+        let speech = part.hasSuffix("##") ? part.dropLast(2) : isLast ? part.dropLast() : part
+        let guesses = speech.split(separator: "~").map(String.init)
+        heard.hear(guesses, at: now)
         if meaning(of: heard.all) != .nothing { heard.capturing = true }
-        if isLast { heard.end() }
+        if isLast { heard.end(at: now) }
+        if part.hasSuffix("##") { now += 2 }
     }
     switch meaning(of: heard.all) {
     case .nothing:
@@ -28,7 +33,8 @@ func printMeaning(of speech: String, titles: [String]) {
         print("capture|" + body)
     case .ending(let body), .finished(let body):
         let text = correct(body)
-        if let name = switchName(text) ?? switchTitle(text, among: titles) {
+        let open = titles.map { Session(id: $0, pid: 0, title: $0, project: "", isWaiting: false) }
+        if let name = switchName(text) ?? sessionMeant(by: text, among: open, current: nil)?.title {
             print("switch|" + name)
         } else {
             print("send|" + text)

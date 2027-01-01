@@ -34,12 +34,14 @@ APP = "ClaudeListen.app"
 SOURCE = "claude-phonebox-voice"  # a copy of this folder, for changing the language later
 BUILT = ".claude-listen-build"  # fingerprint of the sources the installed app was built from
 LANG = "claude-lang.json"
+GRIDS = ".claude-hidden-grids.json"  # which shortcuts we chose in which grid, to undo it
 WORDS = "claude-voice-words.json"  # words of another language are stored next to it, as WORDS + ".ko"
 # What the copy in SOURCE needs
 SOURCE_FILES = ["install-claude-phonebox-voice", "app", "lang", "pages", "scripts"]
 SCRIPTS = [
     "claude-chat-sync.py",
     "claude-target.sh",
+    "claude-close.sh",
     "claude-send.sh",
     "claude-listen.sh",
     "claude-button.sh",
@@ -57,6 +59,7 @@ STATE = [
     ".claude-voice-log",
     ".claude-volume",
     "claude-voice-learned.json",
+    GRIDS,
     ".claude-chat-sync.lock",
     BUILT,
     # Left behind if a script is stopped while saving
@@ -182,6 +185,7 @@ def shortcuts(lang):
         shortcut("claude-voice-stop", lang, "⏹️", "claude-chat-sync.py", " --stop"),
         # {value} is the process id of a Claude session
         shortcut("claude-target", lang, "🎯", "claude-target.sh", " {value}", takes_number=True),
+        shortcut("claude-close", lang, "✖️", "claude-close.sh", " {value}", takes_number=True),
         shortcut("claude-send", lang, "💬", "claude-send.sh", " {value}", takes_number=True),
         shortcut("claude-learn-toggle", lang, "📖", "claude-learn.py", " --toggle"),
         shortcut("claude-words", lang, "⚙️", "claude-words.py"),
@@ -324,6 +328,58 @@ def merge(settings, lang, all_languages):
         update_widgets(old, new)
 
 
+def shortcut_grids(settings):
+    """Every grid of shortcuts with a name for it, also those inside a stack of widgets."""
+
+    def grids_in(widgets, place):
+        for widget in widgets:
+            if not isinstance(widget, dict):
+                continue
+            name = "%s/%s" % (place, widget.get("id"))
+            if widget.get("type") == "shortcuts":
+                yield name, widget
+            inner = (widget.get("options") or {}).get("widgets")
+            if isinstance(inner, list):
+                yield from grids_in(inner, name)
+
+    for page in settings["pages"]:
+        yield from grids_in(page.get("widgets", []), page["id"])
+
+
+def hide_shortcuts(settings, lang, hidden):
+    """Keep our shortcuts out of the grids that show all of them. Only our pages run them, and they still can.
+
+    hidden: what an earlier call chose in each grid. Returns the same for this one. A grid in which the user
+    chose the shortcuts is left alone.
+    """
+    ours = {item["id"] for item in shortcuts(lang)}
+    others = [item["id"] for item in settings["shortcuts"] if item["id"] not in ours]
+    chosen = {}
+    for name, widget in shortcut_grids(settings):
+        options = widget.get("options") or {}
+        ids = options.get("ids")  # an empty choice means all
+        if others and (not ids or ids == hidden.get(name)):
+            widget["options"] = dict(options, ids=others)
+            chosen[name] = others
+    return chosen
+
+
+def show_all_shortcuts(settings, hidden):
+    """Undo hide_shortcuts, except where the user has changed the choice since."""
+    for name, widget in shortcut_grids(settings):
+        options = widget.get("options") or {}
+        if options.get("ids") and options["ids"] == hidden.get(name):
+            del options["ids"]
+
+
+def hidden_grids():
+    """What hide_shortcuts chose the last time."""
+    try:
+        return json.loads(read(DEST, GRIDS))
+    except (OSError, ValueError):
+        return {}
+
+
 def update_widgets(old_page, new_page):
     """Replace only the code of our widgets. The user may have moved, resized or removed them."""
     new_html = {
@@ -336,6 +392,7 @@ def update_widgets(old_page, new_page):
 
 def remove(settings, lang):
     """Take our shortcuts and pages out of the settings."""
+    show_all_shortcuts(settings, hidden_grids())
     our_shortcuts = {item["id"] for item in shortcuts(lang)}.union(FORMER_SHORTCUTS)
     settings["shortcuts"] = [item for item in settings["shortcuts"] if item["id"] not in our_shortcuts]
     settings["pages"] = [
@@ -556,6 +613,7 @@ def install(lang, old_code, known, before, version):
     settings = json.loads(before)
     # First what can stop the installation
     merge(settings, lang, known.values())
+    hidden = hide_shortcuts(settings, lang, hidden_grids())
     check_words(lang)
 
     # Files before settings, so the new pages never call a script that is not there yet
@@ -568,6 +626,7 @@ def install(lang, old_code, known, before, version):
 
     messages = lang["install"]
     save_settings(settings, before, version, messages)
+    write_json(os.path.join(DEST, GRIDS), hidden)  # only now, because it must match the saved settings
     delete_former_scripts()  # after the settings, which may still have called them
     page_name = lang["names"]["voice"]
     if old_code is None:  # the first time

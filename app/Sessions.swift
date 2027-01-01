@@ -31,7 +31,8 @@ func sessions(_ data: Data) -> [Session] {
 }
 
 /// Finds the session with the most similar name, or nil if none is clearly the best.
-/// Speech rarely matches a name exactly, so this compares how many pairs of letters they share
+/// Speech rarely matches a name exactly, so this compares how many pairs of letters they share, and how words
+/// sound that are written in another script
 func pick(_ name: String, from open: [Session], current: Int?) -> Session? {
     let nextWords = lang["next"] as? [String] ?? []
     if nextWords.contains(name.lowercased()) {
@@ -43,16 +44,20 @@ func pick(_ name: String, from open: [Session], current: Int?) -> Session? {
     }
 
     let spoken = plain(name)
-    let wanted = pairs(spoken)
-    guard !wanted.isEmpty else { return nil }
+    guard !spoken.isEmpty else { return nil }
+    // "deploy" must reach the session "deploy" although there is a "deploy rollback" too
+    let exact = open.filter { same($0.title, name) }
+    if exact.count == 1 { return exact[0] }
 
-    let scored = open.map { session -> (session: Session, score: Double) in
-        // A single letter has no pairs, so compare letters
-        let has =
-            spoken.count < 2
-            ? letters(plain(session.title + session.project))
-            : pairs(plain(session.title)).union(pairs(plain(session.project)))
-        return (session, Double(wanted.intersection(has).count) / Double(wanted.count))
+    // "issue 13" is never the session "issue 12"
+    let saidNumbers = numbers(name)
+    let possible = open.filter { saidNumbers.isSubset(of: numbers($0.title + " " + $0.project)) }
+    let scored = possible.map { session -> (session: Session, score: Double) in
+        let names = [session.title, session.project]
+        let sound = soundScore(name, in: names) { word in similarity(plain(word), to: names) }
+        // One of two words is not enough: "mobile login" is not "login page"
+        let score = max(similarity(spoken, to: names), sound > 0.5 ? sound : 0)
+        return (session, score)
     }
     let ranked = scored.sorted { $0.score > $1.score }
     guard let best = ranked.first, best.score >= 0.5 else { return nil }
@@ -72,6 +77,25 @@ func nextWaiting(in open: [Session], after current: Int?) -> Session? {
     let index = open.firstIndex { $0.pid == current } ?? -1
     let inTurn = open[(index + 1)...] + open[..<(index + 1)]
     return inTurn.first { $0.isWaiting }
+}
+
+private func numbers(_ text: String) -> Set<String> {
+    // "1,000" is one number
+    let ungrouped = text.replacingOccurrences(
+        of: "(?<=\\d),(?=\\d{3}(?!\\d))",
+        with: "",
+        options: .regularExpression
+    )
+    return Set(ungrouped.split { !$0.isNumber }.map(String.init))
+}
+
+/// The part of the pairs of letters that one of the names has too
+private func similarity(_ spoken: [Character], to names: [String]) -> Double {
+    let wanted = pairs(spoken)
+    // A single letter has no pairs, so compare letters
+    let has = names.map { spoken.count < 2 ? letters(plain($0)) : pairs(plain($0)) }
+    let shared = wanted.intersection(has.reduce([]) { $0.union($1) })
+    return wanted.isEmpty ? 0 : Double(shared.count) / Double(wanted.count)
 }
 
 private func letters(_ text: [Character]) -> Set<String> {

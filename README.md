@@ -6,7 +6,7 @@ Turn a spare phone into a Claude Code screen you can talk to. An add-on for [Pho
 
 > "Hey Claude, run the tests and fix what fails, over and out."
 
-- **Chat view**: follow up to five running Claude Code sessions live on the phone.
+- **Chat view**: follow all running Claude Code sessions live on the phone, and close the ones you no longer need.
 - **Voice input**: your words go to the session you picked, without switching the terminal tab you are looking at.
 - **Read aloud**: the phone reads Claude's answer when it finishes, and its first reply if it goes on working.
 - **Waiting sessions**: the phone shows and says when a session needs your approval or answer.
@@ -47,7 +47,7 @@ With PhoneBox running, paste this into Terminal:
 curl -fsSL https://raw.githubusercontent.com/jeongmu1/claude-phonebox-voice/main/setup.sh | bash
 ```
 
-It downloads the latest release and builds the voice app on your Mac. Everything stays in PhoneBox's `scripts` folder. You can read [setup.sh](setup.sh) first.
+It downloads the latest release and builds the voice app on your Mac. Its files stay in PhoneBox's `scripts` folder. In the PhoneBox settings, which are backed up first, it adds two pages and the shortcuts they use, and hides these from your [shortcut grids](docs/guide.md#shortcuts). You can read [setup.sh](setup.sh) first.
 
 Or ask Claude Code to do it:
 

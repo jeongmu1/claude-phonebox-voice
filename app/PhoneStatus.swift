@@ -30,6 +30,9 @@ final class PhoneStatus {
     /// The session chosen by voice, so the phone can show it
     var picked: [String: Any]?
 
+    /// What the phone should read aloud
+    private var notice: [String: Any]?
+
     private(set) var state = State.start
     private var text = ""
     private var shownAt = Date()
@@ -46,6 +49,11 @@ final class PhoneStatus {
     var isResultOld: Bool {
         guard let showTime = state.showTime else { return false }
         return seconds(since: shownAt) >= showTime
+    }
+
+    /// Goes out with the next status. The sync script passes it on, because it knows when the phone is speaking
+    func say(_ text: String) {
+        notice = ["text": text, "at": Int(Date().timeIntervalSince1970 * 1000)]
     }
 
     func show(_ newState: State, _ newText: String) {
@@ -73,6 +81,7 @@ final class PhoneStatus {
             "text": text,
             "n": beat,
             "pick": picked ?? NSNull(),
+            "notice": notice ?? NSNull(),
             "learn": learn,
             "again": canSendAgain(),
         ]
