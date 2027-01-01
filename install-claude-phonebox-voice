@@ -322,6 +322,42 @@ def merge(settings, lang, all_languages):
             sys.exit(lang["install"]["page_taken"].format(new["id"]))
         rename(old, "title", new["title"], all_languages)
         update_widgets(old, new)
+    hide_shortcuts(settings, lang)
+
+
+def shortcut_grids(settings):
+    return [
+        widget
+        for page in settings["pages"]
+        for widget in page.get("widgets", [])
+        if widget.get("type") == "shortcuts"
+    ]
+
+
+def other_shortcuts(settings, lang):
+    """The ids of the shortcuts that are not ours, in order."""
+    ours = {item["id"] for item in shortcuts(lang)}
+    return [item["id"] for item in settings["shortcuts"] if item["id"] not in ours]
+
+
+def hide_shortcuts(settings, lang):
+    """Keep our shortcuts out of the grids that show all of them. Only our pages run them, and they still can.
+
+    A grid in which the user chose the shortcuts is left alone.
+    """
+    others = other_shortcuts(settings, lang)
+    for widget in shortcut_grids(settings):
+        options = widget.get("options") or {}
+        if others and not options.get("ids"):  # an empty choice means all
+            widget["options"] = dict(options, ids=others)
+
+
+def show_all_shortcuts(settings, lang):
+    """Undo hide_shortcuts, so that a grid shows shortcuts added later again."""
+    others = other_shortcuts(settings, lang)
+    for widget in shortcut_grids(settings):
+        if (widget.get("options") or {}).get("ids") == others:
+            del widget["options"]["ids"]
 
 
 def update_widgets(old_page, new_page):
@@ -336,6 +372,7 @@ def update_widgets(old_page, new_page):
 
 def remove(settings, lang):
     """Take our shortcuts and pages out of the settings."""
+    show_all_shortcuts(settings, lang)
     our_shortcuts = {item["id"] for item in shortcuts(lang)}.union(FORMER_SHORTCUTS)
     settings["shortcuts"] = [item for item in settings["shortcuts"] if item["id"] not in our_shortcuts]
     settings["pages"] = [
