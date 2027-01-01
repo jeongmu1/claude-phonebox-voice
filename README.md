@@ -82,6 +82,7 @@ curl -fsSL https://raw.githubusercontent.com/jeongmu1/claude-phonebox-voice/main
 | "Hey Claude, stop" | Stops the answer being read aloud. Nothing is sent |
 | "Hey Claude, switch to the backend session, over and out" | Switches to the session with the closest title or project name |
 | "Hey Claude, switch to the next session, over and out" | Switches to the next session |
+| "Hey Claude, switch to the waiting session, over and out" | Switches to a session that waits for your approval or answer. Answer it in Terminal |
 
 If the end word is misheard, tap **Send** or **Discard** on the voice page. The buttons appear while you dictate and act right away.
 
@@ -142,7 +143,7 @@ The volume is lowered while you speak. The ⚙️ window also has switches for t
 ## Add a language
 
 1. Copy `lang/en.json` to a new file named with the language code, such as `lang/it.json`.
-2. Translate the text, and set `lang`, `name` (shown in the installer), `locale`, the wake words and the `switch` pattern. Set `spaces` to false if the language has no spaces between words. The capture group that matches in `switch` must contain the session name. `switch_not` finds sentences that go on with another instruction, which are sent as a message; it may be empty.
+2. Translate the text, and set `lang`, `name` (shown in the installer), `locale`, the wake words and the `switch` pattern. Set `spaces` to false if the language has no spaces between words. The capture group that matches in `switch` must contain the session name. `switch_not` finds sentences that go on with another instruction, which are sent as a message; it may be empty. `next` and `waiting` are the names for the next session and for one that waits for an answer, as they come out of `switch`.
 3. Add sample phrases to `tests/speech/it.json` and run `sh tests/run.sh`.
 
 ## Contributing

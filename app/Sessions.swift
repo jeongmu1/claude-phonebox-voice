@@ -37,6 +37,10 @@ func pick(_ name: String, from open: [Session], current: Int?) -> Session? {
     if nextWords.contains(name.lowercased()) {
         return next(in: open, after: current)
     }
+    let waitingWords = lang["waiting"] as? [String] ?? []
+    if waitingWords.contains(where: { same($0, name) }) {
+        return nextWaiting(in: open, after: current)
+    }
 
     let spoken = plain(name)
     let wanted = pairs(spoken)
@@ -61,6 +65,13 @@ private func next(in open: [Session], after current: Int?) -> Session? {
     guard open.count > 1 else { return nil }
     let index = open.firstIndex { $0.pid == current } ?? -1
     return open[(index + 1) % open.count]
+}
+
+/// The next session that waits for the user's approval or answer. The current one comes last
+func nextWaiting(in open: [Session], after current: Int?) -> Session? {
+    let index = open.firstIndex { $0.pid == current } ?? -1
+    let inTurn = open[(index + 1)...] + open[..<(index + 1)]
+    return inTurn.first { $0.isWaiting }
 }
 
 private func letters(_ text: [Character]) -> Set<String> {
