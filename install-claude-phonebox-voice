@@ -385,6 +385,15 @@ def permission_texts(known):
     return files
 
 
+def native_arch():
+    """The processor type of this Mac. Started from an Intel program on Apple silicon, this script and the
+    compiler run as Intel programs too, and so would the voice app. It then crashes while listening.
+    """
+    command = ["/usr/sbin/sysctl", "-n", "hw.optional.arm64"]
+    answer = subprocess.run(command, capture_output=True, text=True).stdout
+    return "arm64" if answer.strip() == "1" else "x86_64"
+
+
 def build(lang, known):
     """Build the voice app on this Mac. Returns False if the installed app is up to date.
 
@@ -396,7 +405,8 @@ def build(lang, known):
     texts = permission_texts(known)
 
     all_code = "".join(read(path) for path in sources)
-    fingerprint = hashlib.sha256(b"".join(texts.values()) + all_code.encode()).hexdigest()
+    arch = native_arch()
+    fingerprint = hashlib.sha256(b"".join(texts.values()) + (all_code + arch).encode()).hexdigest()
     if os.path.isdir(app) and os.path.exists(stamp) and read(stamp) == fingerprint:
         return False
 
@@ -413,7 +423,7 @@ def build(lang, known):
             with open(path, "wb") as f:
                 f.write(content)
         try:
-            subprocess.run([SWIFTC, "-O", *sources, "-o", program], check=True)
+            subprocess.run(["/usr/bin/arch", "-" + arch, SWIFTC, "-O", *sources, "-o", program], check=True)
             subprocess.run(["/usr/bin/codesign", "--force", "-s", "-", new_app], check=True)
         except (OSError, subprocess.CalledProcessError):
             sys.exit(lang["install"]["build_fail"])
