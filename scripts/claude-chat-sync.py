@@ -263,7 +263,8 @@ class Transcript:
         self.done = None  # the final answer, once the turn has finished
         self.unanswered = False  # Claude has not written anything since the user's last message
         self.reply = None  # the first text after that message, if Claude goes on working
-        self.replied = ""  # the same text, to notice when it is the final answer too
+        self.first_text = ""  # the same text, until it is known that Claude goes on
+        self.replied = ""  # a reply that was taken to be read, to notice when it is the final answer too
 
     def add(self, kind, text, note=None):
         """Secrets are hidden before cutting, because half a secret would not be recognized."""
@@ -287,7 +288,7 @@ class Transcript:
         elif kind == "system" and entry.get("subtype") == "turn_duration":
             # Without more text, the answer is the reply that was already read
             self.done = self.answer if self.answer != self.replied else None
-            self.answer = self.replied = ""
+            self.answer = self.first_text = self.replied = ""
         elif kind == "attachment":
             attachment = entry.get("attachment") or {}
             if attachment.get("type") == "queued_command":
@@ -331,19 +332,24 @@ class Transcript:
             self.asked = timestamp or self.asked
             self.unanswered = True
             self.reply = None
+            self.first_text = ""
 
     def add_claude(self, block, goes_on):
         if block.get("type") == "text" and block.get("text", "").strip():
             text = block["text"].strip()
             self.answer = mask(text)
-            if self.unanswered and goes_on:
-                self.reply = self.replied = self.answer
+            if self.unanswered:
+                self.first_text = self.answer
             self.unanswered = False
             self.add("a", text)
         elif block.get("type") == "tool_use":
             item = self.add("t", block.get("name") or "?", tool_note(block.get("input")))
             item["s"] = "run"
             self.running_tools[block.get("id")] = item
+            goes_on = True  # the text before it may have been logged without a stop reason
+        if goes_on and self.first_text:
+            self.reply = self.first_text
+            self.first_text = ""
 
     def read(self):
         """Take in what was written to the log since the last call."""
@@ -400,14 +406,16 @@ class Reader:
         self.speaking_until = 0  # estimated end of the current answer
 
     def collect(self, logs, session_ids, voice_on):
-        """Take new replies and the answers that have just finished, even while reading is off, so old ones are never read."""
+        """Take new replies and finished answers, even while reading is off, so old ones are never read."""
         latest = max(session_ids, key=lambda session_id: logs[session_id].asked, default=None)
         for session_id in session_ids:
             log = logs[session_id]
-            answer = log.done or log.reply
-            log.done = log.reply = None
-            if voice_on and answer and session_id == latest:
-                text = spoken(answer)
+            done, log.done = log.done, None
+            reply, log.reply = log.reply, None
+            if voice_on and (done or reply) and session_id == latest:
+                if not done:
+                    log.replied = reply
+                text = spoken(done or reply)
                 if text:
                     self.waiting = (session_id, log.asked, text)
 

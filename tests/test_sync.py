@@ -442,6 +442,39 @@ class Loop(SyncTest):
         self.write_log(TURN_FINISHED)
         self.assertEqual(self.spoken_at(1004), ["answer"])
 
+    def test_finds_the_reply_without_a_stop_reason(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.calls_at(1000)
+        self.write_log(user("first", "1"), claude(text("on it")))
+        self.assertEqual(self.spoken_at(1001), [])  # may still be the final answer
+        self.write_log(claude({"type": "tool_use", "id": "t1", "name": "Bash", "input": {}}))
+        self.assertEqual(self.spoken_at(1002), ["on it"])
+        self.write_log(claude(text("looking further")), claude({"type": "tool_use", "id": "t2", "name": "Bash"}))
+        self.assertEqual(self.spoken_at(1003), [])
+
+    def test_reads_the_answer_if_the_reply_was_not_read(self):
+        self.calls_at(1000)
+        self.write_log(user("first", "1"), working(text("on it")))
+        self.assertEqual(self.spoken_at(1001), [])  # reading is off
+        open(self.sync.VOICE_ON, "w").close()
+        self.write_log(TURN_FINISHED)
+        self.assertEqual(self.spoken_at(1002), ["on it"])
+
+        # The same after a start in the middle of a turn
+        self.write_log(user("second", "2"), working(text("sure")))
+        self.chat_sync = self.sync.ChatSync()
+        self.assertEqual(self.spoken_at(1003), [])
+        self.write_log(TURN_FINISHED)
+        self.assertEqual(self.spoken_at(1004), ["sure"])
+
+    def test_the_same_words_in_the_next_turn_are_read(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.calls_at(1000)
+        self.write_log(user("first", "1"), working(text("done")), claude(text("answer")), TURN_FINISHED)
+        self.assertEqual(self.spoken_at(1001), ["answer"])
+        self.write_log(user("second", "2"), claude(text("done")), TURN_FINISHED)
+        self.assertEqual(self.spoken_at(1002), ["done"])
+
     def test_reads_only_the_answer_if_the_reply_is_just_as_new(self):
         open(self.sync.VOICE_ON, "w").close()
         self.calls_at(1000)
