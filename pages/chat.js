@@ -286,7 +286,9 @@ function sessionTab(session) {
   return tab;
 }
 
+// The edge of the card is red while any session waits, also one that is not shown
 function drawStatus() {
+  document.body.classList.toggle('waiting', sessions.some(isWaiting));
   var session = findSession(shownId);
   var text = '';
   if (session && isWaiting(session)) text = '{{waiting}}';

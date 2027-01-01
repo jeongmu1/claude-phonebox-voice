@@ -142,6 +142,7 @@
     "hidden": "[ausgeblendet]",
     "paused": "Vorlesen pausiert, während du sprichst",
     "stopped": "Vorlesen gestoppt",
+    "needs_you": "„{0}“ wartet auf deine Freigabe oder Antwort",
     "voice_off": "Vorlesen aus"
   },
   "page": {

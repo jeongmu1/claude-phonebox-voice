@@ -279,6 +279,21 @@ async function checkTouch(name, page) {
   check(name, log.querySelectorAll('.row').length === MESSAGES + 2, 'stays frozen after a switch');
 }
 
+// The edge of the card tells that any session waits for the user, and must not catch taps
+async function checkWaiting(name, page) {
+  const edge = () => page.getComputedStyle(page.document.body, '::after');
+  const isMarked = () => edge().content !== 'none';
+  check(name, !isMarked(), 'marks the card while nobody waits');
+  const sessions = [1, 2, 3, 4].map(sampleSession);
+  sessions[3].waitingFor = 'permission';
+  page.H.work({ sessions });
+  check(name, isMarked(), 'does not mark the card while another session waits');
+  check(name, edge().pointerEvents === 'none', 'the mark catches taps');
+  checkClipping(name + ' waiting', page);
+  feedSessions(page, [1, 2, 3, 4]);
+  check(name, !isMarked(), 'keeps the mark after the answer');
+}
+
 // PhoneBox may leave out a session for a moment
 async function checkMissingSession(name, page) {
   const shown = () => {
@@ -422,6 +437,7 @@ async function checkPage(language, kind, html) {
     const log = page.document.getElementById('log');
     check(name, log.scrollHeight - log.scrollTop - log.clientHeight < 4, 'button does not go to the newest');
     if (kind === 'voice-chat') await checkVoicePage(page);
+    await checkWaiting(name, page);
     await checkTouch(name, page);
     await checkMissingSession(name, page);
     await checkSyncStart(name, page);

@@ -276,3 +276,19 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Edge of the card while a session waits for the user. It blinks at first and then stays */
+.waiting::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  border: 3px solid #ef4444;
+  border-radius: 12px;
+  pointer-events: none;
+  animation: blink .8s ease-in-out 5;
+}
+@keyframes blink {
+  50% {
+    opacity: .15;
+  }
+}
