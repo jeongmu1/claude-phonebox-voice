@@ -47,7 +47,7 @@ With PhoneBox running, paste this into Terminal:
 curl -fsSL https://raw.githubusercontent.com/jeongmu1/claude-phonebox-voice/main/setup.sh | bash
 ```
 
-It downloads the latest release and builds the voice app on your Mac. Everything stays in PhoneBox's `scripts` folder. You can read [setup.sh](setup.sh) first.
+It downloads the latest release and builds the voice app on your Mac. Its files stay in PhoneBox's `scripts` folder. In the PhoneBox settings, which are backed up first, it adds two pages and the shortcuts they use, and hides these from your [shortcut grids](docs/guide.md#shortcuts). You can read [setup.sh](setup.sh) first.
 
 Or ask Claude Code to do it:
 

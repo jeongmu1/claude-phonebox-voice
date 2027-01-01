@@ -74,6 +74,10 @@ The volume is lowered while you speak. The ⚙️ window also has switches for t
 
 The installer asks for your language the first time and keeps it afterward. To change it later, tap ⚙️ on the voice page. To skip the question, put `-s -- --lang ja` after `bash`. The languages are `en`, `zh`, `es`, `fr`, `de`, `pt`, `ja` and `ko`. Your page layout and wake words are kept. The installer stops on PhoneBox versions it has not been tested with; add `--any-version` in the same way to try anyway.
 
+## Shortcuts
+
+The pages run their actions as PhoneBox shortcuts. The installer hides these from every shortcut grid that shows all shortcuts, by choosing your other ones in it. Do not delete them, or the buttons on the pages stop working. A shortcut you add later appears in such a grid after the next update, or when you choose it in the settings of the grid. Uninstalling shows all shortcuts there again. A grid in which you chose the shortcuts yourself is not changed.
+
 ## Add a language
 
 1. Copy `lang/en.json` to a new file named with the language code, such as `lang/it.json`.

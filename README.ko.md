@@ -47,7 +47,7 @@ PhoneBox를 켠 상태에서 터미널에 붙여 넣습니다.
 curl -fsSL https://raw.githubusercontent.com/jeongmu1/claude-phonebox-voice/main/setup.sh | bash
 ```
 
-최신 릴리스를 받아 맥에서 음성 앱을 빌드합니다. 파일은 모두 PhoneBox의 `scripts` 폴더에 들어갑니다. 먼저 [setup.sh](setup.sh)를 읽어 봐도 됩니다.
+최신 릴리스를 받아 맥에서 음성 앱을 빌드합니다. 파일은 모두 PhoneBox의 `scripts` 폴더에 들어갑니다. PhoneBox 설정은 먼저 백업한 뒤, 페이지 2개와 그 페이지가 쓰는 단축키를 추가하고 이 단축키를 기존 [단축키 화면](docs/guide.ko.md#단축키)에서 숨깁니다. 먼저 [setup.sh](setup.sh)를 읽어 봐도 됩니다.
 
 Claude Code에 맡겨도 됩니다.
 

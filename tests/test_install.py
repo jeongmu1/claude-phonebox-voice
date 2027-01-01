@@ -329,6 +329,52 @@ chmod +x "$output"
         self.assertEqual(FakePhoneBox.settings, EMPTY)
         self.assertEqual(os.listdir(self.scripts), [])
 
+    def test_hides_our_shortcuts_from_the_grid(self):
+        grid = {"id": "grid", "type": "shortcuts", "options": {"columns": 4}}
+        chosen = {"id": "chosen", "type": "shortcuts", "options": {"ids": ["claude-listen", "mute"]}}
+        all_chosen = {"id": "all", "type": "shortcuts", "options": {"ids": ["mute"]}}
+        stack = {"id": "stack", "type": "stack", "options": {"widgets": [copy.deepcopy(grid)]}}
+        FakePhoneBox.settings["pages"].append({"id": "deck", "widgets": [grid, chosen, all_chosen, stack]})
+        before = copy.deepcopy(FakePhoneBox.settings)
+
+        def shown():
+            widgets = self.page("deck")["widgets"]
+            self.assertEqual(widgets[1:3], [chosen, all_chosen])  # the user's own choices
+            self.assertEqual(widgets[3]["options"]["widgets"][0], widgets[0])
+            self.assertEqual(widgets[0]["options"]["columns"], 4)
+            return widgets[0]["options"]["ids"]
+
+        for _ in ("install", "update"):
+            self.install("--lang", "en")
+            self.assertEqual(shown(), ["mute"])
+            # Hidden only: the pages still need them
+            self.assertIn("claude-listen", [item["id"] for item in FakePhoneBox.settings["shortcuts"]])
+
+        # A shortcut added later is shown after an update, and does not keep the grid from being restored
+        for new in ("lock", "sleep"):
+            for settings in (FakePhoneBox.settings, before):
+                settings["shortcuts"].append({"id": new, "label": new})
+            if new == "lock":
+                self.install()
+                self.assertEqual(shown(), ["mute", "lock"])
+        self.install("--uninstall")
+        self.assertEqual(FakePhoneBox.settings, before)
+
+    def test_keeps_a_grid_the_user_changed_later(self):
+        FakePhoneBox.settings["pages"].append({"id": "deck", "widgets": [{"id": "grid", "type": "shortcuts"}]})
+        self.install("--lang", "en")
+        self.page("deck")["widgets"][0]["options"] = {"ids": ["claude-listen"]}
+        for command in ([], ["--uninstall"]):
+            self.install(*command)
+            self.assertEqual(self.page("deck")["widgets"][0]["options"], {"ids": ["claude-listen"]})
+
+    def test_grid_without_other_shortcuts(self):
+        """An empty choice would show all of them, so there is nothing to choose."""
+        FakePhoneBox.settings["shortcuts"] = []
+        FakePhoneBox.settings["pages"].append({"id": "deck", "widgets": [{"id": "grid", "type": "shortcuts"}]})
+        self.install("--lang", "en")
+        self.assertNotIn("options", self.page("deck")["widgets"][0])
+
     def test_update_removes_parts_of_earlier_versions(self):
         self.install("--lang", "en")
         old_script = os.path.join(self.scripts, "claude-front.sh")
