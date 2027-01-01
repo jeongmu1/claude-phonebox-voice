@@ -26,7 +26,7 @@ Nothing is sent while Claude waits for your approval or an answer. Choose in Ter
 
 ## When a session waits for you
 
-While any session waits, the edge of the chat is red. With 🔊 on, the phone also says once which session it is, after about 3 seconds and not while you speak or an answer is being read. A session that was already waiting when you turn 🔊 on is not announced.
+While any session waits, the edge of the chat is red. With 🔊 on, the phone also says once which session it is, after about 3 seconds and not while you speak or an answer is being read. A session that was already waiting when you turn 🔊 on is not announced, and neither is one you have just switched to by voice.
 
 ## Default words in each language
 

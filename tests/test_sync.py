@@ -292,6 +292,7 @@ class Loop(SyncTest):
         self.calls = []
         self.session_ids = [SESSION]
         self.voice_state = "listen"
+        self.pick = None  # the last switch by voice
         self.waiting = {}  # session id -> what it waits for
         self.sync.call = self.fake_call
         self.chat_sync = self.sync.ChatSync()
@@ -309,7 +310,7 @@ class Loop(SyncTest):
             ]
             return {"sessions": running + [{"tool": "other", "id": "x:1"}]}
         if path == "/push":
-            return {"items": {"claude-voice": {"data": {"state": self.voice_state}}}}
+            return {"items": {"claude-voice": {"data": {"state": self.voice_state, "pick": self.pick}}}}
         if path == "/phones":
             return []
         self.calls.append((path, body))
@@ -534,6 +535,24 @@ class Loop(SyncTest):
         self.assertEqual(self.spoken_at(1030), [])
         self.voice_state = "listen"
         self.assertEqual(self.spoken_at(1031), [self.ALERT])
+
+    def test_no_alert_after_switching_to_the_waiting_session(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.session_ids = [SESSION, "second"]
+        self.calls_at(1000)
+        self.waiting = {SESSION: "permission", "second": "permission"}
+        self.calls_at(1001.5)
+        self.pick = {"id": "claude:" + SESSION, "at": 1001}  # whole seconds
+        self.assertEqual(self.spoken_at(1005), [])
+        self.assertEqual(self.spoken_at(1006), [self.ALERT])  # the other one
+        self.assertEqual(self.spoken_at(1100), [])
+
+        # It waits again later, and the user may have left since the switch
+        self.waiting = {}
+        self.calls_at(1101)
+        self.waiting = {SESSION: "permission"}
+        self.calls_at(1102)
+        self.assertEqual(self.spoken_at(1106), [self.ALERT])
 
     def test_no_alert_while_reading_is_off(self):
         self.waiting = {SESSION: "permission"}
