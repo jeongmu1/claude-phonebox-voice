@@ -168,7 +168,7 @@ function checkClipping(name, page) {
   if (body.scrollWidth > page.innerWidth + 1) found.push('body-x ' + body.scrollWidth);
   if (body.scrollHeight > page.innerHeight + 1) found.push('body-y ' + body.scrollHeight);
 
-  for (const id of ['log', 'guide', 'said', 'step', 'mic', 'speak', 'stop', 'head', 'talk', 'bar', 'learn', 'words', 'send', 'discard', 'again']) {
+  for (const id of ['log', 'guide', 'said', 'step', 'mic', 'speak', 'stop', 'hidden', 'closing', 'restoring', 'head', 'talk', 'bar', 'learn', 'words', 'send', 'discard', 'again']) {
     const element = page.document.getElementById(id);
     if (element && element.offsetWidth) found.push(...checkElement(page, element));
   }
@@ -294,6 +294,145 @@ async function checkTouch(name, page) {
   feed(page, 'listen', '', MESSAGES + 2);
   await wait(50);
   check(name, log.querySelectorAll('.row').length === MESSAGES + 2, 'stays frozen after a switch');
+}
+
+// Any number of sessions can be reached by a swipe over the tabs
+async function checkManyTabs(name, page) {
+  const tabs = page.document.getElementById('tabs');
+  const isInView = (tab) => {
+    const box = tab.getBoundingClientRect();
+    const view = tabs.getBoundingClientRect();
+    return box.left >= view.left - 1 && box.right <= view.right + 1;
+  };
+  const numbers = Array.from({ length: 20 }, (_, index) => index + 1);
+  feedSessions(page, numbers);
+  check(name, tabs.children.length === 20, 'does not show all tabs: ' + tabs.children.length);
+  check(name, tabs.scrollWidth > tabs.clientWidth * 2, 'squeezes the tabs together');
+
+  tabs.children[19].click();
+  check(name, isInView(tabs.children[19]), 'does not scroll to the chosen tab');
+  tabs.children[0].click();
+  check(name, isInView(tabs.children[0]), 'does not scroll back to the chosen tab');
+
+  // News about a session must not stop a swipe
+  const first = tabs.children[0];
+  tabs.scrollLeft = 300;
+  const sessions = numbers.map(sampleSession);
+  sessions[5].status = 'busy';
+  page.H.work({ sessions });
+  check(name, tabs.scrollLeft === 300, 'moves the tabs while the user looks at them');
+  check(name, tabs.children[0] === first, 'replaces the tabs');
+  feedSessions(page, [1, 2, 3, 4]);
+  check(name, tabs.children.length === 4, 'keeps tabs of closed sessions');
+}
+
+// The cross asks first. A session can be ended on the Mac, or only lose its tab until it is needed again
+async function checkClosing(name, page) {
+  const get = (id) => page.document.getElementById(id);
+  const names = () => [...page.document.querySelectorAll('.tab')].map((tab) => tab.textContent.slice(-1)).join('');
+  const shown = () => page.document.querySelector('.tab.on').textContent.slice(-1);
+  const pressCross = async (index) => {
+    get('tabs').children[index].click();
+    await wait(600);
+    get('tabs').children[index].querySelector('button').click();
+  };
+  const ended = () => page.calls.filter((call) => call[0] === 'claude-close').join();
+  feedSessions(page, [1, 2, 3, 4]);
+
+  await pressCross(1);
+  check(name, get('close-ask').offsetHeight > 0 && get('close-ask').textContent.includes('title 2'), 'does not ask');
+  checkClipping(name + ' closing', page);
+  for (const id of ['close-end', 'close-hide', 'close-keep']) {
+    const box = get(id).getBoundingClientRect();
+    check(name, box.right <= page.innerWidth && box.height >= 30, id + ' does not fit');
+  }
+  get('close-keep').click();
+  check(name, closed() && names() === '1234' && !ended(), 'closes after Cancel');
+
+  await pressCross(1);
+  get('close-hide').click();
+  check(name, closed() && names() === '134' && shown() === '3', 'hides wrongly: ' + names() + shown());
+  check(name, get('hidden').textContent === '+1' && !ended(), 'does not count the hidden tab');
+  await pressCross(2);
+  get('close-hide').click();
+  check(name, names() === '13' && shown() === '3', 'hides the last one wrongly: ' + names() + shown());
+  const choices = () => [...get('choices').children];
+  get('hidden').click();
+  check(name, choices().map((choice) => choice.textContent.slice(-1)).join('') === '24', 'does not offer both');
+  checkClipping(name + ' restoring', page);
+  choices()[1].click();
+  check(name, names() === '134' && shown() === '4', 'brings back another tab: ' + names() + shown());
+  check(name, !get('restoring').offsetHeight, 'keeps asking which tab');
+  get('hidden').click();
+  choices()[0].click();
+  check(name, names() === '1234' && !get('hidden').offsetWidth, 'does not bring the last one back');
+
+  // A busy session stays hidden until it starts to work again
+  await pressCross(0);
+  get('close-hide').click();
+  feedSessions(page, [1, 2, 3, 4]);
+  check(name, names() === '234', 'shows a busy session again at once: ' + names());
+  const sessions = [1, 2, 3, 4].map(sampleSession);
+  sessions[0].status = 'idle';
+  page.H.work({ sessions });
+  check(name, names() === '234', 'shows an idle session again: ' + names());
+  sessions[0].waitingFor = 'permission';
+  page.H.work({ sessions });
+  check(name, names() === '1234', 'keeps a waiting session hidden: ' + names());
+
+  // The other way: it waits while it works, without a break
+  feedSessions(page, [1, 2, 3, 4]);
+  await pressCross(0);
+  get('close-hide').click();
+  check(name, names() === '234', 'does not hide it again');
+  page.H.work({ sessions: [{ ...sampleSession(1), waitingFor: 'permission' }, ...[2, 3, 4].map(sampleSession)] });
+  check(name, names() === '1234', 'keeps a busy session hidden when it waits: ' + names());
+  // Hidden while it waits, the edge still tells
+  await pressCross(0);
+  get('close-hide').click();
+  check(name, names() === '234' && page.document.body.classList.contains('waiting'), 'hides that one waits');
+  // After a new id it is still the same session
+  feedSessions(page, [1, 2, 3, 4]);
+  page.H.work({ sessions: [{ ...sampleSession(1), id: 'claude:new' }, ...[2, 3, 4].map(sampleSession)] });
+  check(name, names() === '234', 'shows a hidden session with a new id: ' + names());
+
+  for (const index of [0, 0, 0]) {
+    await pressCross(index);
+    get('close-hide').click();
+  }
+  check(name, get('hidden').textContent === '+4' && get('log').textContent.includes('+'), 'says nothing is running');
+  while (!get('hidden').hidden) {
+    get('hidden').click();
+    choices()[0].click();
+  }
+
+  // A double tap on another tab only chooses it
+  feedSessions(page, [1, 2, 3, 4]);
+  get('tabs').children[2].click();
+  get('tabs').children[2].querySelector('button').click();
+  check(name, closed(), 'asks after a double tap');
+
+  // A switch by voice leaves the question behind
+  await pressCross(1);
+  const push = (at) => page.H.push({ items: { 'claude-voice': { at: at * 1000, data: { pick: { id: 'claude:s4', at } } } } });
+  push(2000);
+  check(name, closed() && shown() === '4', 'still asks after a switch by voice: ' + shown());
+  feed(page);
+
+  await pressCross(3);
+  feedSessions(page, [1, 2, 3]);
+  check(name, closed(), 'still asks about a session that is gone');
+
+  await pressCross(1);
+  get('close-end').click();
+  check(name, ended() === 'claude-close,102' && names() === '13', 'does not end the session: ' + ended());
+  feedSessions(page, [1, 2, 3, 4]);
+  await wait(16000);
+  check(name, names() === '1234', 'hides a session that did not end: ' + names());
+
+  function closed() {
+    return !get('closing').offsetHeight;
+  }
 }
 
 // The edge of the card tells that any session waits for the user, and must not catch taps
@@ -501,6 +640,9 @@ function checkLabels(name, page) {
     const hasWords = /\p{L}/u.test(button.textContent + (button.getAttribute('aria-label') || ''));
     check(name, hasWords, button.id + ' has no name');
   }
+  // The page holds listen.html too, so the same id could be used twice
+  const ids = [...page.document.querySelectorAll('[id]')].map((element) => element.id);
+  check(name, new Set(ids).size === ids.length, 'uses an id twice: ' + ids.sort());
   const toggle = page.document.querySelector('#learn, #speak');
   if (toggle) check(name, toggle.getAttribute('aria-pressed') === 'true', toggle.id + ' does not say it is on');
 }
@@ -530,9 +672,11 @@ async function checkPage(language, kind, html) {
     else await checkTalkBar(name, frame);
     await checkWaiting(name, page);
     await checkTouch(name, page);
+    await checkManyTabs(name, page);
     await checkMissingSession(name, page);
     await checkSyncStart(name, page);
     await checkFollowing(name, page);
+    await checkClosing(name, page); // last, because it takes longer than the sync script may be silent
   }
   for (const error of page.errors) problems.push(name + ' error: ' + error);
   frame.remove();
