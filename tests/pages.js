@@ -327,7 +327,7 @@ async function checkReading(name, frame) {
 }
 
 // The voice page may only choose the speech target while it is visible.
-// A tap brings the session to the front
+// A tap chooses the session, but must not bring its tab to the front on the Mac
 async function checkVoicePage(page) {
   const calls = () => JSON.stringify(page.calls.filter((call) => call[0] !== 'claude-chat-sync'));
   if (calls() !== '[]') problems.push('ran while hidden: ' + calls());
@@ -339,7 +339,7 @@ async function checkVoicePage(page) {
   page.document.querySelectorAll('.tab')[1].click();
   await wait(50);
   const lastCall = page.calls[page.calls.length - 1];
-  if (lastCall.join() !== 'claude-front,102') problems.push('tap: ' + lastCall);
+  if (lastCall.join() !== 'claude-target,102') problems.push('tap: ' + lastCall);
 }
 
 // The page starts the sync script when it is silent, but not while the Mac is away

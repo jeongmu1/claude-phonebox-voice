@@ -311,6 +311,18 @@ chmod +x "$output"
         self.assertEqual(FakePhoneBox.settings, EMPTY)
         self.assertEqual(os.listdir(self.scripts), [])
 
+    def test_update_removes_parts_of_earlier_versions(self):
+        self.install("--lang", "en")
+        old_script = os.path.join(self.scripts, "claude-front.sh")
+        for command in ([], ["--uninstall"]):
+            with self.subTest(command=command):
+                FakePhoneBox.settings["shortcuts"].append({"id": "claude-front", "label": "To front"})
+                open(old_script, "w").close()
+                self.install(*command)
+                self.assertNotIn("claude-front", [item["id"] for item in FakePhoneBox.settings["shortcuts"]])
+                self.assertIn("mute", [item["id"] for item in FakePhoneBox.settings["shortcuts"]])
+                self.assertFalse(os.path.exists(old_script))
+
     def test_broken_words_file_stops_before_any_change(self):
         self.install("--lang", "en")
         before = copy.deepcopy(FakePhoneBox.settings)
