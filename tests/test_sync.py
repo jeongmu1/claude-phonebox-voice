@@ -551,6 +551,23 @@ class Loop(SyncTest):
         self.assertEqual(self.spoken_at(1004), [])
         self.assertEqual(self.spoken_at(1060), [self.ALERT])
 
+    def test_says_it_for_a_session_without_a_chat_on_the_phone(self):
+        open(self.sync.VOICE_ON, "w").close()
+        others = ["other-%d" % number for number in range(self.sync.MAX_SESSIONS)]
+        self.session_ids = others + ["last"]
+        self.waiting = {"last": "permission"}
+        self.assertNotIn("/push/claude-chat-last?ttl=120", self.calls_at(1000))
+        self.assertEqual(self.spoken_at(1003), [self.ALERT])
+
+    def test_tries_an_alert_again_if_it_could_not_be_sent(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.waiting = {SESSION: "permission"}
+        self.calls_at(1000)
+        with mock.patch.object(self.sync, "notify", side_effect=OSError):
+            self.assertIn("/push/claude-chat?ttl=60", self.calls_at(1015))
+        self.assertEqual(self.spoken_at(1016), [self.ALERT])
+        self.assertEqual(self.spoken_at(1100), [])
+
 
 if __name__ == "__main__":
     unittest.main()
