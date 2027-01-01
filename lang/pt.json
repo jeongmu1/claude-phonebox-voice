@@ -25,6 +25,11 @@
     "cancel": [
       "cancelar mensagem"
     ],
+    "stop_reading": [
+      "pare",
+      "silêncio",
+      "pare de ler"
+    ],
     "chime": true,
     "lower_music": true,
     "vocabulary": [
@@ -135,6 +140,7 @@
     "cut": "…(cortado)",
     "hidden": "[oculto]",
     "paused": "Leitura pausada enquanto você fala",
+    "stopped": "Leitura interrompida",
     "voice_off": "Leitura em voz alta desativada"
   },
   "page": {
@@ -170,6 +176,7 @@
     "again": "Reenviar",
     "label_learn": "Aprender palavras",
     "label_words": "Claude: ajustes de voz",
+    "label_stop": "Parar a leitura desta resposta",
     "label_speak": "Ler em voz alta"
   },
   "dialog": {
@@ -203,6 +210,7 @@
     "voice": "Voz do Claude",
     "claude-chat-sync": "Sincronizar chat do Claude",
     "claude-voice-toggle": "Claude: ler em voz alta",
+    "claude-voice-stop": "Claude: parar a leitura",
     "claude-target": "Escolher sessão do Claude",
     "claude-send": "Enviar fala para o Claude",
     "claude-listen": "Claude: ouvir",

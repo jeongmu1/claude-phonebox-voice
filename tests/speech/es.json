@@ -24,5 +24,9 @@
   ["Oye Claude ve a la sesión del usuario para que caduque antes cambio y fuera", "send|ve a la sesión del usuario para que caduque antes"],
   ["Oye Claude cambia a la sesión api de pruebas de integración en la red cambio y fuera", "switch|api de pruebas de integración en la red"],
   ["Oye Claude ve a la sesión backend y ejecuta todos los tests de integración cambio y fuera", "send|ve a la sesión backend y ejecuta todos los tests de integración"],
-  ["Oye Claude ve a la sesión backend para revisar los tests cambio y fuera", "send|ve a la sesión backend para revisar los tests"]
+  ["Oye Claude ve a la sesión backend para revisar los tests cambio y fuera", "send|ve a la sesión backend para revisar los tests"],
+  ["oye Claude basta", "cancel"],
+  ["oye Claude silencio.", "cancel"],
+  ["oye Claude deja de leer", "cancel"],
+  ["oye Claude basta cambio y fuera", "send|basta"]
 ]

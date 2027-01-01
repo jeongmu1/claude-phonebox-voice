@@ -349,6 +349,44 @@ class Loop(SyncTest):
         self.assertEqual(self.spoken_at(1003), ["."])  # the user interrupts
         self.assertEqual(self.spoken_at(1004), [])
 
+    def test_a_short_stop_command_is_not_missed(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.calls_at(1000)
+        self.write_log(user("first", "1"), claude(text("answer")), TURN_FINISHED)
+        self.assertEqual(self.spoken_at(1001), ["answer"])
+        self.voice_state = "cancel"  # said and discarded between two looks
+        self.assertEqual(self.spoken_at(1002), ["."])
+
+    def phone_shows_speaking(self, now):
+        self.chat_sync.beat_at = 0  # send the status now
+        self.calls_at(now)
+        return [body["speaking"] for path, body in self.calls if path == "/push/claude-chat?ttl=60"]
+
+    def test_stops_only_the_current_answer(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.calls_at(1000)
+        self.write_log(user("first", "1"), claude(text("long answer " * 20)), TURN_FINISHED)
+        self.assertEqual(self.phone_shows_speaking(1001), [True])
+
+        self.calls = []
+        with mock.patch.object(self.sync.sys, "argv", ["claude-chat-sync.py", "--stop"]):
+            self.sync.main()
+        self.assertEqual([body["speak"] for _, body in self.calls], ["."])
+        self.assertEqual(self.phone_shows_speaking(1002), [False])
+        self.assertFalse(os.path.exists(self.sync.STOPPED))
+
+        self.write_log(user("second", "2"), claude(text("next answer")), TURN_FINISHED)
+        self.assertEqual(self.spoken_at(1003), ["next answer"])
+
+    def test_tells_the_phone_when_an_answer_starts_and_ends(self):
+        open(self.sync.VOICE_ON, "w").close()
+        self.calls_at(1000)
+        self.write_log(user("first", "1"), claude(text("answer")), TURN_FINISHED)
+        heartbeat = "/push/claude-chat?ttl=60"
+        self.assertIn(heartbeat, self.calls_at(1001))
+        self.assertNotIn(heartbeat, self.calls_at(1002))
+        self.assertIn(heartbeat, self.calls_at(1010))
+
     def test_skips_an_answer_when_the_user_asked_something_new(self):
         open(self.sync.VOICE_ON, "w").close()
         self.calls_at(1000)

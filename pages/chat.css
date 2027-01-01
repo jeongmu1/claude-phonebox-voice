@@ -70,17 +70,20 @@ body {
   background: #ef4444;
 }
 
-/* Read-aloud button, on the voice page only */
-#speak {
+/* Read-aloud button and the one that stops the current answer, on the voice page only */
+#speak,
+#stop {
   flex: none;
   width: 44px;
   height: 28px;
   border: 1px solid #444;
   border-radius: 5px;
   background: none;
+  color: #fff;
   font-size: 15px;
 }
-#speak[hidden] {
+#speak[hidden],
+#stop[hidden] {
   display: none;
 }
 #speak.on {

@@ -19,6 +19,7 @@ import urllib.request
 BASE = os.path.expanduser("~/Library/Application Support/PhoneBox")
 SCRIPTS = os.path.join(BASE, "scripts")
 VOICE_ON = os.path.join(SCRIPTS, ".claude-voice-on")  # answers are read aloud while this file exists
+STOPPED = os.path.join(SCRIPTS, ".claude-voice-stop")  # the user stopped the current answer
 
 # How much of each session the phone gets
 MAX_SESSIONS = 5
@@ -91,10 +92,13 @@ def stop_speech(notice):
 
 
 def listening():
-    """Whether the voice app is taking dictation or sending."""
+    """Whether the voice app is taking dictation or sending, or has just discarded something.
+
+    A short "stop" can be over before we look, so the result of it counts too.
+    """
     items = (call("/push") or {}).get("items") or {}
     app = items.get("claude-voice") or {}
-    return (app.get("data") or {}).get("state") in ("capture", "sending")
+    return (app.get("data") or {}).get("state") in ("capture", "sending", "cancel")
 
 
 # --- Text that leaves the Mac ---
@@ -390,8 +394,7 @@ class Reader:
     def update(self, logs, voice_on, now):
         """Start the waiting answer when the user is quiet, and stop reading when they start speaking."""
         if not voice_on:
-            self.waiting = None
-            self.speaking_until = 0
+            self.forget()
             return
         speaking = now < self.speaking_until
         if not self.waiting and not speaking:
@@ -402,6 +405,11 @@ class Reader:
             stop_speech(TEXT["paused"])
         if self.waiting and not user_is_talking:
             self.read_waiting(logs, now)
+
+    def forget(self):
+        """Drop the current and the waiting answer. Later answers are read again."""
+        self.waiting = None
+        self.speaking_until = 0
 
     def read_waiting(self, logs, now):
         session_id, asked, text = self.waiting
@@ -443,7 +451,7 @@ class ChatSync:
 
         self.beat = 0
         self.beat_at = 0
-        self.voice_sent = None  # last read-aloud state the phone was told
+        self.voice_sent = None  # last (reading is on, an answer is being read) the phone was told
 
         self.phone_checked_at = 0
         self.phone_seen_at = self.phonebox_seen_at = time.time()
@@ -470,6 +478,9 @@ class ChatSync:
                 continue  # one broken session must not stop the others
         session_ids = [session_id for session_id in session_ids if session_id in self.logs]
 
+        if os.path.exists(STOPPED):
+            os.remove(STOPPED)
+            self.reader.forget()
         voice_on = os.path.exists(VOICE_ON)
         self.reader.collect(self.logs, session_ids, voice_on)
         self.reader.update(self.logs, voice_on, now)
@@ -498,12 +509,14 @@ class ChatSync:
 
     def send_heartbeat(self, voice_on, now):
         """The page starts this script again when the number stops changing."""
-        if now - self.beat_at < HEARTBEAT_EVERY and voice_on == self.voice_sent:
+        speaking = now < self.reader.speaking_until
+        voice = (voice_on, speaking)
+        if now - self.beat_at < HEARTBEAT_EVERY and voice == self.voice_sent:
             return
         self.beat += 1
         self.beat_at = now
-        self.voice_sent = voice_on
-        status = {"n": self.beat, "voice": voice_on, "words": main_words()}
+        self.voice_sent = voice
+        status = {"n": self.beat, "voice": voice_on, "speaking": speaking, "words": main_words()}
         call("/push/claude-chat?ttl=%d" % HEARTBEAT_TTL, status)
 
     def check_phone(self, now):
@@ -529,6 +542,12 @@ def toggle_voice():
         pass  # reading is off either way
 
 
+def stop_answer():
+    """Stop the current answer and keep reading aloud on. The running copy notices the file."""
+    open(STOPPED, "w").close()
+    stop_speech(TEXT["stopped"])
+
+
 def lock_single_copy():
     """Returns the locked file, or None if another copy is running. The lock lasts while the file is open."""
     lock = open(os.path.join(SCRIPTS, ".claude-chat-sync.lock"), "w")
@@ -550,6 +569,9 @@ def detach():
 
 
 def main():
+    if sys.argv[1:] == ["--stop"]:
+        stop_answer()
+        return
     if sys.argv[1:] == ["--voice"]:
         toggle_voice()
     lock = lock_single_copy()  # keep the variable: closing the file would release the lock

@@ -53,6 +53,7 @@ FORMER_SHORTCUTS = ["claude-front"]
 STATE = [
     ".claude-voice-target",
     ".claude-voice-on",
+    ".claude-voice-stop",
     ".claude-voice-log",
     ".claude-volume",
     "claude-voice-learned.json",
@@ -178,6 +179,7 @@ def shortcuts(lang):
     return [
         shortcut("claude-chat-sync", lang, "🔄", "claude-chat-sync.py"),
         shortcut("claude-voice-toggle", lang, "🔊", "claude-chat-sync.py", " --voice"),
+        shortcut("claude-voice-stop", lang, "⏹️", "claude-chat-sync.py", " --stop"),
         # {value} is the process id of a Claude session
         shortcut("claude-target", lang, "🎯", "claude-target.sh", " {value}", takes_number=True),
         shortcut("claude-send", lang, "💬", "claude-send.sh", " {value}", takes_number=True),

@@ -24,6 +24,11 @@
     "cancel": [
       "Diktat abbrechen"
     ],
+    "stop_reading": [
+      "stopp",
+      "stop",
+      "Ruhe"
+    ],
     "chime": true,
     "lower_music": true,
     "vocabulary": [
@@ -136,6 +141,7 @@
     "cut": "…(gekürzt)",
     "hidden": "[ausgeblendet]",
     "paused": "Vorlesen pausiert, während du sprichst",
+    "stopped": "Vorlesen gestoppt",
     "voice_off": "Vorlesen aus"
   },
   "page": {
@@ -171,6 +177,7 @@
     "again": "Erneut senden",
     "label_learn": "Wörter lernen",
     "label_words": "Claude-Spracheinstellungen",
+    "label_stop": "Vorlesen dieser Antwort stoppen",
     "label_speak": "Vorlesen"
   },
   "dialog": {
@@ -204,6 +211,7 @@
     "voice": "Claude Voice",
     "claude-chat-sync": "Claude-Chat-Sync",
     "claude-voice-toggle": "Claude vorlesen lassen",
+    "claude-voice-stop": "Claude-Vorlesen stoppen",
     "claude-target": "Claude-Zielsession",
     "claude-send": "Gesprochenes an Claude senden",
     "claude-listen": "Claude hört zu",
