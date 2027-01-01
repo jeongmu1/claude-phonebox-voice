@@ -11,12 +11,15 @@ let wakeWords = list("wake")
 let lastWords = list("send_after_pause")
 let finishWords = list("send_now")
 let cancelWords = list("cancel")
+let stopReadingWords = list("stop_reading")
 
 let wake = pattern(wakeWords) + (lang["wake_suffix"] as? String ?? "")
 private let wakeAtStart = "^[\\s\(punctuation)]*" + wake
 let finish = pattern(finishWords)
 let cancel = pattern(cancelWords) + atEnd
 let last = lastPattern()
+/// Only these words and nothing else: the wake word has stopped the reading, so there is nothing to send
+private let stopReading = "^" + pattern(stopReadingWords) + atEnd
 /// The user cancels and starts again without a pause
 private let cancelThenWake = pattern(cancelWords) + "[\\s\(punctuation)]*(?=\(wake))"
 
@@ -221,6 +224,9 @@ func meaning(of all: String) -> Meaning {
         return meaning(of: String(rest[canceled.upperBound...]))
     }
     let body = rest.trimmingCharacters(in: marks)
+    if find(stopReading, in: body) != nil {
+        return .canceling("")
+    }
     // Before the end words, because the cancel word may end with one of them
     if isCanceled(body) {
         return .canceling(message(body))

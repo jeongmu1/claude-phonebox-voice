@@ -1,5 +1,6 @@
 var tabs = document.getElementById('tabs');
 var speakButton = document.getElementById('speak');
+var stopButton = document.getElementById('stop');
 var log = document.getElementById('log');
 var downButton = document.getElementById('down');
 var statusLine = document.getElementById('step');
@@ -12,7 +13,7 @@ var READING_TIME = 30000; // how long older messages stay in place after the las
 var SYNC_SILENCE = 45000; // start the sync script after this long without a sign of life
 var FIRST_SYNC_WAIT = 5000; // the same, right after the page opens
 var SYNC_RETRY = 60000; // shortest time between two starts
-var SPEAK_SETTLE = 4000; // keep the tapped state of the read-aloud button until the Mac has caught up
+var SPEAK_SETTLE = 4000; // keep the tapped state of the read-aloud buttons until the Mac has caught up
 var PICK_MAX_AGE = 60000; // ignore older session switches made by voice
 var MISSING_TIME = 10000; // PhoneBox may leave out a session for a moment, so wait before showing another
 
@@ -48,6 +49,8 @@ var lastBeatAt = Date.now() - (SYNC_SILENCE - FIRST_SYNC_WAIT);
 var syncStartedAt = 0;
 var readAloud = false;
 var speakTappedAt = 0;
+var answerPlaying = false; // the phone is reading an answer aloud
+var stopTappedAt = 0;
 var lastPickAt = 0; // time of the last session switch by voice, as sent by the app
 
 // ---- Markdown to DOM ----
@@ -496,7 +499,9 @@ function unwrap(entry) {
 function readSyncStatus(status) {
   if (!status) return;
   readAloud = status.voice === true;
+  answerPlaying = status.speaking === true;
   if (Date.now() - speakTappedAt > SPEAK_SETTLE) drawSpeakButton();
+  drawStopButton();
   if (status.n !== lastBeat) {
     lastBeat = status.n;
     lastBeatAt = Date.now();
@@ -553,6 +558,11 @@ function drawSpeakButton() {
   speakButton.setAttribute('aria-pressed', readAloud);
 }
 
+function drawStopButton() {
+  var justStopped = Date.now() - stopTappedAt < SPEAK_SETTLE;
+  stopButton.hidden = !IS_VOICE_PAGE || !answerPlaying || !readAloud || justStopped;
+}
+
 // The voice page can also read aloud and choose the session that receives speech
 function startVoice() {
   var pageVisible = false;
@@ -571,7 +581,13 @@ function startVoice() {
     readAloud = !readAloud;
     speakTappedAt = Date.now();
     drawSpeakButton();
+    drawStopButton();
     phonebox.run('claude-voice-toggle');
+  };
+  stopButton.onclick = function () {
+    stopTappedAt = Date.now();
+    drawStopButton();
+    phonebox.run('claude-voice-stop');
   };
 
   new IntersectionObserver(function (entries) {
@@ -587,6 +603,7 @@ function startVoice() {
   });
 
   setInterval(updateTarget, 1000);
+  setInterval(drawStopButton, 1000); // shows it again if the tap did not reach the Mac
 }
 
 if (IS_VOICE_PAGE) startVoice();

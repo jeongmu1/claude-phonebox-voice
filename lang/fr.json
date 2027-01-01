@@ -25,6 +25,11 @@
     "cancel": [
       "annule ce message"
     ],
+    "stop_reading": [
+      "stop",
+      "silence",
+      "arrête de lire"
+    ],
     "chime": true,
     "lower_music": true,
     "vocabulary": [
@@ -137,6 +142,7 @@
     "cut": "…(tronqué)",
     "hidden": "[masqué]",
     "paused": "Lecture en pause pendant que vous parlez",
+    "stopped": "Lecture arrêtée",
     "voice_off": "Lecture à voix haute désactivée"
   },
   "page": {
@@ -172,6 +178,7 @@
     "again": "Renvoyer",
     "label_learn": "Apprendre les mots",
     "label_words": "Réglages vocaux de Claude",
+    "label_stop": "Arrêter la lecture de cette réponse",
     "label_speak": "Lecture à voix haute"
   },
   "dialog": {
@@ -205,6 +212,7 @@
     "voice": "Claude Voix",
     "claude-chat-sync": "Synchro des messages Claude",
     "claude-voice-toggle": "Lecture à voix haute de Claude",
+    "claude-voice-stop": "Arrêter la lecture de Claude",
     "claude-target": "Session Claude cible",
     "claude-send": "Envoyer la dictée à Claude",
     "claude-listen": "Écoute Claude",

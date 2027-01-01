@@ -23,5 +23,9 @@
   ["Hey Claude, wechsle zum Branch Main. Ende der Durchsage.", "send|wechsle zum Branch Main"],
   ["Hey Claude, der Consumer soll jede ungültige Nachricht verwerfen. Ende der Durchsage.", "send|der Consumer soll jede ungültige Nachricht verwerfen"],
   ["Hey Claude, wechsle zur Session Login und Tests. Ende der Durchsage.", "switch|Login und Tests"],
-  ["Hey Claude geh in meine Session und warte Ende der Durchsage", "send|geh in meine Session und warte"]
+  ["Hey Claude geh in meine Session und warte Ende der Durchsage", "send|geh in meine Session und warte"],
+  ["hey Claude stopp", "cancel"],
+  ["hey Claude stop.", "cancel"],
+  ["hey Claude Ruhe", "cancel"],
+  ["hey Claude stopp Ende der Durchsage", "send|stopp"]
 ]

@@ -19,5 +19,9 @@
   ["Dis Claude, passe à une autre session. Fin de transmission.", "switch|autre"],
   ["Dis Claude, passe à une session Redis. Fin de transmission.", "send|passe à une session Redis"],
   ["Dis Claude, change de session de base de données. Fin de transmission.", "send|change de session de base de données"],
-  ["Dis Claude, ajoute un bouton pour annuler ce message.", "capture|ajoute un bouton pour annuler ce message"]
+  ["Dis Claude, ajoute un bouton pour annuler ce message.", "capture|ajoute un bouton pour annuler ce message"],
+  ["dis Claude stop", "cancel"],
+  ["dis Claude silence.", "cancel"],
+  ["dis Claude arrête de lire", "cancel"],
+  ["dis Claude stop fin de transmission", "send|stop"]
 ]

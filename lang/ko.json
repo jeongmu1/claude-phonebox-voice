@@ -24,6 +24,11 @@
     "cancel": [
       "음성취소"
     ],
+    "stop_reading": [
+      "그만",
+      "그만 읽어",
+      "조용히"
+    ],
     "chime": true,
     "lower_music": true,
     "vocabulary": [
@@ -125,6 +130,7 @@
     "cut": "…(생략)",
     "hidden": "[가림]",
     "paused": "말하는 동안 읽어주기 멈춤",
+    "stopped": "읽기 중단됨",
     "voice_off": "읽어주기 꺼짐"
   },
   "page": {
@@ -160,6 +166,7 @@
     "again": "다시 보내기",
     "label_learn": "단어 자동 학습",
     "label_words": "Claude 음성 설정",
+    "label_stop": "이 답변 읽기 중단",
     "label_speak": "읽어주기"
   },
   "dialog": {
@@ -193,6 +200,7 @@
     "voice": "Claude 음성",
     "claude-chat-sync": "Claude 대화 동기화",
     "claude-voice-toggle": "Claude 읽어주기",
+    "claude-voice-stop": "Claude 읽기 중단",
     "claude-target": "Claude 세션 고르기",
     "claude-send": "Claude에 말 보내기",
     "claude-listen": "Claude 듣기 켜기/끄기",

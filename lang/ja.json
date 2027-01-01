@@ -21,6 +21,11 @@
       "音声取り消し",
       "音声取消"
     ],
+    "stop_reading": [
+      "ストップ",
+      "止めて",
+      "静かに"
+    ],
     "chime": true,
     "lower_music": true,
     "vocabulary": [
@@ -126,6 +131,7 @@
     "cut": "…(省略)",
     "hidden": "[非表示]",
     "paused": "発話中は読み上げを一時停止",
+    "stopped": "読み上げを停止しました",
     "voice_off": "読み上げオフ"
   },
   "page": {
@@ -161,6 +167,7 @@
     "again": "再送信",
     "label_learn": "単語の自動学習",
     "label_words": "Claude 音声入力の設定",
+    "label_stop": "この回答の読み上げを停止",
     "label_speak": "読み上げ"
   },
   "dialog": {
@@ -194,6 +201,7 @@
     "voice": "Claude 音声",
     "claude-chat-sync": "Claude 会話の同期",
     "claude-voice-toggle": "Claude 読み上げ",
+    "claude-voice-stop": "Claude 読み上げ停止",
     "claude-target": "Claude 送信先の選択",
     "claude-send": "Claudeに音声を送信",
     "claude-listen": "Claude 音声待機",
