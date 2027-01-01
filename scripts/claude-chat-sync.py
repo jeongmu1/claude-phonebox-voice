@@ -73,7 +73,7 @@ def call(path, body=None):
     return json.loads(raw) if raw else None
 
 
-def notify(text, speak):
+def notify(text, speak, **more):
     """Show a notice on the phone and read `speak` aloud. New speech cuts off old speech."""
     notice = {
         "title": "Claude",
@@ -81,13 +81,18 @@ def notify(text, speak):
         "speak": speak,
         "lang": LANG["locale"],
         "level": "info",
+        **more,
     }
     call("/notify", notice)
 
 
 def stop_speech(notice):
-    """Cut off the current answer. PhoneBox has no stop call, so speak something that makes no sound."""
-    notify(notice, speak=".")
+    """Cut off the current answer.
+
+    Early 0.13 versions of PhoneBox do not know stopSpeaking and read the dot instead, which also cuts it off.
+    Newer ones ignore the dot. Some engines say it out loud.
+    """
+    notify(notice, speak=".", stopSpeaking=True)
 
 
 def listening():

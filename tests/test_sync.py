@@ -42,6 +42,7 @@ def text(value):
     return {"type": "text", "text": value}
 
 
+STOP = object()
 TURN_FINISHED = {"type": "system", "subtype": "turn_duration"}
 
 
@@ -304,7 +305,12 @@ class Loop(SyncTest):
 
     def spoken_at(self, now):
         self.calls_at(now)
-        return [body["speak"] for path, body in self.calls if path == "/notify"]
+        return self.spoken()
+
+    def spoken(self):
+        """What the phone was told to say, or STOP."""
+        notices = [body for path, body in self.calls if path == "/notify"]
+        return [STOP if body.get("stopSpeaking") is True else body["speak"] for body in notices]
 
     def test_sends_changes_and_repeats_before_they_expire(self):
         chat = "/push/claude-chat-%s?ttl=120" % SESSION
@@ -346,7 +352,7 @@ class Loop(SyncTest):
         self.voice_state = "listen"
         self.assertEqual(self.spoken_at(1002), ["new answer"])
         self.voice_state = "capture"
-        self.assertEqual(self.spoken_at(1003), ["."])  # the user interrupts
+        self.assertEqual(self.spoken_at(1003), [STOP])  # the user interrupts
         self.assertEqual(self.spoken_at(1004), [])
 
     def test_skips_an_answer_when_the_user_asked_something_new(self):
