@@ -97,14 +97,18 @@ def stop_speech(notice):
     notify(notice, speak=".", stopSpeaking=True)
 
 
-def listening():
+def voice_app():
+    """What the voice app reported last, or {} if it is not running."""
+    items = (call("/push") or {}).get("items") or {}
+    return (items.get("claude-voice") or {}).get("data") or {}
+
+
+def is_listening(app):
     """Whether the voice app is taking dictation or sending, or has just discarded something.
 
     A short "stop" can be over before we look, so the result of it counts too.
     """
-    items = (call("/push") or {}).get("items") or {}
-    app = items.get("claude-voice") or {}
-    return (app.get("data") or {}).get("state") in ("capture", "sending", "cancel")
+    return app.get("state") in ("capture", "sending", "cancel")
 
 
 # --- Text that leaves the Mac ---
@@ -428,7 +432,7 @@ class Reader:
         speaking = now < self.speaking_until
         if not self.waiting and not speaking:
             return
-        user_is_talking = listening()
+        user_is_talking = is_listening(voice_app())
         if user_is_talking and speaking:
             self.speaking_until = 0
             stop_speech(TEXT["paused"])
@@ -472,12 +476,24 @@ class Alerts:
             if session_id not in self.told and now - since >= WAITING_BEFORE_ALERT
         ]
         # New speech cuts off old speech, so let the answer or the user finish first
-        if not due or reader.waiting or now < reader.speaking_until or listening():
+        if not due or reader.waiting or now < reader.speaking_until:
+            return
+        app = voice_app()
+        if is_listening(app):
+            return
+        if self.switched_to(due[0], app):
+            self.told.add(due[0])
             return
         session = waiting[due[0]]
         name = session.get("title") or session.get("name") or session.get("project") or ""
         reader.read(TEXT["needs_you"].format(spoken(mask(name))), now)
         self.told.add(due[0])  # only now, so that it is tried again if PhoneBox did not take it
+
+    def switched_to(self, session_id, app):
+        """Whether the user went to the session by voice while it was waiting, and so knows about it."""
+        pick = app.get("pick") or {}
+        # pick["at"] is in whole seconds
+        return pick.get("id") == "claude:" + session_id and pick["at"] >= int(self.waiting_since[session_id])
 
 
 # --- Main loop ---
