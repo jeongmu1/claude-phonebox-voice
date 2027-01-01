@@ -9,6 +9,7 @@
 
 <div id="head">
   <div id="tabs"></div>
+  <button id="hidden" aria-label="{{label_hidden}}" aria-expanded="false" hidden></button>
   <button id="stop" aria-label="{{label_stop}}" hidden>⏹</button>
   <button id="speak" aria-label="{{label_speak}}">🔇</button>
   <button id="talk" aria-label="{{label_talk}}" aria-expanded="false" hidden>🎙️</button>
@@ -16,6 +17,16 @@
 <div id="box">
   <div id="log"></div>
   <button id="down" hidden>{{latest}}</button>
+  <div id="restoring" class="panel" hidden>
+    <p>{{hidden_ask}}</p>
+    <div id="choices"></div>
+  </div>
+  <div id="closing" class="panel" hidden>
+    <p id="close-ask"></p>
+    <button id="close-end">{{close_end}}</button>
+    <button id="close-hide">{{close_hide}}</button>
+    <button id="close-keep">{{close_keep}}</button>
+  </div>
 </div>
 <div id="step"></div>
 <div id="bar" hidden>{{bar}}</div>

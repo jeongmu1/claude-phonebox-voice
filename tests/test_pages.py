@@ -86,7 +86,7 @@ class Pages(unittest.TestCase):
                     "--no-first-run",
                     "--user-data-dir=" + os.path.join(tmp, "chrome"),
                     "--window-size=1300,900",
-                    "--virtual-time-budget=3000000",
+                    "--virtual-time-budget=6000000",
                     "--dump-dom",
                     "file://" + path,
                 ],

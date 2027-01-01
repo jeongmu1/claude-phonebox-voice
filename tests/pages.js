@@ -168,7 +168,7 @@ function checkClipping(name, page) {
   if (body.scrollWidth > page.innerWidth + 1) found.push('body-x ' + body.scrollWidth);
   if (body.scrollHeight > page.innerHeight + 1) found.push('body-y ' + body.scrollHeight);
 
-  for (const id of ['log', 'guide', 'said', 'step', 'mic', 'speak', 'stop', 'head', 'talk', 'bar', 'learn', 'words', 'send', 'discard', 'again']) {
+  for (const id of ['log', 'guide', 'said', 'step', 'mic', 'speak', 'stop', 'hidden', 'closing', 'restoring', 'head', 'talk', 'bar', 'learn', 'words', 'send', 'discard', 'again']) {
     const element = page.document.getElementById(id);
     if (element && element.offsetWidth) found.push(...checkElement(page, element));
   }
@@ -324,6 +324,76 @@ async function checkManyTabs(name, page) {
   check(name, tabs.children[0] === first, 'replaces the tabs');
   feedSessions(page, [1, 2, 3, 4]);
   check(name, tabs.children.length === 4, 'keeps tabs of closed sessions');
+}
+
+// The cross asks first. A session can be ended on the Mac, or only lose its tab until it is needed again
+async function checkClosing(name, page) {
+  const get = (id) => page.document.getElementById(id);
+  const names = () => [...page.document.querySelectorAll('.tab')].map((tab) => tab.textContent.slice(-1)).join('');
+  const shown = () => page.document.querySelector('.tab.on').textContent.slice(-1);
+  const pressCross = (index) => {
+    get('tabs').children[index].click();
+    get('tabs').children[index].querySelector('button').click();
+  };
+  const ended = () => page.calls.filter((call) => call[0] === 'claude-close').join();
+  feedSessions(page, [1, 2, 3, 4]);
+
+  pressCross(1);
+  check(name, get('close-ask').offsetHeight > 0 && get('close-ask').textContent.includes('title 2'), 'does not ask');
+  checkClipping(name + ' closing', page);
+  for (const id of ['close-end', 'close-hide', 'close-keep']) {
+    const box = get(id).getBoundingClientRect();
+    check(name, box.right <= page.innerWidth && box.height >= 30, id + ' does not fit');
+  }
+  get('close-keep').click();
+  check(name, closed() && names() === '1234' && !ended(), 'closes after Cancel');
+
+  pressCross(1);
+  get('close-hide').click();
+  check(name, closed() && names() === '134' && shown() === '3', 'hides wrongly: ' + names() + shown());
+  check(name, get('hidden').textContent === '+1' && !ended(), 'does not count the hidden tab');
+  pressCross(2);
+  get('close-hide').click();
+  check(name, names() === '13' && shown() === '3', 'hides the last one wrongly: ' + names() + shown());
+  const choices = () => [...get('choices').children];
+  get('hidden').click();
+  check(name, choices().map((choice) => choice.textContent.slice(-1)).join('') === '24', 'does not offer both');
+  checkClipping(name + ' restoring', page);
+  choices()[1].click();
+  check(name, names() === '134' && shown() === '4', 'brings back another tab: ' + names() + shown());
+  check(name, !get('restoring').offsetHeight, 'keeps asking which tab');
+  get('hidden').click();
+  choices()[0].click();
+  check(name, names() === '1234' && !get('hidden').offsetWidth, 'does not bring the last one back');
+
+  // A busy session stays hidden until it starts to work again
+  pressCross(0);
+  get('close-hide').click();
+  feedSessions(page, [1, 2, 3, 4]);
+  check(name, names() === '234', 'shows a busy session again at once: ' + names());
+  const sessions = [1, 2, 3, 4].map(sampleSession);
+  sessions[0].status = 'idle';
+  page.H.work({ sessions });
+  check(name, names() === '234', 'shows an idle session again: ' + names());
+  sessions[0].waitingFor = 'permission';
+  page.H.work({ sessions });
+  check(name, names() === '1234', 'keeps a waiting session hidden: ' + names());
+
+  feedSessions(page, [1, 2, 3, 4]);
+  pressCross(3);
+  feedSessions(page, [1, 2, 3]);
+  check(name, closed(), 'still asks about a session that is gone');
+
+  pressCross(1);
+  get('close-end').click();
+  check(name, ended() === 'claude-close,102' && names() === '13', 'does not end the session: ' + ended());
+  feedSessions(page, [1, 2, 3, 4]);
+  await wait(16000);
+  check(name, names() === '1234', 'hides a session that did not end: ' + names());
+
+  function closed() {
+    return !get('closing').offsetHeight;
+  }
 }
 
 // The edge of the card tells that any session waits for the user, and must not catch taps
@@ -531,6 +601,9 @@ function checkLabels(name, page) {
     const hasWords = /\p{L}/u.test(button.textContent + (button.getAttribute('aria-label') || ''));
     check(name, hasWords, button.id + ' has no name');
   }
+  // The page holds listen.html too, so the same id could be used twice
+  const ids = [...page.document.querySelectorAll('[id]')].map((element) => element.id);
+  check(name, new Set(ids).size === ids.length, 'uses an id twice: ' + ids.sort());
   const toggle = page.document.querySelector('#learn, #speak');
   if (toggle) check(name, toggle.getAttribute('aria-pressed') === 'true', toggle.id + ' does not say it is on');
 }
@@ -561,6 +634,7 @@ async function checkPage(language, kind, html) {
     await checkWaiting(name, page);
     await checkTouch(name, page);
     await checkManyTabs(name, page);
+    await checkClosing(name, page);
     await checkMissingSession(name, page);
     await checkSyncStart(name, page);
     await checkFollowing(name, page);

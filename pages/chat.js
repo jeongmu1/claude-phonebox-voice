@@ -1,4 +1,7 @@
 var tabs = document.getElementById('tabs');
+var hiddenButton = document.getElementById('hidden');
+var closing = document.getElementById('closing');
+var restoring = document.getElementById('restoring');
 var speakButton = document.getElementById('speak');
 var stopButton = document.getElementById('stop');
 var talkButton = document.getElementById('talk');
@@ -19,6 +22,7 @@ var SPEAK_SETTLE = 4000; // keep the tapped state of the read-aloud buttons unti
 var PICK_MAX_AGE = 60000; // ignore older session switches made by voice
 var MISSING_TIME = 10000; // PhoneBox may leave out a session for a moment, so wait before showing another
 
+var END_TIME = 15000; // show a session again if it is still running this long after the user ended it
 var TAB_PEEK = 24; // pixels of the neighboring tab to show, so that it is clear that there are more
 
 // Scrolling by touch. Speeds are in pixels per millisecond
@@ -30,7 +34,10 @@ var GLIDE_FRICTION = 0.996; // part of the speed that is left after each millise
 var GLIDE_MIN_SPEED = 0.03;
 
 // Sessions and their chats
-var sessions = [];
+var running = []; // all sessions PhoneBox knows
+var sessions = []; // the ones that have a tab
+var hiddenTabs = {}; // session id -> whether it was working or waiting when last seen
+var closingSession = null; // session the user is asked about
 var chats = {}; // chat by session id, without the "claude:" part
 var pickedId = null; // session chosen by a tap or by voice
 var shownId = null; // session on screen
@@ -292,21 +299,134 @@ function isWaiting(session) {
 }
 
 function newTab() {
-  var tab = element('button');
-  tab.append(element('span'), element('b'));
+  var tab = element('div');
+  var close = element('button');
+  close.setAttribute('aria-label', '{{label_close}}');
+  tab.setAttribute('role', 'button');
+  tab.append(element('span'), element('b'), close);
   return tab;
 }
 
 function updateTab(tab, session) {
-  var dot = isWaiting(session) ? 'wait' : session.status === 'busy' ? 'busy' : '';
   tab.className = 'tab' + (session.id === shownId ? ' on' : '');
-  tab.firstChild.className = 'dot ' + dot;
-  tab.lastChild.textContent = session.title || session.name || session.project || 'Claude';
+  tab.firstChild.className = dotClass(session);
+  tab.children[1].textContent = sessionName(session);
   tab.onclick = function () {
+    closeQuestion();
+    showHidden(false);
     pickSession(session.id, session.pid);
     draw();
   };
+  tab.lastChild.onclick = function (event) {
+    event.stopPropagation(); // not a tap on the tab
+    askToClose(session);
+  };
 }
+
+function dotClass(session) {
+  return 'dot' + (isWaiting(session) ? ' wait' : session.status === 'busy' ? ' busy' : '');
+}
+
+function sessionName(session) {
+  return session.title || session.name || session.project || 'Claude';
+}
+
+// ---- Closing and hiding sessions ----
+
+function isActive(session) {
+  return isWaiting(session) || session.status === 'busy';
+}
+
+// A hidden session gets its tab back when it starts to work or to wait, so that nothing is missed
+function updateSessions() {
+  running.forEach(function (session) {
+    if (!(session.id in hiddenTabs)) return;
+    if (isActive(session) && !hiddenTabs[session.id]) delete hiddenTabs[session.id];
+    else hiddenTabs[session.id] = isActive(session);
+  });
+  sessions = running.filter(function (session) {
+    return !(session.id in hiddenTabs);
+  });
+  var hidden = running.filter(function (session) {
+    return session.id in hiddenTabs;
+  });
+  hiddenButton.hidden = !hidden.length;
+  hiddenButton.textContent = '+' + hidden.length;
+  replaceContent(document.getElementById('choices'), hidden.map(hiddenChoice));
+  if (!hidden.length) showHidden(false);
+  if (closingSession && !findSession(closingSession.id)) closeQuestion();
+}
+
+function hiddenChoice(session) {
+  var choice = element('button');
+  choice.append(element('span', dotClass(session)), element('b', '', sessionName(session)));
+  choice.onclick = function () {
+    showHidden(false);
+    showTab(session.id);
+    pickSession(session.id, session.pid);
+    draw();
+  };
+  return choice;
+}
+
+function showHidden(isOpen) {
+  restoring.hidden = !isOpen;
+  hiddenButton.setAttribute('aria-expanded', isOpen);
+}
+
+function showTab(id) {
+  delete hiddenTabs[id];
+  updateSessions();
+}
+
+// Show the next tab instead, or the one before if it was the last
+function hideTab(session) {
+  var index = sessions.indexOf(findSession(session.id));
+  var next = sessions[index + 1] || sessions[index - 1];
+  hiddenTabs[session.id] = isActive(session);
+  if (session.id === shownId) {
+    shownId = null;
+    pickSession(next ? next.id : null, next ? next.pid : null);
+  }
+  updateSessions();
+  draw();
+}
+
+function askToClose(session) {
+  showHidden(false);
+  closingSession = session;
+  document.getElementById('close-ask').textContent = '{{close_ask}}'.replace('{0}', function () {
+    return sessionName(session);
+  });
+  document.getElementById('close-end').hidden = !session.pid;
+  closing.hidden = false;
+}
+
+function closeQuestion() {
+  closingSession = null;
+  closing.hidden = true;
+}
+
+document.getElementById('close-keep').onclick = closeQuestion;
+document.getElementById('close-hide').onclick = function () {
+  var session = closingSession;
+  closeQuestion();
+  hideTab(session);
+};
+document.getElementById('close-end').onclick = function () {
+  var session = closingSession;
+  closeQuestion();
+  phonebox.run('claude-close', session.pid);
+  hideTab(session);
+  setTimeout(function () {
+    showTab(session.id);
+    draw();
+  }, END_TIME);
+};
+hiddenButton.onclick = function () {
+  closeQuestion();
+  showHidden(restoring.hidden);
+};
 
 // The edge of the card is red while any session waits, also one that is not shown
 function drawStatus() {
@@ -557,13 +677,16 @@ function readVoicePick(entry) {
   // The clocks of phone and Mac may differ, so use the time PhoneBox adds on the Mac.
   // pick.at is in seconds
   var now = entry.at || Date.now();
-  if (now - pick.at * 1000 < PICK_MAX_AGE) pickSession(pick.id, null);
+  if (now - pick.at * 1000 >= PICK_MAX_AGE) return;
+  showTab(pick.id);
+  pickSession(pick.id, null);
 }
 
 phonebox.on('work', function (work) {
-  sessions = ((work && work.sessions) || []).filter(function (session) {
+  running = ((work && work.sessions) || []).filter(function (session) {
     return session.tool === 'claude';
   });
+  updateSessions();
   draw();
 });
 

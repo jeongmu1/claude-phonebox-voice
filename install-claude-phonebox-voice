@@ -40,6 +40,7 @@ SOURCE_FILES = ["install-claude-phonebox-voice", "app", "lang", "pages", "script
 SCRIPTS = [
     "claude-chat-sync.py",
     "claude-target.sh",
+    "claude-close.sh",
     "claude-send.sh",
     "claude-listen.sh",
     "claude-button.sh",
@@ -182,6 +183,7 @@ def shortcuts(lang):
         shortcut("claude-voice-stop", lang, "⏹️", "claude-chat-sync.py", " --stop"),
         # {value} is the process id of a Claude session
         shortcut("claude-target", lang, "🎯", "claude-target.sh", " {value}", takes_number=True),
+        shortcut("claude-close", lang, "✖️", "claude-close.sh", " {value}", takes_number=True),
         shortcut("claude-send", lang, "💬", "claude-send.sh", " {value}", takes_number=True),
         shortcut("claude-learn-toggle", lang, "📖", "claude-learn.py", " --toggle"),
         shortcut("claude-words", lang, "⚙️", "claude-words.py"),
