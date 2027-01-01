@@ -4,7 +4,7 @@
 
 안 쓰는 폰을 Claude Code 전용 화면으로 만들고, 말로 지시하는 [PhoneBox](https://github.com/ersinkoc/phonebox) 애드온입니다.
 
-> "클로드, 테스트 돌리고 실패한 것만 고쳐 줘, 오버"
+> "클로드, 테스트 돌리고 실패한 것만 고쳐 줘, 전송"
 
 - **대화 화면**: 실행 중인 Claude Code 세션의 대화를 최대 5개까지 폰에서 실시간으로 봅니다.
 - **음성 입력**: 고른 세션에 말을 전송합니다. 보고 있던 터미널 탭은 바뀌지 않습니다.
@@ -75,7 +75,7 @@ curl -fsSL https://raw.githubusercontent.com/jeongmu1/claude-phonebox-voice/main
 | 말 | 동작 |
 |---|---|
 | "클로드 …" | 받아쓰기 시작 |
-| "… 오버" 또는 "… 전송" | 0.8초 동안 말이 없으면 전송 |
+| "… 전송" 또는 "… 오버" | 0.8초 동안 말이 없으면 전송 |
 | "… 음성취소" | 0.8초 동안 말이 없으면 버리기 |
 | "클로드 백엔드 세션으로 오버" | 제목이나 프로젝트 이름이 비슷한 세션으로 전환하고 그 탭을 앞으로 가져옴 |
 | "클로드 다음 세션으로 오버" | 다음 세션으로 전환 |
@@ -92,7 +92,7 @@ Claude가 승인이나 답변을 기다리는 동안에는 보내지 않습니�
 호출어, 끝말, 취소말은 터미널에서도 바꿀 수 있습니다.
 
 ```sh
-~/Library/Application\ Support/PhoneBox/scripts/claude-words.py --wake "컴퓨터야" --end "오버" --cancel "음성취소"
+~/Library/Application\ Support/PhoneBox/scripts/claude-words.py --wake "컴퓨터야" --end "전송" --cancel "음성취소"
 ```
 
 평소에 잘 안 쓰는 말로 고르세요. 약 10초 안에 적용됩니다. 전체 설정은 `~/Library/Application Support/PhoneBox/scripts/claude-voice-words.json`에 있습니다.
