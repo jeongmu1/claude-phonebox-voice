@@ -6,7 +6,7 @@ Turn a spare phone into a Claude Code screen you can talk to. An add-on for [Pho
 
 > "Hey Claude, run the tests and fix what fails, over and out."
 
-- **Chat view**: follow up to five running Claude Code sessions live on the phone.
+- **Chat view**: follow all running Claude Code sessions live on the phone, and close the ones you no longer need.
 - **Voice input**: your words go to the session you picked, without switching the terminal tab you are looking at.
 - **Read aloud**: the phone reads Claude's answer when it finishes, and its first reply if it goes on working.
 - **Waiting sessions**: the phone shows and says when a session needs your approval or answer.
