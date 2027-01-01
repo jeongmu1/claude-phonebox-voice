@@ -130,7 +130,9 @@ struct Dictation {
     /// "클로드" can become "플로" in the last result. So until the wake word was said, look for it in the others too
     mutating func hear(_ guesses: [String], at now: Date = Date()) {
         guard let best = guesses.first else { return }
-        let isWaiting = find(wake, in: committed) == nil && find(wake, in: best) == nil
+        // A new part keeps the best guess. Another guess may begin like the part before and would replace it
+        let isNewPart = find(wake, in: current) != nil && startsOver(best)
+        let isWaiting = !isNewPart && find(wake, in: committed) == nil && find(wake, in: best) == nil
         // Only at the beginning, because a guess further on is more likely to be wrong
         let woken = isWaiting ? guesses.first { find(wakeAtStart, in: $0) != nil } : nil
         hear(woken ?? best, at: now)
