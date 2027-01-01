@@ -56,7 +56,7 @@ Or ask Claude Code to do it:
 4. Allow microphone, speech recognition and Terminal control if your Mac asks. If you denied the microphone or speech recognition, the matching page of System Settings opens when you turn listening on.
 5. To hear answers read aloud, turn on **Settings > General > Display > Let notifications speak** in PhoneBox. If you hear nothing, choose another text-to-speech engine in the phone's Android settings and restart the PhoneBox app on the phone.
 
-You can also talk from the `Claude` page: tap 🎙️ in the corner of the chat to open a bar with the same buttons. Tap it again to close the bar. Listening stays on, and 🎙️ is green while it does. The bar is closed again when the page reloads, for example when you turn the phone.
+You can also talk from the `Claude` page: tap 🎙️ in the corner of the chat to open a bar with the same buttons. Tap it again to close the bar. Listening stays on, and 🎙️ has a green dot while it does. The bar is closed again when the page reloads, for example when you turn the phone.
 
 ### Update or remove
 

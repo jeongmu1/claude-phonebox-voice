@@ -420,6 +420,14 @@ async function checkTalkBar(name, frame) {
   check(name, get('talk').getAttribute('aria-expanded') === 'true', 'does not say the bar is open');
   check(name, calls() === 'claude-target,101', 'opening the bar ran: ' + calls());
 
+  // The button must look different when the bar is closed, also while the Mac listens
+  const look = () => page.getComputedStyle(get('talk')).borderColor + page.getComputedStyle(get('talk')).backgroundColor;
+  const openLook = look();
+  get('talk').click();
+  check(name, !isShown('bar') && look() !== openLook, 'the button looks the same with the bar closed');
+  get('talk').click();
+  check(name, isShown('bar') && look() === openLook, 'the button does not show that the bar is open');
+
   for (const [state, text, again] of BAR_STATES) {
     for (const size of BAR_SIZES) {
       const label = name + '/bar:' + state + (again ? ' again ' : ' ') + size.join('x');
@@ -455,8 +463,8 @@ async function checkTalkBar(name, frame) {
 
   // Closed again: listening goes on, and the microphone shows it
   check(name, !isShown('bar') && isShown('speak'), 'does not close only the bar');
-  const color = () => page.getComputedStyle(get('talk')).borderColor;
-  check(name, color() === 'rgb(74, 222, 128)', 'does not show that the Mac listens: ' + color());
+  const dot = page.getComputedStyle(get('talk'), '::after');
+  check(name, dot.backgroundColor === 'rgb(74, 222, 128)', 'does not show that the Mac listens');
   check(name, !page.calls.some((call) => call[0] === 'claude-listen'), 'turned listening on or off');
   get('down').click();
 }
