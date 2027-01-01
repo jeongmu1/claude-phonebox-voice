@@ -11,7 +11,7 @@ body {
   font: 12.5px/1.45 ui-monospace, Menlo, 'Roboto Mono', monospace;
 }
 
-/* Tabs, one for each session */
+/* Tabs, one for each session. They keep their width, and a swipe scrolls them if they do not fit */
 #head {
   display: flex;
   gap: 8px;
@@ -21,6 +21,8 @@ body {
   display: flex;
   gap: 6px;
   overflow-x: auto;
+  overscroll-behavior-x: contain; /* at the end, do not turn the page of PhoneBox */
+  touch-action: pan-x;
   flex: 1;
   min-width: 0;
   padding-bottom: 7px;
@@ -30,9 +32,8 @@ body {
   display: none;
 }
 .tab {
-  flex: 0 1 auto;
-  min-width: 96px;
-  max-width: 210px;
+  flex: none;
+  max-width: min(210px, 80%);
   height: 28px;
   display: flex;
   align-items: center;

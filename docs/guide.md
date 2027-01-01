@@ -6,6 +6,10 @@ Setup and the first steps are in the [README](../README.md).
 
 You can also talk from the `Claude` page: tap 🎙️ in the corner of the chat to open a bar with the same buttons. Tap it again to close the bar. Listening stays on, and 🎙️ has a green dot while it does. The bar is closed again when the page reloads, for example when you turn the phone.
 
+## Many sessions
+
+Every running session has a tab. Swipe over the tabs to see the others. With more than five sessions, the chats go back less far.
+
 ## What to say
 
 | Say | Result |

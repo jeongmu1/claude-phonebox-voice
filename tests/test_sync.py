@@ -500,6 +500,18 @@ class Loop(SyncTest):
         self.write_log(user("second", "2"))
         self.assertEqual(self.spoken_at(1002), [])
 
+    def test_sends_the_chat_of_every_session(self):
+        folder = os.path.dirname(self.log_path)
+        self.session_ids = ["s%d" % number for number in range(30)]
+        for session_id in self.session_ids:
+            self.log_path = os.path.join(folder, session_id + ".jsonl")
+            self.write_log(*[claude(text("a" * 1000))] * 30)
+        calls = self.calls_at(1000)
+        for session_id in self.session_ids:
+            self.assertIn("/push/claude-chat-%s?ttl=120" % session_id, calls)
+        # Together they are not bigger than five full chats
+        self.assertLess(sum(len(json.dumps(body)) for _, body in self.calls), 5 * self.sync.MAX_TOTAL * 1.2)
+
     ALERT = "“backend” is waiting for your approval or answer"
 
     def test_says_once_that_a_session_waits(self):

@@ -296,6 +296,36 @@ async function checkTouch(name, page) {
   check(name, log.querySelectorAll('.row').length === MESSAGES + 2, 'stays frozen after a switch');
 }
 
+// Any number of sessions can be reached by a swipe over the tabs
+async function checkManyTabs(name, page) {
+  const tabs = page.document.getElementById('tabs');
+  const isInView = (tab) => {
+    const box = tab.getBoundingClientRect();
+    const view = tabs.getBoundingClientRect();
+    return box.left >= view.left - 1 && box.right <= view.right + 1;
+  };
+  const numbers = Array.from({ length: 20 }, (_, index) => index + 1);
+  feedSessions(page, numbers);
+  check(name, tabs.children.length === 20, 'does not show all tabs: ' + tabs.children.length);
+  check(name, tabs.scrollWidth > tabs.clientWidth * 2, 'squeezes the tabs together');
+
+  tabs.children[19].click();
+  check(name, isInView(tabs.children[19]), 'does not scroll to the chosen tab');
+  tabs.children[0].click();
+  check(name, isInView(tabs.children[0]), 'does not scroll back to the chosen tab');
+
+  // News about a session must not stop a swipe
+  const first = tabs.children[0];
+  tabs.scrollLeft = 300;
+  const sessions = numbers.map(sampleSession);
+  sessions[5].status = 'busy';
+  page.H.work({ sessions });
+  check(name, tabs.scrollLeft === 300, 'moves the tabs while the user looks at them');
+  check(name, tabs.children[0] === first, 'replaces the tabs');
+  feedSessions(page, [1, 2, 3, 4]);
+  check(name, tabs.children.length === 4, 'keeps tabs of closed sessions');
+}
+
 // The edge of the card tells that any session waits for the user, and must not catch taps
 async function checkWaiting(name, page) {
   const edge = () => page.getComputedStyle(page.document.body, '::after');
@@ -530,6 +560,7 @@ async function checkPage(language, kind, html) {
     else await checkTalkBar(name, frame);
     await checkWaiting(name, page);
     await checkTouch(name, page);
+    await checkManyTabs(name, page);
     await checkMissingSession(name, page);
     await checkSyncStart(name, page);
     await checkFollowing(name, page);

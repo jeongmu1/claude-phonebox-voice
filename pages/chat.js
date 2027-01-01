@@ -19,6 +19,8 @@ var SPEAK_SETTLE = 4000; // keep the tapped state of the read-aloud buttons unti
 var PICK_MAX_AGE = 60000; // ignore older session switches made by voice
 var MISSING_TIME = 10000; // PhoneBox may leave out a session for a moment, so wait before showing another
 
+var TAB_PEEK = 24; // pixels of the neighboring tab to show, so that it is clear that there are more
+
 // Scrolling by touch. Speeds are in pixels per millisecond
 var AT_BOTTOM = 3; // this many pixels from the end still counts as the bottom
 var BRUSH = 60; // moving up by less than this, about two lines, does not count as reading
@@ -37,6 +39,7 @@ var missingSince = 0; // when it disappeared from the list, or 0
 
 // What was drawn last, to skip drawing the same thing again
 var drawnTabs = '';
+var drawnTabId = null; // session whose tab was brought into view
 var drawnLog = '';
 
 // Scrolling
@@ -264,9 +267,23 @@ function drawTabs() {
   })]);
   if (key === drawnTabs) return;
   drawnTabs = key;
-  var scrolled = tabs.scrollLeft;
-  replaceContent(tabs, sessions.map(sessionTab));
-  tabs.scrollLeft = scrolled;
+  // Keep the tabs that are there, because replacing them would stop a swipe
+  while (tabs.children.length > sessions.length) tabs.lastChild.remove();
+  while (tabs.children.length < sessions.length) tabs.append(newTab());
+  sessions.forEach(function (session, index) {
+    updateTab(tabs.children[index], session);
+  });
+  if (shownId !== drawnTabId) scrollToTab();
+  drawnTabId = shownId;
+}
+
+// Bring the tab of the shown session into view, with a bit of the next one
+function scrollToTab() {
+  var tab = tabs.querySelector('.on');
+  if (!tab) return;
+  var left = tab.offsetLeft - tabs.offsetLeft;
+  var right = left + tab.offsetWidth - tabs.clientWidth;
+  tabs.scrollLeft = Math.min(left - TAB_PEEK, Math.max(tabs.scrollLeft, right + TAB_PEEK));
 }
 
 // Claude shows a question, for example whether it may run a command
@@ -274,18 +291,21 @@ function isWaiting(session) {
   return !!session.waitingFor || session.status === 'waiting';
 }
 
-function sessionTab(session) {
+function newTab() {
+  var tab = element('button');
+  tab.append(element('span'), element('b'));
+  return tab;
+}
+
+function updateTab(tab, session) {
   var dot = isWaiting(session) ? 'wait' : session.status === 'busy' ? 'busy' : '';
-  var tab = element('button', 'tab' + (session.id === shownId ? ' on' : ''));
-  tab.append(
-    element('span', 'dot ' + dot),
-    element('b', '', session.title || session.name || session.project || 'Claude')
-  );
+  tab.className = 'tab' + (session.id === shownId ? ' on' : '');
+  tab.firstChild.className = 'dot ' + dot;
+  tab.lastChild.textContent = session.title || session.name || session.project || 'Claude';
   tab.onclick = function () {
     pickSession(session.id, session.pid);
     draw();
   };
-  return tab;
 }
 
 // The edge of the card is red while any session waits, also one that is not shown

@@ -22,11 +22,13 @@ VOICE_ON = os.path.join(SCRIPTS, ".claude-voice-on")  # answers are read aloud w
 STOPPED = os.path.join(SCRIPTS, ".claude-voice-stop")  # written by the page and the voice app to stop the answer
 
 # How much of each session the phone gets
-MAX_SESSIONS = 5
+MAX_SESSIONS = 100  # PhoneBox keeps at most 200 values, also those of other programs
 MAX_ITEMS = 80  # messages and tool calls kept per session
 MAX_CHARS = 4000  # per message
 MAX_TOTAL = 20000  # per session
 MAX_BYTES = 50000  # the same in bytes, because PhoneBox refuses more than 64 KB
+FULL_CHATS = 5  # with more sessions than this, each chat gets shorter, so that all together stay as small
+MIN_SHARE = 0.1  # but not shorter than this part of a full one
 ITEM_OVERHEAD = 60  # rough size of an item besides its text, counted towards MAX_TOTAL
 MAX_QUEUE = 10  # messages that are waiting for Claude
 MAX_QUEUED_CHARS = 300  # per waiting message
@@ -377,15 +379,18 @@ class Transcript:
             except (ValueError, AttributeError, TypeError):
                 continue  # the log format is not documented, so skip what we do not understand
 
-    def view(self):
-        """What the phone shows: the newest items that fit, and the messages waiting for Claude."""
+    def view(self, share=1):
+        """What the phone shows: the newest items that fit, and the messages waiting for Claude.
+
+        share: how much of a full chat may be used
+        """
         items = []
         size = 0
         size_in_bytes = 0
         for item in reversed(self.items):
             size += len(item["t"]) + ITEM_OVERHEAD
             size_in_bytes += len(to_bytes(item))
-            if items and (size > MAX_TOTAL or size_in_bytes > MAX_BYTES):
+            if items and (size > MAX_TOTAL * share or size_in_bytes > MAX_BYTES * share):
                 break
             items.insert(0, item)
         queue = [mask(text)[:MAX_QUEUED_CHARS] for text in self.queue if text and not text.startswith("<")]
@@ -549,10 +554,11 @@ class ChatSync:
             stop_speech(TEXT["stopped"])
         sessions = claude_sessions()
         with_chat = list(sessions)[:MAX_SESSIONS]
+        share = max(MIN_SHARE, min(1, FULL_CHATS / max(1, len(with_chat))))
         for session_id in with_chat:
             try:
                 self.read_log(session_id)
-                self.send_chat(session_id, now)
+                self.send_chat(session_id, share, now)
             except Exception:
                 continue  # one broken session must not stop the others
         session_ids = [session_id for session_id in with_chat if session_id in self.logs]
@@ -579,8 +585,8 @@ class ChatSync:
             self.logs[session_id].done = self.logs[session_id].reply = None
         self.logs[session_id].read()
 
-    def send_chat(self, session_id, now):
-        view = json.dumps(self.logs[session_id].view(), ensure_ascii=False)
+    def send_chat(self, session_id, share, now):
+        view = json.dumps(self.logs[session_id].view(share), ensure_ascii=False)
         unchanged = view == self.sent.get(session_id)
         if unchanged and now - self.sent_at.get(session_id, 0) < RESEND_EVERY:
             return
