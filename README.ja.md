@@ -54,7 +54,7 @@ Claude Codeに任せることもできます。
 2. スマホで`Claude 音声`ページを開きます。
 3. 音声待機ボタンを押します。
 4. Macにマイク、音声認識、ターミナル制御の確認が出たら許可します。マイクまたは音声認識を拒否した場合は、音声待機をオンにするとシステム設定の該当画面が開きます。
-5. 回答を音声で聞くには、PhoneBoxの**Settings > General > Display > Let notifications speak**をオンにします。
+5. 回答を音声で聞くには、PhoneBoxの**Settings > General > Display > Let notifications speak**をオンにします。音が出ないときは、スマホのAndroidの設定で別の音声合成エンジンを選び、スマホのPhoneBoxアプリを再起動してください。
 
 ### 更新と削除
 
