@@ -70,7 +70,7 @@ body {
   background: #ef4444;
 }
 
-/* Read-aloud button and the one that stops the current answer, only where the user can talk.
+/* Read-aloud button and the one that stops the current answer.
    The microphone button opens the bar for talking and is green while the Mac listens */
 #speak,
 #stop,
@@ -84,7 +84,6 @@ body {
   color: #fff;
   font-size: 15px;
 }
-#speak[hidden],
 #stop[hidden],
 #talk[hidden],
 #bar[hidden] {

@@ -117,7 +117,7 @@ Pick phrases you would not say otherwise. The change takes effect within about 1
 
 Unusual words you use often are also learned automatically, up to 30. A word is learned only if both you and Claude used it in at least three messages in recent sessions. Everyday words, addresses, paths, code, numbers and messages that mention passwords or tokens are skipped. Learned words only help recognition and never change what you said. See them in `claude-voice-learned.json` next to the words file, block one with `never_learn`, or turn learning on and off with the 📖 button next to the listening button. Turning it off deletes the learned words.
 
-To stop an answer while it is read aloud, say "Hey Claude, stop" or tap ⏹ next to 🔊 on the voice page. The next answer is read again. ⏹ may stay for a moment after the answer ends.
+To stop an answer while it is read aloud, say "Hey Claude, stop" or tap ⏹ next to 🔊. The next answer is read again. ⏹ may stay for a moment after the answer ends.
 
 The volume is lowered while you speak. The ⚙️ window also has switches for this and for the sounds when a message starts and is sent.
 

@@ -407,7 +407,8 @@ async function checkTalkBar(name, frame) {
 
   page.calls.length = 0;
   page.show(1);
-  check(name, !isShown('bar') && !isShown('speak') && !isShown('stop'), 'shows the bar before a tap');
+  check(name, !isShown('bar'), 'shows the bar before a tap');
+  check(name, isShown('speak') && isShown('stop'), 'cannot turn reading off while the bar is closed');
   page.document.querySelectorAll('.tab')[1].click();
   check(name, calls() === '', 'chooses a session while the bar is closed: ' + calls());
   page.document.querySelectorAll('.tab')[0].click();
@@ -415,7 +416,7 @@ async function checkTalkBar(name, frame) {
   get('down').click();
   get('talk').click();
   await wait(RESIZE_TIME);
-  check(name, isShown('bar') && isShown('speak') && isShown('stop'), 'does not open the bar');
+  check(name, isShown('bar'), 'does not open the bar');
   check(name, get('talk').getAttribute('aria-expanded') === 'true', 'does not say the bar is open');
   check(name, calls() === 'claude-target,101', 'opening the bar ran: ' + calls());
 
@@ -453,7 +454,7 @@ async function checkTalkBar(name, frame) {
   }
 
   // Closed again: listening goes on, and the microphone shows it
-  check(name, !isShown('bar') && !isShown('speak'), 'does not close the bar');
+  check(name, !isShown('bar') && isShown('speak'), 'does not close only the bar');
   const color = () => page.getComputedStyle(get('talk')).borderColor;
   check(name, color() === 'rgb(74, 222, 128)', 'does not show that the Mac listens: ' + color());
   check(name, !page.calls.some((call) => call[0] === 'claude-listen'), 'turned listening on or off');
@@ -477,7 +478,7 @@ function checkLabels(name, page) {
     const hasWords = /\p{L}/u.test(button.textContent + (button.getAttribute('aria-label') || ''));
     check(name, hasWords, button.id + ' has no name');
   }
-  const toggle = page.document.querySelector('#learn, #speak:not([hidden])');
+  const toggle = page.document.querySelector('#learn, #speak');
   if (toggle) check(name, toggle.getAttribute('aria-pressed') === 'true', toggle.id + ' does not say it is on');
 }
 

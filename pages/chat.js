@@ -558,7 +558,8 @@ setInterval(function () {
   if (missingSince) draw();
 }, 1000);
 
-// ---- Talking ----
+// ---- Reading aloud and talking ----
+
 // Always possible on the voice page, and on the chat page while the bar is open
 
 var canTalk = IS_VOICE_PAGE;
@@ -571,10 +572,11 @@ function drawSpeakButton() {
 
 function drawStopButton() {
   var justStopped = Date.now() - stopTappedAt < SPEAK_SETTLE;
-  stopButton.hidden = !canTalk || !answerPlaying || !readAloud || justStopped;
+  stopButton.hidden = !answerPlaying || !readAloud || justStopped;
 }
 
-// Where the user can talk, the page can also read aloud and choose the session that receives speech
+// Both pages have the buttons for reading aloud. Where the user can talk, the page also chooses the session that
+// receives speech
 function startVoice() {
   var pageVisible = false;
   var targetPid = null; // session that receives speech now
@@ -588,13 +590,11 @@ function startVoice() {
   }
 
   function drawBar() {
-    speakButton.hidden = !canTalk;
     bar.hidden = IS_VOICE_PAGE || !canTalk;
     document.body.classList.toggle('talking', !bar.hidden);
     talkButton.hidden = IS_VOICE_PAGE;
     talkButton.className = canTalk ? 'on' : '';
     talkButton.setAttribute('aria-expanded', canTalk);
-    drawStopButton();
   }
 
   // Closing the bar does not turn listening off
