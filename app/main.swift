@@ -8,14 +8,17 @@ import Speech
 
 /// For tests: print what the speech means.
 /// Speech is split by "|" into recognizer results, and a result by "~" into guesses, best first.
-/// A result ending in "#" is the last one before a pause
+/// A result ending in "#" is the last one before a pause, and one ending in "##" before a pause of two seconds
 func printMeaning(of speech: String, titles: [String]) {
     var heard = Dictation()
+    var now = Date()
     for part in speech.split(separator: "|") {
         let isLast = part.hasSuffix("#")
-        heard.hear((isLast ? part.dropLast() : part).split(separator: "~").map(String.init))
+        let guesses = part.prefix { $0 != "#" }.split(separator: "~").map(String.init)
+        heard.hear(guesses, at: now)
         if meaning(of: heard.all) != .nothing { heard.capturing = true }
-        if isLast { heard.end() }
+        if isLast { heard.end(at: now) }
+        if part.hasSuffix("##") { now += 2 }
     }
     switch meaning(of: heard.all) {
     case .nothing:

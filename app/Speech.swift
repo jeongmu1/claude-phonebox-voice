@@ -15,6 +15,9 @@ let stopReadingWords = list("stop_reading")
 
 let wake = pattern(wakeWords) + (lang["wake_suffix"] as? String ?? "")
 private let wakeAtStart = "^[\\s\(punctuation)]*" + wake
+/// Not as a part of a longer word or expression: "클로드가", "claude.md"
+private let wakeAfterPause =
+    "^[ \(punctuation)]*\(pause)[\\s\(punctuation)]*" + wake + "(?=[,!?。、，！？]|\\.?(?:\\s|$))"
 let finish = pattern(finishWords)
 let cancel = pattern(cancelWords) + atEnd
 let last = lastPattern()
@@ -250,7 +253,7 @@ enum Meaning: Equatable {
 /// Looks at the whole text every time, because the recognizer may rewrite earlier words
 func meaning(of all: String) -> Meaning {
     guard let start = find(wake, in: all) else { return .nothing }
-    let rest = String(all[start.upperBound...])
+    let rest = withoutRepeatedWake(all[start.upperBound...], first: all[start])
     if let canceled = find(cancelThenWake, in: rest) {
         return meaning(of: String(rest[canceled.upperBound...]))
     }
@@ -271,6 +274,34 @@ func meaning(of all: String) -> Meaning {
         return isCanceled(message) ? .canceling(message) : .ending(message)
     }
     return .dictating(message(body))
+}
+
+/// The wake word can come twice: the user repeats it when nothing seems to happen, or the recognizer does.
+/// Only after a pause, and only the same word, because the message itself may begin with a similar one
+private func withoutRepeatedWake(_ rest: Substring, first: Substring) -> String {
+    var rest = String(rest)
+    while let again = find(wakeAfterPause, in: rest) {
+        let next = rest[again].trimmingCharacters(in: marks)
+        guard sameWake(next, String(first)), !startsWithLongerPhrase(rest, than: next) else { break }
+        rest = String(rest[again.upperBound...])
+    }
+    return rest
+}
+
+/// "클로드" and "클로드야" are the same wake word
+private func sameWake(_ first: String, _ second: String) -> Bool {
+    guard let first = find(pattern(wakeWords), in: first).map({ first[$0] }),
+        let second = find(pattern(wakeWords), in: second).map({ second[$0] })
+    else { return false }
+    return same(String(first), String(second))
+}
+
+/// The message may be about "Claude Code" when the wake word is "Claude"
+private func startsWithLongerPhrase(_ text: String, than wake: String) -> Bool {
+    let text = text.trimmingCharacters(in: marks)
+    return vocabulary.contains { phrase in
+        plain(phrase).count > plain(wake).count && find("^" + pattern([phrase]), in: text) != nil
+    }
 }
 
 private func message<Text: StringProtocol>(_ text: Text) -> String {
