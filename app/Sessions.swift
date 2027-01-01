@@ -45,21 +45,24 @@ func pick(_ name: String, from open: [Session], current: Int?) -> Session? {
 
     let spoken = plain(name)
     guard !spoken.isEmpty else { return nil }
+    // "deploy" must reach the session "deploy" although there is a "deploy rollback" too
+    let exact = open.filter { same($0.title, name) }
+    if exact.count == 1 { return exact[0] }
 
-    let scored = open.map { session -> (session: Session, score: Double) in
+    // "issue 13" is never the session "issue 12"
+    let saidNumbers = numbers(name)
+    let possible = open.filter { saidNumbers.isSubset(of: numbers($0.title + " " + $0.project)) }
+    let scored = possible.map { session -> (session: Session, score: Double) in
         let names = [session.title, session.project]
-        let score = max(
-            similarity(spoken, to: names),
-            soundScore(name, in: names) { word in similarity(plain(word), to: names) }
-        )
+        let sound = soundScore(name, in: names) { word in similarity(plain(word), to: names) }
+        // One of two words is not enough: "mobile login" is not "login page"
+        let score = max(similarity(spoken, to: names), sound > 0.5 ? sound : 0)
         return (session, score)
     }
     let ranked = scored.sorted { $0.score > $1.score }
-    guard let best = ranked.first else { return nil }
-    let lead = best.score - (ranked.count > 1 ? ranked[1].score : 0)
-    // Half of the name is enough. With less, no other session may come close
-    let isClear = best.score >= 0.5 ? lead > 0 : best.score >= 0.35 && lead >= 0.25
-    return isClear ? best.session : nil
+    guard let best = ranked.first, best.score >= 0.5 else { return nil }
+    let tied = ranked.count > 1 && ranked[1].score == best.score
+    return tied ? nil : best.session
 }
 
 /// Goes around, so saying "next" again and again reaches every session
@@ -74,6 +77,10 @@ func nextWaiting(in open: [Session], after current: Int?) -> Session? {
     let index = open.firstIndex { $0.pid == current } ?? -1
     let inTurn = open[(index + 1)...] + open[..<(index + 1)]
     return inTurn.first { $0.isWaiting }
+}
+
+private func numbers(_ text: String) -> Set<String> {
+    Set(text.split { !$0.isNumber }.map(String.init))
 }
 
 /// The part of the pairs of letters that one of the names has too

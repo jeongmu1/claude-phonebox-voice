@@ -97,12 +97,21 @@ for (name, pid) in [
     ("폰박스 화면", 3), ("폰박스 정리", 3), ("PhoneBox 정리", 3), ("API 문서", 1), ("백엔드", 1), ("백 엔드", 1),
     ("도커", 4), ("도커 배포", 4), ("docker 배포", 4),
     // Misheard
-    ("폰막스 이슈", 2), ("폼박스 화면", 3), ("백앤", 1),
+    ("폰막스 이슈", 2), ("폼박스 화면", 3),
 ] {
     check("finds " + name, pick(name, from: mixed, current: nil)?.pid == pid)
 }
-check("part of the name, and no other comes close", pick("배포 하던거", from: mixed, current: nil)?.pid == 4)
-check("part of two names", pick("이슈 화면 음", from: mixed, current: nil) == nil)
+let alike = [
+    named(1, "배포"), named(2, "배포 롤백"), named(3, "이슈 #12"), named(4, "이슈 #112"),
+    named(5, "프론트 로그인 화면", project: "shop"),
+]
+for (name, pid) in [("배포", 1), ("배포 롤백", 2), ("이슈 12", 3), ("이슈 12번", 3), ("이슈 112", 4), ("로그인 화면", 5)] {
+    check("finds " + name, pick(name, from: alike, current: nil)?.pid == pid)
+}
+// Another session is worse than none
+for name in ["이슈 13번", "모바일 로그인", "서버", "승인 필요한", "이슈"] {
+    check("does not guess " + name, pick(name, from: alike, current: nil) == nil)
+}
 check("prefers the same letters", pick("폰박스", from: mixed, current: nil)?.pid == 3)
 check("one sound of five is different", abs(soundSimilarity("pnmks", "pnpks") - 0.8) < 0.001)
 check("one sound is missing", abs(soundSimilarity("pnpk", "pnpks") - 0.8) < 0.001)

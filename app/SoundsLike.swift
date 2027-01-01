@@ -33,10 +33,12 @@ private func bestSound(_ said: ArraySlice<String>, in words: [String]) -> Double
         let score = others.map { soundSimilarity(sound, $0) }.max() ?? 0
         // Otherwise "phonebox issue" would be similar to "phonebox"
         if said.count > 1 { return score == 1 ? 1 : 0 }
-        if max(sound.count, others[0].count) >= 4 { return score >= 0.75 ? score : 0 }
+        if min(sound.count, others[0].count) >= 4 { return score >= 0.75 ? score : 0 }
         // A few consonants say little, so they must be the same. Within one script the letters tell more:
-        // "서버" is not "소비"
-        return sound.count > 1 && score == 1 && isLatin(spoken) != isLatin(written) ? 1 : 0
+        // "서버" is not "소비". Two consonants need as many syllables too: "서버" is "server" and not "shop"
+        let isSame = score == 1 && isLatin(spoken) != isLatin(written)
+        let isLong = sound.count > 2 || (sound.count == 2 && syllables(spoken) == syllables(written))
+        return isSame && isLong ? 1 : 0
     }
     return scores.max() ?? 0
 }
@@ -99,6 +101,17 @@ private func isLatin(_ text: String) -> Bool {
 /// "backend", "백엔드" and "バックエンド" are all "pknt"
 func consonants(_ word: String) -> String {
     isLatin(word) ? latinSounds(word) : asianSounds(word)
+}
+
+private func syllables(_ word: String) -> Int {
+    let korean = word.unicodeScalars.filter { (0xAC00...0xD7A3).contains($0.value) }.count
+    if korean > 0 { return korean }
+    let latin = word.applyingTransform(.toLatin, reverse: false) ?? word
+    let plainLatin = latin.folding(options: .diacriticInsensitive, locale: nil)
+    // The e at the end of "node" is silent
+    let silent = "(?<=[a-z][^aeiouy])e$"
+    let heard = plainLatin.replacingOccurrences(of: silent, with: "", options: .regularExpression)
+    return heard.split { !"aeiouy".contains($0) }.count
 }
 
 /// Sounds of the first and last letters of Korean syllables in Unicode order, _ for a silent one
