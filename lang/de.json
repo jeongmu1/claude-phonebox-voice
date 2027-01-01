@@ -177,6 +177,7 @@
     "again": "Erneut senden",
     "label_learn": "Wörter lernen",
     "label_words": "Claude-Spracheinstellungen",
+    "label_talk": "Mit Claude sprechen",
     "label_stop": "Vorlesen dieser Antwort stoppen",
     "label_speak": "Vorlesen"
   },

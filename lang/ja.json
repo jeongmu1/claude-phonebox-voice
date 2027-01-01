@@ -167,6 +167,7 @@
     "again": "再送信",
     "label_learn": "単語の自動学習",
     "label_words": "Claude 音声入力の設定",
+    "label_talk": "Claude に話しかける",
     "label_stop": "この回答の読み上げを停止",
     "label_speak": "読み上げ"
   },

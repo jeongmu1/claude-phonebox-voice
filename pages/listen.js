@@ -1,3 +1,5 @@
+// Loaded as a module, because chat.js can be in the same page and uses some of the same names
+
 var micButton = document.getElementById('mic');
 var learnButton = document.getElementById('learn');
 var wordsButton = document.getElementById('words');
@@ -68,6 +70,7 @@ function drawMic() {
   if (isOn()) look = STATES[state] || STATES.listen;
   else if (isWithin(START_TIME, startingAt)) look = STATES.start;
   micButton.className = look.className;
+  document.body.classList.toggle('listening', isOn());
   // Labels may contain the words to say, such as {wake}
   micButton.textContent = look.label.replace(/\{(\w+)\}/g, function (_, name) {
     return words[name];

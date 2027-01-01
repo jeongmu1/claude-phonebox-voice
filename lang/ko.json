@@ -166,6 +166,7 @@
     "again": "다시 보내기",
     "label_learn": "단어 자동 학습",
     "label_words": "Claude 음성 설정",
+    "label_talk": "Claude에게 말하기",
     "label_stop": "이 답변 읽기 중단",
     "label_speak": "읽어주기"
   },

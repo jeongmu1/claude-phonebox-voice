@@ -175,6 +175,7 @@
     "again": "重新发送",
     "label_learn": "学习词汇",
     "label_words": "Claude 语音设置",
+    "label_talk": "对 Claude 说话",
     "label_stop": "停止朗读此回答",
     "label_speak": "朗读"
   },

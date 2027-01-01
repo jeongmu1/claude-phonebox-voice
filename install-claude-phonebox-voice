@@ -215,8 +215,8 @@ def read_page(name):
         text,
     )
     return re.sub(
-        r'<script src="([^"]+)"></script>',
-        lambda match: "<script>\n" + read(HERE, "pages", match.group(1)) + "</script>",
+        r'<script( type="module")? src="([^"]+)"></script>',
+        lambda match: "<script%s>\n" % (match.group(1) or "") + read(HERE, "pages", match.group(2)) + "</script>",
         text,
     )
 
@@ -232,7 +232,9 @@ def html(name, lang, voice=False):
         end=words["send_after_pause"][0],
         cancel=words["cancel"][0],
     )
-    return {"html": fill(read_page(name), values), "url": "", "transparent": False, "swipe": True}
+    # The voice page has the microphone as a widget of its own
+    text = read_page(name).replace("{{bar}}", "" if voice else read_page("listen.html"))
+    return {"html": fill(text, values), "url": "", "transparent": False, "swipe": True}
 
 
 def widget(widget_id, kind, options, x, y, w, h):

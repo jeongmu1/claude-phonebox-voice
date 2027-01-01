@@ -26,12 +26,16 @@ FRAME = """<!doctype html>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #15181d; color: #ddd }
 </style>
 <script>
-  var H = {};  // event name -> the page's handler
+  var H = {};  // event name -> calls all handlers of the page
+  var handlers = {};
   var calls = [];  // shortcuts the page has run
   var errors = [];
   addEventListener("error", function (event) { errors.push(event.message); });
   phonebox = {
-    on: function (name, handler) { H[name] = handler; },
+    on: function (name, handler) {
+      (handlers[name] = handlers[name] || []).push(handler);
+      H[name] = function (data) { handlers[name].forEach(function (handle) { handle(data); }); };
+    },
     run: function () { calls.push([].slice.call(arguments)); }
   };
 

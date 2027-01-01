@@ -1,6 +1,8 @@
 var tabs = document.getElementById('tabs');
 var speakButton = document.getElementById('speak');
 var stopButton = document.getElementById('stop');
+var talkButton = document.getElementById('talk');
+var bar = document.getElementById('bar');
 var log = document.getElementById('log');
 var downButton = document.getElementById('down');
 var statusLine = document.getElementById('step');
@@ -474,6 +476,12 @@ log.addEventListener('touchcancel', endDrag);
 addEventListener('resize', followNewest);
 setInterval(followNewest, 1000);
 
+// The bar for talking changes the height of the log. downButton is hidden if the newest message was in view before
+new ResizeObserver(function () {
+  if (!drag && !glide && (downButton.hidden || !isReading())) scrollToBottom();
+  updateDownButton();
+}).observe(log);
+
 // ---- Data from PhoneBox ----
 
 // Runs would fail with an error on the phone while the Mac sleeps
@@ -550,7 +558,10 @@ setInterval(function () {
   if (missingSince) draw();
 }, 1000);
 
-// ---- Voice page ----
+// ---- Talking ----
+// Always possible on the voice page, and on the chat page while the bar is open
+
+var canTalk = IS_VOICE_PAGE;
 
 function drawSpeakButton() {
   speakButton.textContent = readAloud ? '🔊' : '🔇';
@@ -560,23 +571,41 @@ function drawSpeakButton() {
 
 function drawStopButton() {
   var justStopped = Date.now() - stopTappedAt < SPEAK_SETTLE;
-  stopButton.hidden = !IS_VOICE_PAGE || !answerPlaying || !readAloud || justStopped;
+  stopButton.hidden = !canTalk || !answerPlaying || !readAloud || justStopped;
 }
 
-// The voice page can also read aloud and choose the session that receives speech
+// Where the user can talk, the page can also read aloud and choose the session that receives speech
 function startVoice() {
   var pageVisible = false;
   var targetPid = null; // session that receives speech now
 
-  // While this page is visible, the shown session receives speech
+  // While the user can see this page and talk, the shown session receives speech
   function updateTarget() {
     var session = findSession(shownId);
-    if (!pageVisible || !session || !session.pid || targetPid === session.pid) return;
+    if (!canTalk || !pageVisible || !session || !session.pid || targetPid === session.pid) return;
     targetPid = session.pid;
     phonebox.run('claude-target', session.pid);
   }
 
-  speakButton.hidden = false;
+  function drawBar() {
+    speakButton.hidden = !canTalk;
+    bar.hidden = IS_VOICE_PAGE || !canTalk;
+    document.body.classList.toggle('talking', !bar.hidden);
+    talkButton.hidden = IS_VOICE_PAGE;
+    talkButton.className = canTalk ? 'on' : '';
+    talkButton.setAttribute('aria-expanded', canTalk);
+    drawStopButton();
+  }
+
+  // Closing the bar does not turn listening off
+  talkButton.onclick = function () {
+    canTalk = !canTalk;
+    targetPid = null;
+    drawBar();
+    updateTarget();
+  };
+  drawBar();
+
   speakButton.onclick = function () {
     readAloud = !readAloud;
     speakTappedAt = Date.now();
@@ -606,5 +635,5 @@ function startVoice() {
   setInterval(drawStopButton, 1000); // shows it again if the tap did not reach the Mac
 }
 
-if (IS_VOICE_PAGE) startVoice();
+startVoice();
 draw();

@@ -177,6 +177,7 @@
     "again": "Reenviar",
     "label_learn": "Aprender palabras",
     "label_words": "Claude: ajustes de voz",
+    "label_talk": "Hablar con Claude",
     "label_stop": "Detener la lectura de esta respuesta",
     "label_speak": "Leer en voz alta"
   },

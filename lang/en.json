@@ -172,6 +172,7 @@
     "again": "Send again",
     "label_learn": "Learn words",
     "label_words": "Claude voice settings",
+    "label_talk": "Talk to Claude",
     "label_stop": "Stop reading this answer",
     "label_speak": "Read aloud"
   },

@@ -1,31 +1,34 @@
 <!--
   The microphone tile of the voice page: listening state, what was heard, and the words the user can say.
+  The chat page has it inside chat.html, as the bar for talking.
   The installer puts the .css and .js files into this one and fills in the texts in double braces.
 -->
 <link rel="stylesheet" href="listen.css">
 
-<div id="top">
-  <button id="mic"></button>
-  <button id="learn" aria-label="{{label_learn}}" hidden>📖</button>
-  <button id="words" aria-label="{{label_words}}">⚙️</button>
-  <div id="actions" hidden>
-    <button id="send">{{g3d}}</button>
-    <button id="discard">{{g4d}}</button>
-    <button id="again">{{again}}</button>
+<div id="listen">
+  <div id="top">
+    <button id="mic"></button>
+    <button id="learn" aria-label="{{label_learn}}" hidden>📖</button>
+    <button id="words" aria-label="{{label_words}}">⚙️</button>
+    <div id="actions" hidden>
+      <button id="send">{{g3d}}</button>
+      <button id="discard">{{g4d}}</button>
+      <button id="again">{{again}}</button>
+    </div>
+  </div>
+  <div id="said" hidden></div>
+  <div id="guide">
+    <b id="wake"></b>
+    <span>{{g1d}}</span>
+    <b>{{g2}}</b>
+    <span>{{g2d}}</span>
+    <b id="end"></b>
+    <span>{{g3d}}</span>
+    <b id="cancel"></b>
+    <span>{{g4d}}</span>
+    <b>{{g5}}</b>
+    <span>{{g5d}}</span>
   </div>
 </div>
-<div id="said" hidden></div>
-<div id="guide">
-  <b id="wake"></b>
-  <span>{{g1d}}</span>
-  <b>{{g2}}</b>
-  <span>{{g2d}}</span>
-  <b id="end"></b>
-  <span>{{g3d}}</span>
-  <b id="cancel"></b>
-  <span>{{g4d}}</span>
-  <b>{{g5}}</b>
-  <span>{{g5d}}</span>
-</div>
 
-<script src="listen.js"></script>
+<script type="module" src="listen.js"></script>

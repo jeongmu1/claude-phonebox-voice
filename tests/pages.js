@@ -11,6 +11,8 @@ const LISTEN_SIZES = [
 ];
 const READING_SIZES = [[320, 240], [900, 700], [560, 380]];
 const LISTEN_STATES = ['start', 'capture', 'sending', 'sent', 'cancel', 'error'];
+// Smaller and larger in turn, as when a card is resized or the phone is turned
+const BAR_SIZES = [[560, 380], [240, 200], [900, 700], [320, 240], [240, 640], [1100, 300], [220, 160], [560, 380]];
 const LISTEN_STATE_SIZES = [[280, 190], [160, 110], [600, 90]];
 
 // The pages catch up with a new size once a second, so wait a little longer than that
@@ -43,6 +45,15 @@ const LONG_TEXT = [
   '<img src="x" onerror="document.title = 1">',
 ].join('\n');
 const MESSAGES = 30;
+
+// State, heard text, and whether the message can be sent again
+const BAR_STATES = [
+  ['listen', '', false],
+  ['listen', '', true],
+  ['capture', 'short', false],
+  ['capture', LONG_TEXT, false],
+  ['error', LONG_TEXT, true],
+];
 
 function sampleSession(number) {
   return {
@@ -112,6 +123,11 @@ function resize(frame, [width, height]) {
 
 // ---- Clipped content ----
 
+function isBarOpen(page) {
+  const bar = page.document.getElementById('bar');
+  return !!bar && !bar.hidden;
+}
+
 function checkElement(page, element) {
   const found = [];
   const id = element.id;
@@ -130,14 +146,15 @@ function checkElement(page, element) {
   if (element.tagName === 'BUTTON' && element.scrollHeight > element.clientHeight + 2) {
     found.push(id + ' y-clip ' + element.scrollHeight + '>' + element.clientHeight);
   }
-  if (id === 'log' && box.height < 50) found.push('log h=' + box.height);
+  const smallest = isBarOpen(page) ? 30 : 50; // the bar needs some of the space
+  if (id === 'log' && box.height < smallest) found.push('log h=' + box.height);
   return found;
 }
 
 // The guide may scroll, but its first row must be visible. Very low tiles may cut it at the bottom
 function isGuideClipped(page) {
   const guide = page.document.getElementById('guide');
-  if (!guide || guide.hidden) return false;
+  if (!guide || !guide.offsetHeight || isBarOpen(page)) return false; // in the bar it is above the button
   const firstRow = guide.children[0].getBoundingClientRect();
   const mic = page.document.getElementById('mic').getBoundingClientRect();
   const underMic = firstRow.top < mic.bottom - 1;
@@ -151,7 +168,7 @@ function checkClipping(name, page) {
   if (body.scrollWidth > page.innerWidth + 1) found.push('body-x ' + body.scrollWidth);
   if (body.scrollHeight > page.innerHeight + 1) found.push('body-y ' + body.scrollHeight);
 
-  for (const id of ['log', 'guide', 'said', 'step', 'mic', 'speak', 'stop', 'head', 'learn', 'words', 'send', 'discard', 'again']) {
+  for (const id of ['log', 'guide', 'said', 'step', 'mic', 'speak', 'stop', 'head', 'talk', 'bar', 'learn', 'words', 'send', 'discard', 'again']) {
     const element = page.document.getElementById(id);
     if (element && element.offsetWidth) found.push(...checkElement(page, element));
   }
@@ -379,6 +396,70 @@ async function checkVoicePage(page) {
   check('stop button', stop.offsetWidth === 0, 'stays after a tap');
 }
 
+// The bar of the chat page: closed at first, and the log must fit and keep its place in every state and size
+async function checkTalkBar(name, frame) {
+  const page = frame.contentWindow;
+  const get = (id) => page.document.getElementById(id);
+  const log = get('log');
+  const isShown = (id) => get(id).offsetWidth > 0;
+  const distance = () => log.scrollHeight - log.scrollTop - log.clientHeight;
+  const calls = () => page.calls.map((call) => call.join()).filter((call) => call !== 'claude-chat-sync').join(' ');
+
+  page.calls.length = 0;
+  page.show(1);
+  check(name, !isShown('bar') && !isShown('speak') && !isShown('stop'), 'shows the bar before a tap');
+  page.document.querySelectorAll('.tab')[1].click();
+  check(name, calls() === '', 'chooses a session while the bar is closed: ' + calls());
+  page.document.querySelectorAll('.tab')[0].click();
+
+  get('down').click();
+  get('talk').click();
+  await wait(RESIZE_TIME);
+  check(name, isShown('bar') && isShown('speak') && isShown('stop'), 'does not open the bar');
+  check(name, get('talk').getAttribute('aria-expanded') === 'true', 'does not say the bar is open');
+  check(name, calls() === 'claude-target,101', 'opening the bar ran: ' + calls());
+
+  for (const [state, text, again] of BAR_STATES) {
+    for (const size of BAR_SIZES) {
+      const label = name + '/bar:' + state + (again ? ' again ' : ' ') + size.join('x');
+      resize(frame, size);
+      await wait(RESIZE_TIME);
+      feed(page, state, text, MESSAGES, again);
+      await wait(RESIZE_TIME);
+      checkClipping(label, page);
+      check(label, distance() < 4, 'not at bottom: ' + distance());
+      const rows = [get('head'), get('box'), get('step'), get('bar')]
+        .filter((row) => row.offsetHeight).map((row) => row.getBoundingClientRect());
+      check(label, rows.every((row, i) => !i || row.top >= rows[i - 1].bottom - 1), 'parts overlap');
+      if (state !== 'listen') check(label, get('said').clientHeight >= 14, 'hides the heard text');
+    }
+  }
+  checkMessageButtons(name + '/bar', page);
+
+  // Opening, closing and resizing while reading older messages
+  resize(frame, FIRST_SIZE);
+  feed(page);
+  await wait(RESIZE_TIME);
+  const topMessage = () => [...log.children].find((row) => row.offsetTop + row.offsetHeight > log.scrollTop + 1).dataset.i;
+  log.dispatchEvent(new page.WheelEvent('wheel'));
+  log.scrollTop = log.scrollHeight * 0.5;
+  await wait(RESIZE_TIME);
+  const before = topMessage();
+  for (const size of [[320, 240], [900, 700], [560, 380]]) {
+    resize(frame, size);
+    get('talk').click();
+    await wait(RESIZE_TIME);
+    check(name + '/bar', topMessage() === before, 'reading jumped ' + before + '->' + topMessage() + ' at ' + size);
+  }
+
+  // Closed again: listening goes on, and the microphone shows it
+  check(name, !isShown('bar') && !isShown('speak'), 'does not close the bar');
+  const color = () => page.getComputedStyle(get('talk')).borderColor;
+  check(name, color() === 'rgb(74, 222, 128)', 'does not show that the Mac listens: ' + color());
+  check(name, !page.calls.some((call) => call[0] === 'claude-listen'), 'turned listening on or off');
+  get('down').click();
+}
+
 // The page starts the sync script when it is silent, but not while the Mac is away
 async function checkSyncStart(name, page) {
   const isStarted = () => page.calls.some((call) => call[0] === 'claude-chat-sync');
@@ -422,6 +503,7 @@ async function checkPage(language, kind, html) {
     const log = page.document.getElementById('log');
     check(name, log.scrollHeight - log.scrollTop - log.clientHeight < 4, 'button does not go to the newest');
     if (kind === 'voice-chat') await checkVoicePage(page);
+    else await checkTalkBar(name, frame);
     await checkTouch(name, page);
     await checkMissingSession(name, page);
     await checkSyncStart(name, page);

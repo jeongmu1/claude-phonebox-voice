@@ -84,7 +84,7 @@ class Languages(unittest.TestCase):
         for name in os.listdir(os.path.join(ROOT, "pages")):
             with open(os.path.join(ROOT, "pages", name), encoding="utf-8") as f:
                 used |= set(re.findall(r"\{\{(\w+)\}\}", f.read()))
-        set_by_installer = {"voice", "wake", "end", "cancel"}
+        set_by_installer = {"bar", "voice", "wake", "end", "cancel"}
         for code in LANGUAGES:
             page = load(code)["page"]
             self.assertEqual(set(page) | set_by_installer, used)
