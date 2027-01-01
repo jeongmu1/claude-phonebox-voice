@@ -150,11 +150,17 @@ class Languages(unittest.TestCase):
             ("어제 플로 봤어~어제 클로드 봤어 전송", "none"),
             # Later parts of a message keep the best guess
             ("클로드 이건#|플로 차트 전송~클로드 차트 전송", "send|이건 플로 차트"),
+            # A finished part is repeated with the guess that was passed over
+            ("글로드 안녕~클로드 안녕#|글로드 안녕~클로드 안녕|전송", "send|안녕"),
+            ("글로드 안녕~클로드 안녕#|글로드 안녕 전송~클로드 안녕 전송", "send|안녕"),
+            ("플로~클로드#|플로차트 그려 줘 전송", "send|플로차트 그려 줘"),
             # The same without a pause mark: the much shorter result starts a new part
             (
                 "클로드 테스트 결과를 확인하고 오류 목록을 정리해 줘|플로 차트 전송~클로드 차트 전송",
                 "send|테스트 결과를 확인하고 오류 목록을 정리해 줘 플로 차트",
             ),
+            # Extra spaces do not make the new part look longer
+            ("클로드 테스트 결과를 확인해 줘|플로  차트  전송~클로드 차트 전송", "send|테스트 결과를 확인해 줘 플로 차트"),
         ):
             with self.subTest(said):
                 self.assertEqual(self.parse("ko", words, said), want)
