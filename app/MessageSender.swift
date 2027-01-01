@@ -101,7 +101,7 @@ final class MessageSender {
             if let title = switchTitle(body, among: open.map { $0.title }),
                 let session = open.first(where: { $0.title == title })
             {
-                return self.bringToFront(session)
+                return self.choose(session)
             }
             let target = open.first { String($0.pid) == pid }
             if target?.isWaiting == true {
@@ -155,14 +155,15 @@ final class MessageSender {
                 let titles = open.map { $0.title }.joined(separator: ", ")
                 return self.onDone(tr("not_found", name, titles), .failed)
             }
-            self.bringToFront(session)
+            self.choose(session)
         }
     }
 
-    private func bringToFront(_ session: Session) {
-        api("/run/claude-front", ["value": String(session.pid)]) { code, _ in
+    /// Leaves the windows on the Mac alone, because the user may be working in another one
+    private func choose(_ session: Session) {
+        api("/run/claude-target", ["value": String(session.pid)]) { code, _ in
             guard code == 200 else {
-                return self.onDone(tr("open_fail"), .failed)
+                return self.onDone(tr("switch_fail"), .failed)
             }
             self.waitUntilTarget(session, checks: self.maxChecks)
         }
@@ -175,7 +176,7 @@ final class MessageSender {
             return onDone(tr("switched", session.title), .done)
         }
         guard checks > 0 else {
-            return onDone(tr("open_fail"), .failed)
+            return onDone(tr("switch_fail"), .failed)
         }
         after(checkDelay) {
             self.waitUntilTarget(session, checks: checks - 1)

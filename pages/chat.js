@@ -575,15 +575,10 @@ function startVoice() {
     updateTarget();
   }, { threshold: [0, 0.95] }).observe(log);
 
-  // Only a tap brings the Terminal tab of the session to the front
-  tabs.addEventListener('click', function (event) {
-    // The tab redraws the tabs first, so the tapped element may already be gone from the page
-    var tabTapped = event.target.closest('.tab') || !event.target.isConnected;
-    var session = tabTapped ? findSession(shownId) : null;
-    if (session && session.pid) {
-      targetPid = session.pid;
-      phonebox.run('claude-front', session.pid);
-    }
+  // A tap always sends the choice, because a spoken switch or a failed call may have left another session chosen
+  tabs.addEventListener('click', function () {
+    targetPid = null;
+    updateTarget();
   });
 
   setInterval(updateTarget, 1000);

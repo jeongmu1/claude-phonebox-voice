@@ -36,7 +36,7 @@ Claude session logs -> claude-chat-sync.py -> PhoneBox -> pages/ on the phone
 | `app/Buttons.swift`, `scripts/claude-button.sh` | Pass on the message buttons of the voice page to the running app |
 | `app/Settings.swift`, `PhoneBox.swift`, `Sound.swift`, `Support.swift` | Language and words files, local API calls, sounds and volume, small helpers |
 | `scripts/claude-send.sh` | Types a message into a session without showing its tab |
-| `scripts/claude-target.sh`, `claude-front.sh` | Choose the session that gets speech, or also bring its tab to the front |
+| `scripts/claude-target.sh` | Remembers which session gets speech. Does not touch the windows on the Mac |
 | `scripts/claude-chat-sync.py` | Sends chats to the phone, hides secrets, reads answers aloud |
 | `scripts/claude-words.py` | Changes the wake, end and cancel words, the lists that help recognition, the language and two switches |
 | `scripts/claude-learn.py` | Picks unusual words to help recognition |

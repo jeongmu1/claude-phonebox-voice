@@ -123,7 +123,7 @@
     "waiting": "未发送。Claude 正在等待你批准或回答，请在终端中选择",
     "searching": "正在查找“{0}”会话",
     "not_found": "没有“{0}”会话。当前会话：{1}",
-    "open_fail": "无法打开会话窗口",
+    "switch_fail": "无法切换会话",
     "switched": "已切换到“{0}”",
     "idle_cancel": "一分钟没有声音，已取消"
   },
@@ -202,7 +202,6 @@
     "voice": "Claude 语音",
     "claude-chat-sync": "Claude 对话同步",
     "claude-voice-toggle": "Claude 朗读",
-    "claude-front": "Claude 终端置于最前",
     "claude-target": "Claude 目标会话",
     "claude-send": "向 Claude 发送口述内容",
     "claude-listen": "Claude 聆听",

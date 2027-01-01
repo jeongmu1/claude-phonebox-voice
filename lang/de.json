@@ -125,7 +125,7 @@
     "waiting": "Nicht gesendet. Claude wartet auf deine Freigabe oder Antwort. Wähle im Terminal",
     "searching": "Suche Session „{0}“",
     "not_found": "Keine Session „{0}“. Verfügbar: {1}",
-    "open_fail": "Session-Fenster konnte nicht geöffnet werden",
+    "switch_fail": "Session konnte nicht gewechselt werden",
     "switched": "Gewechselt zu „{0}“",
     "idle_cancel": "Nach einer Minute Stille abgebrochen"
   },
@@ -204,7 +204,6 @@
     "voice": "Claude Voice",
     "claude-chat-sync": "Claude-Chat-Sync",
     "claude-voice-toggle": "Claude vorlesen lassen",
-    "claude-front": "Claude-Terminal nach vorn",
     "claude-target": "Claude-Zielsession",
     "claude-send": "Gesprochenes an Claude senden",
     "claude-listen": "Claude hört zu",

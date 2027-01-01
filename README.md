@@ -77,7 +77,7 @@ curl -fsSL https://raw.githubusercontent.com/jeongmu1/claude-phonebox-voice/main
 | "Hey Claude …" | Starts taking dictation |
 | "… over and out" or "… end message" | Sends after 0.8 seconds of silence |
 | "… cancel message" | Discards it after 0.8 seconds of silence |
-| "Hey Claude, switch to the backend session, over and out" | Switches to the session with the closest title or project name, and brings its tab to the front |
+| "Hey Claude, switch to the backend session, over and out" | Switches to the session with the closest title or project name |
 | "Hey Claude, switch to the next session, over and out" | Switches to the next session |
 
 If the end word is misheard, tap **Send** or **Discard** on the voice page. The buttons appear while you dictate and act right away.
