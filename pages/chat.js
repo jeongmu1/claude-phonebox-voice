@@ -575,7 +575,12 @@ function startVoice() {
     updateTarget();
   }, { threshold: [0, 0.95] }).observe(log);
 
-  tabs.addEventListener('click', updateTarget); // at once, because the user may start to speak
+  // A tap always sends the choice, because a spoken switch or a failed call may have left another session chosen
+  tabs.addEventListener('click', function () {
+    targetPid = null;
+    updateTarget();
+  });
+
   setInterval(updateTarget, 1000);
 }
 

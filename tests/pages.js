@@ -340,6 +340,12 @@ async function checkVoicePage(page) {
   await wait(50);
   const lastCall = page.calls[page.calls.length - 1];
   if (lastCall.join() !== 'claude-target,102') problems.push('tap: ' + lastCall);
+
+  const callsBefore = page.calls.length;
+  page.document.querySelectorAll('.tab')[1].click();
+  await wait(50);
+  const again = page.calls.slice(callsBefore).join();
+  if (again !== 'claude-target,102') problems.push('second tap on the same session ran: ' + again);
 }
 
 // The page starts the sync script when it is silent, but not while the Mac is away
