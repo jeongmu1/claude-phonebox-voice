@@ -23,5 +23,6 @@
   ["dis Claude stop", "stop"],
   ["dis Claude silence.", "stop"],
   ["dis Claude arrête de lire", "stop"],
-  ["dis Claude stop fin de transmission", "send|stop"]
+  ["dis Claude stop fin de transmission", "send|stop"],
+  ["Dis Claude, passe à la session en attente. Fin de transmission.", "switch|en attente"]
 ]

@@ -98,6 +98,13 @@
     "de sesión",
     "de sesion"
   ],
+  "waiting": [
+    "en espera",
+    "que espera",
+    "esperando",
+    "que está esperando",
+    "pendiente"
+  ],
   "speak_replace": [
     [
       "\\b(oye|hola)[\\s,]*(claude|claud|clod|cloud)\\b",

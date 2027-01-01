@@ -60,6 +60,19 @@ check("already done", giveUp(file, typing: typing) == .failed)
 check("new names for every attempt", messageFiles(for: "12").text != messageFiles(for: "12").text)
 check("names the session", messageFiles(for: "12").text.lastPathComponent.hasPrefix(".claude-voice-text.12."))
 
+// "Switch to the waiting session" goes through the ones that wait, and ends at the current one
+func session(_ pid: Int, waits: Bool) -> Session {
+    Session(id: "claude:\(pid)", pid: pid, title: "", project: "", isWaiting: waits)
+}
+let open = [session(1, waits: true), session(2, waits: false), session(3, waits: true)]
+check("next waiting session", nextWaiting(in: open, after: 1)?.pid == 3)
+check("goes around", nextWaiting(in: open, after: 3)?.pid == 1)
+check("from a session that does not wait", nextWaiting(in: open, after: 2)?.pid == 3)
+check("no session chosen yet", nextWaiting(in: open, after: nil)?.pid == 1)
+check("only the current one waits", nextWaiting(in: [open[0], open[1]], after: 1)?.pid == 1)
+check("nobody waits", nextWaiting(in: [open[1]], after: 2) == nil)
+check("no sessions", nextWaiting(in: [], after: 1) == nil)
+
 // Problems stay longer than other results, and nothing else goes away by itself
 check("problem", PhoneStatus.State.error.showTime == 10)
 check("results", [.sent, .cancel].allSatisfy { (state: PhoneStatus.State) in state.showTime == 4 })

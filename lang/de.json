@@ -98,6 +98,12 @@
     "weitere",
     "weiteren"
   ],
+  "waiting": [
+    "wartende",
+    "wartenden",
+    "offene",
+    "offenen"
+  ],
   "speak_replace": [
     [
       "\\b(hey|hallo|okay|ok)[\\s,]*(claude|cloud|clod|klaut)\\b",

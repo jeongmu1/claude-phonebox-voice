@@ -23,5 +23,6 @@
   ["hey Claude be quiet", "stop"],
   ["hey Claude stop over and out", "send|stop"],
   ["Hey Claude stop the server", "capture|stop the server"],
-  ["stop", "none"]
+  ["stop", "none"],
+  ["Hey Claude switch to the waiting session over and out", "switch|waiting"]
 ]

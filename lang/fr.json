@@ -99,6 +99,12 @@
     "d’après",
     "session"
   ],
+  "waiting": [
+    "en attente",
+    "qui attend",
+    "qui m'attend",
+    "qui m’attend"
+  ],
   "speak_replace": [
     [
       "\\b(dis|dit|hey|hé)[\\s,]*(claude|clode|cloud)\\b",

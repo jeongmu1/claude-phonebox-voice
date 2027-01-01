@@ -97,6 +97,14 @@ class Languages(unittest.TestCase):
                 with self.subTest(said):
                     self.assertEqual(self.parse(code, load(code)["words"], said), want)
 
+    def test_words_for_a_waiting_session(self):
+        """Every language has a sample that the app takes as the waiting session, not as a name."""
+        for code, cases in SPEECH.items():
+            lang = load(code)
+            said_names = {want[len("switch|") :] for _, want in cases if want.startswith("switch|")}
+            self.assertTrue(said_names & set(lang["waiting"]), code)
+            self.assertFalse(set(lang["next"]) & set(lang["waiting"]), code)
+
     def test_recognizer_results(self):
         """The recognizer revises its result while the user speaks. # marks a finished part."""
         english = load("en")["words"]

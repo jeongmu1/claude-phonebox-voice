@@ -93,6 +93,11 @@
     "other",
     "another"
   ],
+  "waiting": [
+    "waiting",
+    "pending",
+    "blocked"
+  ],
   "speak_replace": [
     [
       "\\b(hey|okay|ok)[\\s,]+(claude|claud|clod|cloud)\\b",

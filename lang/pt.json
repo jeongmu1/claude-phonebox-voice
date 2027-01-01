@@ -97,6 +97,14 @@
     "seguinte",
     "outra"
   ],
+  "waiting": [
+    "em espera",
+    "esperando",
+    "que está esperando",
+    "aguardando",
+    "que está aguardando",
+    "pendente"
+  ],
   "speak_replace": [
     [
       "\\b(ei|hey)[\\s,]*(claude|claud|clod|cloud)\\b",
